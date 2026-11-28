@@ -14,8 +14,6 @@ import com.simibubi.create.content.kinetics.base.IRotate.SpeedLevel;
 import com.simibubi.create.content.kinetics.base.IRotate.StressImpact;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.kinetics.belt.BeltBlockEntity;
-import com.simibubi.create.content.kinetics.belt.transport.BeltInventory;
-import com.simibubi.create.content.kinetics.belt.transport.TransportedItemStack;
 import com.simibubi.create.content.kinetics.crusher.CrushingWheelControllerBlockEntity;
 import com.simibubi.create.content.kinetics.fan.AirCurrent;
 import com.simibubi.create.content.kinetics.fan.EncasedFanBlockEntity;
@@ -70,7 +68,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -252,7 +249,6 @@ public class GoggleTooltipUtil {
 		BeltBlockEntity controllerBE = be.getControllerBE();
 		if (controllerBE == null) return true;
 		if (be.getSpeed() != 0) beltThroughput(tooltip, controllerBE);
-		fanProcessing(tooltip, controllerBE);
 		return true;
 	}
 	private static void beltThroughput(List<Component> tooltip, BeltBlockEntity controller) {
@@ -265,35 +261,21 @@ public class GoggleTooltipUtil {
 			.seconds(ChatFormatting.DARK_GRAY)
 			.forGoggles(tooltip, 1);
 	}
-	private static void fanProcessing(List<Component> tooltip, BeltBlockEntity controller) {
-		BeltInventory inventory = controller.getInventory();
-		if (inventory == null) return;
-		List<TransportedItemStack> processing = new ArrayList<>();
-		for (TransportedItemStack item : inventory.getTransportedItems())
-			if (item != null && item.processedBy != null && item.processingTime > 0 && !item.stack.isEmpty()) processing.add(item);
-		if (processing.isEmpty()) return;
-		CCGLang.of().translate("tooltip.fanProcessing").forGoggles(tooltip);
-		processing.sort(Comparator.comparingInt(item -> item.processingTime));
-		int shown = Math.min(processing.size(), 5);
-		for (var i = 0; i < shown; i++) {
-			TransportedItemStack item = processing.get(i);
-			Component label = CCGLang.of()
-				.add(fanTypeName(item.processedBy))
-				.space()
-				.number(item.processingTime / 20f, ChatFormatting.GOLD)
-				.space()
-				.seconds(ChatFormatting.GRAY)
-				.component();
-			CCGLang.of().itemEntry(item.stack, label).forGoggles(tooltip, 1);
-		}
-		if (processing.size() > shown)
-			CCGLang.of().translate("tooltip.fanProcessing.more", ChatFormatting.GRAY, processing.size() - shown).forGoggles(tooltip, 1);
+	public static Component fanProcessingLine(FanProcessingType type, float remaining) {
+		return CCGLang.of()
+			.add(fanTypeName(type))
+			.space()
+			.text(String.format("%.2f", remaining / 20f), ChatFormatting.GOLD)
+			.space()
+			.seconds(ChatFormatting.GRAY)
+			.component();
 	}
 	private static Component fanTypeName(FanProcessingType type) {
 		ResourceLocation id = CreateBuiltInRegistries.FAN_PROCESSING_TYPE.getKey(type);
 		if (id == null) return Component.literal("?");
 		return switch (id.getPath()) {
-			case "blasting", "haunting", "smoking", "splashing" -> CCGLang.translateDirect("tooltip.fanProcessing." + id.getPath());
+			case "blasting", "haunting", "smoking" -> CCGCreateLang.translateDirect("recipe.fan_" + id.getPath());
+			case "splashing" -> CCGCreateLang.translateDirect("recipe.fan_washing");
 			default -> Component.literal(id.toString());
 		};
 	}
@@ -308,17 +290,16 @@ public class GoggleTooltipUtil {
 	}
 	public static boolean depot(List<Component> tooltip, DepotBlockEntity be) {
 		if (!CCG.config.tooltip.depot) return false;
-		DepotItemHandler itemHandler = be.getBehaviour(DepotBehaviour.TYPE).itemHandler;
+		DepotBehaviour behaviour = be.getBehaviour(DepotBehaviour.TYPE);
+		if (behaviour == null) return false;
+		DepotItemHandler itemHandler = behaviour.itemHandler;
 		if (itemHandler == null) return false;
 		var stacks = new ArrayList<ItemStack>();
-		var stackAdded = false;
 		for (var i = 1; i < itemHandler.getSlots(); i++) {
 			ItemStack stack = itemHandler.getStackInSlot(i);
-			if (stack.isEmpty()) continue;
-			stacks.add(stack);
-			stackAdded = true;
+			if (!stack.isEmpty()) stacks.add(stack);
 		}
-		if (!stackAdded) return false;
+		if (stacks.isEmpty()) return false;
 		CCGLang.of().translate("tooltip.content").forGoggles(tooltip);
 		stacks.forEach(stack -> CCGLang.of().itemEntry(stack, CCGLang.of().itemName(stack).component()).forGoggles(tooltip, 1));
 		return true;

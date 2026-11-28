@@ -23,10 +23,6 @@ public class ContraptionRotationTracker {
 	private static WeakReference<AbstractContraptionEntity> poseContraption = new WeakReference<>(null);
 	private static Vec3 poseAnchor = Vec3.ZERO;
 	private static ContraptionRotationState poseRotation;
-	/**
-	 * 记录玩家脚下结构当前 tick 的位姿。玩家位置由 Create 在 tick 末尾按这个位姿修正，
-	 * 下一个 tick 内的支撑判定必须用这个位姿才能和玩家实际位置对齐。
-	 */
 	public static void refreshPose(Player player) {
 		var contraption = find(player);
 		if (contraption == null || !hasRotation(contraption)) {
@@ -38,10 +34,6 @@ public class ContraptionRotationTracker {
 		poseAnchor = contraption.getAnchorVec();
 		poseRotation = contraption.getRotationState();
 	}
-	/**
-	 * 返回结构自上一 tick 以来的旋转增量，不在结构上时返回 null。
-	 * 返回的是共享实例，下次调用会被覆盖。
-	 */
 	public static Quaternionf delta() {
 		var contraption = poseContraption.get();
 		if (contraption == null || poseRotation == null) {
@@ -74,18 +66,15 @@ public class ContraptionRotationTracker {
 	public static void reset() {
 		tracked = null;
 	}
-	/** 当前是否站在结构上 */
 	public static boolean isOnContraption() {
 		return poseContraption.get() != null && poseRotation != null;
 	}
-	/** 结构绕世界 Y 轴的旋转角（弧度），用作边缘判定的局部坐标系 */
 	public static float frameYaw() {
 		var contraption = poseContraption.get();
 		if (contraption == null) return 0;
 		var xAxis = contraption.applyRotation(new Vec3(1, 0, 0), 1);
 		return (float) Math.atan2(-xAxis.z, xAxis.x);
 	}
-	/** 结构偏航系中的局部偏移 (x, z) 处是否踩空：既无世界方块也无结构支撑 */
 	public static boolean wouldSlideOff(Player player, Quaternionf frame, double x, double z, float distance) {
 		var movement = frame.transform(new Vector3f((float) x, 0, (float) z));
 		var bounds = player.getBoundingBox();

@@ -5,6 +5,7 @@
 	"package": "io.github.forgestove.create_cyber_goggles.mixin",
 	"client": [
 		"accessor.AddressEditBoxAccessor",
+		"accessor.DepotBehaviourAccessor",
 		"accessor.DestinationSuggestionsAccessor",
 		"accessor.EntryAccessor",
 		"accessor.IconButtonAccessor",
@@ -40,6 +41,7 @@
 		"compact.simulated.provider.PortableEngineBlockEntityMixin",
 		"compact.simulated.provider.SpringBlockEntityMixin",
 		"compact.sophisticatedcore.StorageScreenBaseMixin",
+		"goggles.AirCurrentMixin",
 		"goggles.BlueprintOverlayRendererMixin",
 		"goggles.DeployerBlockEntityMixin",
 		"goggles.EncasedCogwheelBlockMixin",

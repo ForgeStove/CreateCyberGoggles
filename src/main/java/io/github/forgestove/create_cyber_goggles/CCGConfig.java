@@ -49,6 +49,7 @@ public class CCGConfig {
 	}
 	public static class Tooltip {
 		public boolean extraItemTooltip = true;
+		public boolean fanProcessing = true;
 		public boolean container = true;
 		public boolean fluidContainer = true;
 		public boolean clipboard = true;

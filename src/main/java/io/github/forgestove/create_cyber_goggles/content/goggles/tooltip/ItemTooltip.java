@@ -9,11 +9,19 @@ import com.simibubi.create.content.equipment.armor.BacktankUtil;
 import com.simibubi.create.content.equipment.armor.DivingBootsItem;
 import com.simibubi.create.content.equipment.goggles.GogglesItem;
 import com.simibubi.create.content.equipment.wrench.WrenchItem;
+import com.simibubi.create.content.kinetics.belt.BeltBlockEntity;
+import com.simibubi.create.content.kinetics.belt.transport.BeltInventory;
+import com.simibubi.create.content.kinetics.belt.transport.TransportedItemStack;
+import com.simibubi.create.content.kinetics.fan.processing.FanProcessingType;
+import com.simibubi.create.content.logistics.depot.DepotBehaviour;
+import com.simibubi.create.content.logistics.depot.DepotBlockEntity;
 import io.github.forgestove.create_cyber_goggles.CCG;
 import io.github.forgestove.create_cyber_goggles.CCGConfig.Schematic.Preview;
 import io.github.forgestove.create_cyber_goggles.api.AutoTooltipRenderer;
 import io.github.forgestove.create_cyber_goggles.api.TooltipRenderer;
 import io.github.forgestove.create_cyber_goggles.compat.simulated.NavigationDistanceHelper;
+import io.github.forgestove.create_cyber_goggles.content.goggles.FanProcessingTracker;
+import io.github.forgestove.create_cyber_goggles.content.goggles.GoggleTooltipUtil;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.TooltipComponentUtil.MarkerSplit;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientFluidEntryTooltipComponent;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientFluidEntryTooltipComponent.FluidEntryTooltipComponent;
@@ -23,6 +31,7 @@ import io.github.forgestove.create_cyber_goggles.foundation.lang.CCGCreateLang;
 import io.github.forgestove.create_cyber_goggles.foundation.lang.CCGLang;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import io.github.forgestove.create_cyber_goggles.foundation.util.Mods;
+import io.github.forgestove.create_cyber_goggles.mixin.accessor.DepotBehaviourAccessor;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -33,8 +42,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.client.event.RenderTooltipEvent.GatherComponents;
 import net.neoforged.neoforge.client.event.RenderTooltipEvent.Pre;
@@ -69,10 +80,11 @@ public class ItemTooltip {
 		}));
 	}
 	public static void itemTooltip(@NotNull ItemTooltipEvent event) {
-		if (!CCG.config.tooltip.extraItemTooltip) return;
 		if (ClientUtil.shouldSuppressInfo()) return;
 		ItemStack stack = event.getItemStack();
 		List<Component> tooltip = event.getToolTip();
+		fanProcessing(stack, tooltip);
+		if (!CCG.config.tooltip.extraItemTooltip) return;
 		goggles(stack, tooltip);
 		backtank(stack, tooltip);
 		divingBoots(stack, tooltip);
@@ -80,6 +92,36 @@ public class ItemTooltip {
 		fluidContainer(stack, tooltip);
 		navigationDistance(stack, tooltip);
 		schematicPreview(stack, tooltip);
+	}
+	private static void fanProcessing(@NotNull ItemStack stack, @NotNull List<Component> tooltip) {
+		if (!CCG.config.tooltip.fanProcessing) return;
+		Level level = ClientUtil.mc.level;
+		if (level == null) return;
+		Component line = null;
+		if (ClientUtil.getBlockEntity() instanceof BeltBlockEntity belt) {
+			BeltInventory inventory = belt.getInventory();
+			if (inventory != null) {
+				TransportedItemStack item = inventory.getStackAtOffset(belt.index);
+				if (item != null && item.stack == stack) line = fanProcessingLine(item, level);
+			}
+		} else if (ClientUtil.getBlockEntity() instanceof DepotBlockEntity depot) {
+			DepotBehaviour behaviour = depot.getBehaviour(DepotBehaviour.TYPE);
+			if (behaviour != null) {
+				TransportedItemStack item = ((DepotBehaviourAccessor) behaviour).getHeldItem();
+				if (item != null && item.stack == stack) line = fanProcessingLine(item, level);
+			}
+		} else if (ClientUtil.getEntity() instanceof ItemEntity itemEntity && itemEntity.getItem() == stack) {
+			int id = itemEntity.getId();
+			FanProcessingType type = FanProcessingTracker.entityType(id, level);
+			float remaining = FanProcessingTracker.entityRemaining(id, level);
+			if (type != null && remaining > 0) line = GoggleTooltipUtil.fanProcessingLine(type, remaining);
+		}
+		if (line != null) tooltip.add(Math.min(1, tooltip.size()), line);
+	}
+	private static @Nullable Component fanProcessingLine(TransportedItemStack item, Level level) {
+		FanProcessingType type = FanProcessingTracker.itemType(item, level);
+		float remaining = FanProcessingTracker.itemRemaining(item, level);
+		return type == null || remaining <= 0 ? null : GoggleTooltipUtil.fanProcessingLine(type, remaining);
 	}
 	private static void goggles(@NotNull ItemStack stack, List<Component> tooltip) {
 		if (!CCG.config.tooltip.goggles) return;

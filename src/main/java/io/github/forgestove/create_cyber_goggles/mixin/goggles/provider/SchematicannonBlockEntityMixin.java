@@ -4,7 +4,10 @@ import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.content.schematics.cannon.SchematicannonBlockEntity;
 import com.simibubi.create.content.schematics.cannon.SchematicannonBlockEntity.State;
 import io.github.forgestove.create_cyber_goggles.CCG;
-import io.github.forgestove.create_cyber_goggles.api.*;
+import io.github.forgestove.create_cyber_goggles.api.GoggleTooltip;
+import io.github.forgestove.create_cyber_goggles.api.ItemRenderable;
+import io.github.forgestove.create_cyber_goggles.api.OutlineRenderable;
+import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import io.github.forgestove.create_cyber_goggles.foundation.util.Self;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -12,8 +15,6 @@ import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 
 import java.util.List;
-
-import static io.github.forgestove.create_cyber_goggles.foundation.util.CCGUtil.*;
 @Mixin(SchematicannonBlockEntity.class)
 public abstract class SchematicannonBlockEntityMixin
 	implements IHaveGoggleInformation, ItemRenderable, OutlineRenderable, Self<SchematicannonBlockEntity> {
@@ -33,7 +34,7 @@ public abstract class SchematicannonBlockEntityMixin
 	public void ccg$render() {
 		BlockPos currentTarget = thiz().printer.getCurrentTarget();
 		if (currentTarget == null) return;
-		outliner.chaseAABB("SchematiCannonTargetBox" + this, getBounds(currentTarget))
+		ClientUtil.outliner.chaseAABB("SchematiCannonTargetBox" + this, ClientUtil.getBounds(currentTarget))
 			.withFaceTextures(AllSpecialTextures.HIGHLIGHT_CHECKERED, AllSpecialTextures.HIGHLIGHT_CHECKERED)
 			.lineWidth(1 / 16f)
 			.colored(CCG.config.outliner.outColor);

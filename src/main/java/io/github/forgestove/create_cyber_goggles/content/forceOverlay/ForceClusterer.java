@@ -1,9 +1,11 @@
 package io.github.forgestove.create_cyber_goggles.content.forceOverlay;
 import dev.ryanhcode.sable.api.physics.force.QueuedForceGroup.PointForce;
-import org.joml.*;
+import org.joml.Vector3d;
+import org.joml.Vector3dc;
 
-import java.lang.Math;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 /**
  * 根据力向量的角度相似性对 {@link PointForce} 进行聚类。
  * <p>
@@ -181,6 +183,5 @@ public class ForceClusterer {
 		}
 		return stable;
 	}
-	/** 合并在一起的力聚类。 */
 	public record Cluster(Vector3d pos, Vector3d force, int groupSize) {}
 }

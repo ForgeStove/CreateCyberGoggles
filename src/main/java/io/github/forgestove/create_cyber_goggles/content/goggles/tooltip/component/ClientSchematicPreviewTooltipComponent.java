@@ -1,6 +1,7 @@
 package io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component;
 import io.github.forgestove.create_cyber_goggles.content.schematic.SchematicPreviewPanel;
-import net.minecraft.client.gui.*;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;

@@ -4,20 +4,23 @@ import com.simibubi.create.AllSpecialTextures;
 import com.simibubi.create.content.logistics.packagePort.PackagePortTargetSelectionHandler;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import net.createmod.catnip.data.Couple;
 import net.createmod.catnip.theme.Color;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.phys.*;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult.Type;
+import net.minecraft.world.phys.Vec3;
 import org.objectweb.asm.Opcodes;
-import org.spongepowered.asm.mixin.*;
-import org.spongepowered.asm.mixin.injection.*;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import java.util.*;
-
-import static io.github.forgestove.create_cyber_goggles.foundation.util.CCGUtil.*;
+import java.util.ArrayList;
+import java.util.List;
 @Mixin(value = PackagePortTargetSelectionHandler.class, priority = 2000)
 public abstract class PackagePortTargetSelectionHandlerMixin {
 	@Unique private static long ccg$rangeCacheKey = Long.MIN_VALUE;
@@ -26,24 +29,24 @@ public abstract class PackagePortTargetSelectionHandlerMixin {
 	private static void animateConnection(Minecraft mc, Vec3 source, Vec3 target, Color color, CallbackInfo ci) {
 		if (!CCG.config.outliner.betterLine) return;
 		ci.cancel();
-		outliner.showLine("PackagePortConnectionAnimated", source, target).lineWidth(1 / 8f).colored(color);
+		ClientUtil.outliner.showLine("PackagePortConnectionAnimated", source, target).lineWidth(1 / 8f).colored(color);
 	}
 	@Inject(method = "tick", at = @At("TAIL"))
 	private static void ccg$renderPlacementRangeHints(CallbackInfo ci) {
 		if (!CCG.config.outliner.betterLine) return;
-		if (mc.level == null
+		if (ClientUtil.mc.level == null
 			|| PackagePortTargetSelectionHandler.activePackageTarget == null
 			|| PackagePortTargetSelectionHandler.exactPositionOfTarget == null) return;
-		if (!(mc.hitResult instanceof BlockHitResult blockHit) || blockHit.getType() == Type.MISS) return;
+		if (!(ClientUtil.mc.hitResult instanceof BlockHitResult blockHit) || blockHit.getType() == Type.MISS) return;
 		BlockPos pos = blockHit.getBlockPos();
-		if (!mc.level.getBlockState(pos).canBeReplaced()) pos = pos.relative(blockHit.getDirection());
+		if (!ClientUtil.mc.level.getBlockState(pos).canBeReplaced()) pos = pos.relative(blockHit.getDirection());
 		Couple<List<BlockPos>> hints = ccg$getRangeHints(PackagePortTargetSelectionHandler.exactPositionOfTarget, pos.getY());
 		if (hints == null) return;
-		outliner.showCluster("PackagePortConnectableRange", hints.getFirst())
+		ClientUtil.outliner.showCluster("PackagePortConnectableRange", hints.getFirst())
 			.withFaceTexture(AllSpecialTextures.THIN_CHECKERED)
 			.colored(0x9ede73)
 			.lineWidth(0);
-		outliner.showCluster("PackagePortNonConnectableRange", hints.getSecond())
+		ClientUtil.outliner.showCluster("PackagePortNonConnectableRange", hints.getSecond())
 			.withFaceTexture(AllSpecialTextures.THIN_CHECKERED)
 			.colored(0xff7171)
 			.lineWidth(0);

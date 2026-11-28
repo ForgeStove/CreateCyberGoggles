@@ -1,17 +1,19 @@
 package io.github.forgestove.create_cyber_goggles.mixin.goggles.provider;
 import com.simibubi.create.AllSpecialTextures;
-import com.simibubi.create.content.kinetics.mechanicalArm.*;
-import io.github.forgestove.create_cyber_goggles.api.*;
+import com.simibubi.create.content.kinetics.mechanicalArm.ArmBlockEntity;
+import com.simibubi.create.content.kinetics.mechanicalArm.ArmInteractionPoint;
+import io.github.forgestove.create_cyber_goggles.api.ItemRenderable;
+import io.github.forgestove.create_cyber_goggles.api.OutlineRenderable;
+import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import io.github.forgestove.create_cyber_goggles.foundation.util.Self;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import org.spongepowered.asm.mixin.*;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 
 import java.util.List;
-
-import static io.github.forgestove.create_cyber_goggles.foundation.util.CCGUtil.outliner;
 @Mixin(ArmBlockEntity.class)
 public abstract class ArmBlockEntityMixin implements ItemRenderable, OutlineRenderable, Self<ArmBlockEntity> {
 	@Shadow ItemStack heldItem;
@@ -30,11 +32,11 @@ public abstract class ArmBlockEntityMixin implements ItemRenderable, OutlineRend
 				Level level = point.getLevel();
 				BlockPos pos = point.getPos();
 				int color = point.getMode().getColor();
-				outliner.showAABB("ArmIOBox" + point, level.getBlockState(pos).getShape(level, pos).bounds().move(pos))
+				ClientUtil.outliner.showAABB("ArmIOBox" + point, level.getBlockState(pos).getShape(level, pos).bounds().move(pos))
 					.withFaceTextures(AllSpecialTextures.CHECKERED, AllSpecialTextures.HIGHLIGHT_CHECKERED)
 					.lineWidth(1 / 16f)
 					.colored(color);
-				outliner.showLine("ArmIOLine" + point, center, point.getPos().getCenter()).lineWidth(1 / 8f).colored(color);
+				ClientUtil.outliner.showLine("ArmIOLine" + point, center, point.getPos().getCenter()).lineWidth(1 / 8f).colored(color);
 			}
 		});
 	}

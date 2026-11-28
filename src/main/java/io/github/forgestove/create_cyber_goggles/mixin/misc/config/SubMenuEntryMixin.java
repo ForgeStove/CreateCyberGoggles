@@ -3,12 +3,14 @@ import com.electronwill.nightconfig.core.UnmodifiableConfig;
 import io.github.forgestove.create_cyber_goggles.foundation.util.CatnipConfigLocalization;
 import io.github.forgestove.create_cyber_goggles.mixin.accessor.LabeledEntryAccessor;
 import io.github.forgestove.flexconfig.api.ConfigTranslationKeys;
-import net.createmod.catnip.config.ui.*;
+import net.createmod.catnip.config.ui.ConfigScreen;
+import net.createmod.catnip.config.ui.SubMenuConfigScreen;
 import net.createmod.catnip.config.ui.entries.SubMenuEntry;
 import net.minecraft.client.resources.language.I18n;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.*;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(SubMenuEntry.class)
 public abstract class SubMenuEntryMixin {

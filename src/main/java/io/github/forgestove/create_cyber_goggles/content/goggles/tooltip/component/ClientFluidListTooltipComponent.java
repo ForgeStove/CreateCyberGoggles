@@ -1,6 +1,9 @@
 package io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component;
-import io.github.forgestove.create_cyber_goggles.foundation.util.*;
-import net.minecraft.client.gui.*;
+import io.github.forgestove.create_cyber_goggles.foundation.util.AmountUtil;
+import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
+import io.github.forgestove.create_cyber_goggles.foundation.util.SlotUtil;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.ResourceLocation;
@@ -13,8 +16,6 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
-
-import static io.github.forgestove.create_cyber_goggles.foundation.util.CCGUtil.mc;
 public class ClientFluidListTooltipComponent implements ClientTooltipComponent {
 	private final FluidListTooltipComponent c;
 	private final int columns;
@@ -42,7 +43,7 @@ public class ClientFluidListTooltipComponent implements ClientTooltipComponent {
 	private static void renderFluid(@NotNull GuiGraphics gui, @NotNull FluidStack stack, int x, int y, int width, int height) {
 		IClientFluidTypeExtensions ext = IClientFluidTypeExtensions.of(stack.getFluid());
 		ResourceLocation still = ext.getStillTexture(stack);
-		TextureAtlasSprite sprite = mc.getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(still);
+		TextureAtlasSprite sprite = ClientUtil.mc.getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(still);
 		int tint = ext.getTintColor(stack);
 		float r = ARGB32.red(tint) / 255F;
 		float g = ARGB32.green(tint) / 255F;

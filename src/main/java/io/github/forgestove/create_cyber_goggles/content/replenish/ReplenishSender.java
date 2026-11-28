@@ -3,14 +3,19 @@ import com.mojang.logging.LogUtils;
 import com.simibubi.create.content.logistics.BigItemStack;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelScreen;
 import com.simibubi.create.content.logistics.packager.InventorySummary;
-import com.simibubi.create.content.logistics.stockTicker.*;
+import com.simibubi.create.content.logistics.stockTicker.PackageOrder;
+import com.simibubi.create.content.logistics.stockTicker.PackageOrderWithCrafts;
 import com.simibubi.create.content.logistics.stockTicker.PackageOrderWithCrafts.CraftingEntry;
-import io.github.forgestove.create_cyber_goggles.content.replenish.ReplenishGroup.*;
+import io.github.forgestove.create_cyber_goggles.content.replenish.ReplenishGroup.Node;
+import io.github.forgestove.create_cyber_goggles.content.replenish.ReplenishGroup.ReplenishEntry;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import org.slf4j.Logger;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 class ReplenishSender {
 	private static final Logger LOGGER = LogUtils.getLogger();
 	static void sendAll(ReplenishTree host, List<ReplenishGroup> groups, List<String> addresses) {
@@ -44,8 +49,7 @@ class ReplenishSender {
 					"AutoReplenish send {} → {}: {}/{} crafts, {} materials",
 					n.target().getHoverName().getString(),
 					addr,
-					n.craftTimes(),
-					n.wantTimes(), order.size()
+					n.craftTimes(), n.wantTimes(), order.size()
 				);
 				host.ccg$sendOrder(packet, addr);
 				sent++;

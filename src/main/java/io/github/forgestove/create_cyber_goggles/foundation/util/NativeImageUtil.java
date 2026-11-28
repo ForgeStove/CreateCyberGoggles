@@ -7,16 +7,19 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.util.FastColor.ABGR32;
 import net.minecraft.util.Mth;
-import net.minecraft.world.item.*;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.model.data.ModelData;
 
 import java.awt.Color;
-import java.io.*;
-import java.util.*;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.LinkedHashMap;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
-
-import static io.github.forgestove.create_cyber_goggles.foundation.util.CCGUtil.*;
 public class NativeImageUtil {
 	private static final int BASE = 0xC6C6C6;
 	private static final float MIN_LUMA = 100F;
@@ -58,13 +61,10 @@ public class NativeImageUtil {
 	}
 	@SuppressWarnings("resource")
 	private static int sampleFromBakedModelIcon(ItemStack stack) {
-		BakedModel model = mc.getItemRenderer().getModel(stack, mc.level, mc.player, 0);
+		BakedModel model = ClientUtil.mc.getItemRenderer().getModel(stack, ClientUtil.mc.level, ClientUtil.mc.player, 0);
 		TextureAtlasSprite sprite = model.getParticleIcon(ModelData.EMPTY);
-		// sprite.contents() 返回的是图集共享的 SpriteContents 对象,绝不能 close()——否则会把该精灵底层的
-		// NativeImage 释放掉,等下一个 tick TextureAtlas 上传动画帧时崩在 "Image is not allocated"。
-		// 这里只读 name,不需要持有/关闭它。
 		ResourceLocation spriteName = sprite.contents().name();
-		return sampleTexture(getRes(spriteName.getNamespace(), "textures/" + spriteName.getPath() + ".png"));
+		return sampleTexture(CommonUtil.getRes(spriteName.getNamespace(), "textures/" + spriteName.getPath() + ".png"));
 	}
 	private static int clampLuma(int rgb) {
 		int r = rgb >> 16 & 0xFF;
@@ -81,7 +81,7 @@ public class NativeImageUtil {
 		return outR << 16 | outG << 8 | outB;
 	}
 	private static int sampleTexture(ResourceLocation texture) {
-		Optional<Resource> optionalResource = mc.getResourceManager().getResource(texture);
+		Optional<Resource> optionalResource = ClientUtil.mc.getResourceManager().getResource(texture);
 		if (optionalResource.isEmpty()) return BASE;
 		Resource resource = optionalResource.get();
 		try (InputStream stream = resource.open(); NativeImage image = NativeImage.read(stream)) {

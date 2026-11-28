@@ -1,9 +1,12 @@
 package io.github.forgestove.create_cyber_goggles.content.kinetic;
 import com.simibubi.create.content.kinetics.base.IRotate.SpeedLevel;
-import com.simibubi.create.content.kinetics.base.*;
+import com.simibubi.create.content.kinetics.base.KineticBlock;
+import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
+import com.simibubi.create.content.kinetics.base.RotationIndicatorParticleData;
 import com.simibubi.create.content.kinetics.belt.BeltBlock;
 import com.simibubi.create.content.kinetics.simpleRelays.encased.EncasedCogwheelBlock;
 import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import io.github.forgestove.create_cyber_goggles.mixin.accessor.RotationPropagatorAccessor;
 import net.createmod.catnip.math.VecHelper;
 import net.minecraft.core.Direction;
@@ -13,12 +16,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ClientTickEvent.Post;
 import org.jetbrains.annotations.NotNull;
-
-import static io.github.forgestove.create_cyber_goggles.foundation.util.CCGUtil.*;
 public class KineticParticle {
 	public static void tick(Post ignoredEvent) {
-		if (!CCG.config.goggles.enableKineticEffect || isInGUI()) return;
-		KineticBlockEntity kbe = getBlockEntity(KineticBlockEntity.class);
+		if (!CCG.config.goggles.enableKineticEffect || ClientUtil.isInGUI()) return;
+		KineticBlockEntity kbe = ClientUtil.getBlockEntity(KineticBlockEntity.class);
 		if (kbe == null) return;
 		float kbeSpeed = kbe.getSpeed();
 		if (kbeSpeed == 0) return;
@@ -41,7 +42,7 @@ public class KineticParticle {
 	) {
 		var hasRendered = false;
 		for (Direction direction : Direction.values()) {
-			if (!kb.hasShaftTowards(mc.level, kbe.getBlockPos(), state, direction)) continue;
+			if (!kb.hasShaftTowards(ClientUtil.mc.level, kbe.getBlockPos(), state, direction)) continue;
 			Axis axis = direction.getAxis();
 			float directionSpeed = particleSpeed * RotationPropagatorAccessor.callGetAxisModifier(kbe, direction);
 			double offset = direction.getAxisDirection().getStep() / 2D;
@@ -64,7 +65,7 @@ public class KineticParticle {
 		spawnParticles(particleData, center);
 	}
 	private static void spawnParticles(RotationIndicatorParticleData particleData, Vec3 pos) {
-		if (mc.level == null) return;
-		for (var i = 0; i < 3; i++) mc.level.addParticle(particleData, pos.x, pos.y, pos.z, 0, 0, 0);
+		if (ClientUtil.mc.level == null) return;
+		for (var i = 0; i < 3; i++) ClientUtil.mc.level.addParticle(particleData, pos.x, pos.y, pos.z, 0, 0, 0);
 	}
 }

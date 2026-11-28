@@ -4,13 +4,16 @@ import dev.ryanhcode.sable.sublevel.SubLevel;
 import dev.simulated_team.simulated.content.physics_staff.PhysicsStaffClientHandler;
 import dev.simulated_team.simulated.content.physics_staff.PhysicsStaffClientHandler.ClientDragSession;
 import io.github.forgestove.create_cyber_goggles.foundation.events.CCGKey;
+import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import org.jetbrains.annotations.Nullable;
-import org.joml.*;
-import org.spongepowered.asm.mixin.*;
-import org.spongepowered.asm.mixin.injection.*;
+import org.joml.Quaterniond;
+import org.joml.Vector3dc;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Pseudo;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
-import static io.github.forgestove.create_cyber_goggles.foundation.util.CCGUtil.mc;
 @Pseudo
 @Mixin(PhysicsStaffClientHandler.class)
 public abstract class PhysicsStaffClientHandlerMixin {
@@ -18,15 +21,14 @@ public abstract class PhysicsStaffClientHandlerMixin {
 	@Inject(method = "tick", at = @At("TAIL"))
 	private void tick(CallbackInfo ci) {
 		if (dragSession == null) return;
-		if (mc.player == null) return;
+		if (ClientUtil.mc.player == null) return;
 		if (!CCGKey.correctionSublevel.isDown()) return;
 		SubLevel subLevel = dragSession.dragSubLevel();
 		Vector3dc localAnchor = dragSession.dragLocalAnchor();
 		dragSession = new ClientDragSession(
 			subLevel,
 			localAnchor,
-			new Quaterniond(),
-			clampDistance(mc.player.getEyePosition()
+			new Quaterniond(), clampDistance(ClientUtil.mc.player.getEyePosition()
 				.distanceTo(subLevel.logicalPose().transformPosition(JOMLConversion.toMojang(localAnchor))))
 		);
 	}

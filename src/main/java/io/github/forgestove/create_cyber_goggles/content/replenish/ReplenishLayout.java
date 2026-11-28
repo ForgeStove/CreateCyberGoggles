@@ -1,7 +1,9 @@
 package io.github.forgestove.create_cyber_goggles.content.replenish;
 import net.minecraft.world.item.ItemStack;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
 class ReplenishLayout {
 	static final int PANEL_W = 256;
 	static final int HEADER_H = 16;

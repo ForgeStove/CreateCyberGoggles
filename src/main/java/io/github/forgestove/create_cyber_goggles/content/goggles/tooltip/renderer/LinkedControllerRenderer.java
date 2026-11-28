@@ -3,6 +3,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.content.redstone.link.controller.LinkedControllerItem;
 import io.github.forgestove.create_cyber_goggles.CCG;
 import io.github.forgestove.create_cyber_goggles.api.AutoTooltipRenderer;
+import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import io.github.forgestove.create_cyber_goggles.foundation.util.Mods;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
@@ -12,8 +13,6 @@ import org.jetbrains.annotations.Nullable;
 
 import java.awt.Point;
 import java.util.ArrayList;
-
-import static io.github.forgestove.create_cyber_goggles.foundation.util.CCGUtil.mc;
 @AutoTooltipRenderer
 public class LinkedControllerRenderer extends AbstractItemGridRenderer {
 	private static final ResourceLocation CONTROLLER_BG = Mods.create.rl("textures/gui/curiosities_2.png");
@@ -62,7 +61,7 @@ public class LinkedControllerRenderer extends AbstractItemGridRenderer {
 			int slotX = slot.x - CROP_TOP_LEFT.x;
 			int slotY = slot.y - CROP_TOP_LEFT.y;
 			gui.renderItem(item, slotX, slotY);
-			gui.renderItemDecorations(mc.font, item, slotX, slotY);
+			gui.renderItemDecorations(ClientUtil.mc.font, item, slotX, slotY);
 		}
 		pose.popPose();
 	}

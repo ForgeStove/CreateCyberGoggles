@@ -1,8 +1,10 @@
 package io.github.forgestove.create_cyber_goggles.mixin.compact.createMobilePackages;
 import de.theidler.create_mobile_packages.compat.jei.DroneControllerTransferHandler;
 import io.github.forgestove.create_cyber_goggles.CCG;
-import org.spongepowered.asm.mixin.*;
-import org.spongepowered.asm.mixin.injection.*;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Pseudo;
+import org.spongepowered.asm.mixin.injection.Constant;
+import org.spongepowered.asm.mixin.injection.ModifyConstant;
 @Pseudo
 @Mixin(DroneControllerTransferHandler.class)
 public abstract class DroneControllerTransferHandlerMixin {

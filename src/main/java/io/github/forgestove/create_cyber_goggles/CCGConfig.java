@@ -1,10 +1,20 @@
 package io.github.forgestove.create_cyber_goggles;
-import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.*;
+import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.TooltipFlagType;
+import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.TooltipTheme;
 import io.github.forgestove.create_cyber_goggles.foundation.config.SoundReloadHandler;
-import io.github.forgestove.flexconfig.api.annotation.*;
+import io.github.forgestove.flexconfig.api.annotation.Category;
+import io.github.forgestove.flexconfig.api.annotation.ColorValue;
+import io.github.forgestove.flexconfig.api.annotation.Condition;
+import io.github.forgestove.flexconfig.api.annotation.Config;
+import io.github.forgestove.flexconfig.api.annotation.DoubleRange;
+import io.github.forgestove.flexconfig.api.annotation.FloatRange;
+import io.github.forgestove.flexconfig.api.annotation.IntRange;
+import io.github.forgestove.flexconfig.api.annotation.OnChange;
+import io.github.forgestove.flexconfig.api.annotation.WarnCheat;
 
 import java.awt.Point;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
 @Config(CCG.ID)
 public class CCGConfig {
 	@Category public Goggles goggles = new Goggles();

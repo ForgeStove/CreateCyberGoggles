@@ -1,23 +1,41 @@
 package io.github.forgestove.create_cyber_goggles;
 import io.github.forgestove.create_cyber_goggles.content.chainConveyor.ChainConveyorFlowHandler;
-import io.github.forgestove.create_cyber_goggles.content.drafting.*;
-import io.github.forgestove.create_cyber_goggles.content.forceOverlay.*;
-import io.github.forgestove.create_cyber_goggles.content.goggles.*;
-import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.*;
-import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.*;
-import io.github.forgestove.create_cyber_goggles.content.kinetic.*;
+import io.github.forgestove.create_cyber_goggles.content.drafting.DraftingShaders;
+import io.github.forgestove.create_cyber_goggles.content.drafting.DraftingViewHandler;
+import io.github.forgestove.create_cyber_goggles.content.forceOverlay.ForceOverlay;
+import io.github.forgestove.create_cyber_goggles.content.forceOverlay.ForceOverlayRenderer;
+import io.github.forgestove.create_cyber_goggles.content.forceOverlay.ForceTooltipOverlay;
+import io.github.forgestove.create_cyber_goggles.content.goggles.CCGGoggleEntries;
+import io.github.forgestove.create_cyber_goggles.content.goggles.Outliner;
+import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.EnderChestTooltipUtil;
+import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.ItemTooltip;
+import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.TipOverlay;
+import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.TooltipOverlay;
+import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientFluidEntryTooltipComponent;
+import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientFluidListTooltipComponent;
+import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientItemEntryTooltipComponent;
+import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientItemListTooltipComponent;
+import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientSchematicPreviewTooltipComponent;
+import io.github.forgestove.create_cyber_goggles.content.kinetic.KineticDebugger;
+import io.github.forgestove.create_cyber_goggles.content.kinetic.KineticParticle;
 import io.github.forgestove.create_cyber_goggles.content.replenish.ReplenishScreen;
-import io.github.forgestove.create_cyber_goggles.content.schematic.*;
-import io.github.forgestove.create_cyber_goggles.foundation.events.*;
-import io.github.forgestove.create_cyber_goggles.foundation.util.*;
+import io.github.forgestove.create_cyber_goggles.content.schematic.ImageActionProgress;
+import io.github.forgestove.create_cyber_goggles.content.schematic.SchematicCommands;
+import io.github.forgestove.create_cyber_goggles.content.schematic.SchematicPreviewInput;
+import io.github.forgestove.create_cyber_goggles.foundation.events.CCGKey;
+import io.github.forgestove.create_cyber_goggles.foundation.events.ConfigResourcePackEvents;
+import io.github.forgestove.create_cyber_goggles.foundation.events.ContraptionRotationEvents;
+import io.github.forgestove.create_cyber_goggles.foundation.events.KeyInputEvents;
+import io.github.forgestove.create_cyber_goggles.foundation.events.PlayerInteractionEvents;
+import io.github.forgestove.create_cyber_goggles.foundation.util.CatnipConfigLocalization;
+import io.github.forgestove.create_cyber_goggles.foundation.util.Mods;
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.*;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
-
-import static io.github.forgestove.create_cyber_goggles.CCG.ID;
-@Mod(value = ID, dist = Dist.CLIENT)
+@Mod(value = CCG.ID, dist = Dist.CLIENT)
 public class CCGClient {
 	public CCGClient(ModContainer container) {
 		CCGGoggleEntries.register();

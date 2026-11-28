@@ -1,8 +1,10 @@
 package io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component;
 import com.mojang.blaze3d.vertex.PoseStack;
-import io.github.forgestove.create_cyber_goggles.foundation.util.*;
-import net.minecraft.client.gui.*;
+import io.github.forgestove.create_cyber_goggles.foundation.util.AmountUtil;
+import io.github.forgestove.create_cyber_goggles.foundation.util.SlotUtil;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.Font.DisplayMode;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.renderer.MultiBufferSource.BufferSource;
 import net.minecraft.network.chat.Component;

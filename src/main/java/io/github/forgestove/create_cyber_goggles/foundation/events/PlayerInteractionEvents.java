@@ -1,34 +1,44 @@
 package io.github.forgestove.create_cyber_goggles.foundation.events;
 import com.simibubi.create.AllTags.AllBlockTags;
-import com.simibubi.create.content.contraptions.chassis.*;
+import com.simibubi.create.content.contraptions.chassis.AbstractChassisBlock;
+import com.simibubi.create.content.contraptions.chassis.LinearChassisBlock;
 import com.simibubi.create.content.contraptions.wrench.RadialWrenchMenuSubmitPacket;
-import com.simibubi.create.content.equipment.wrench.*;
+import com.simibubi.create.content.equipment.wrench.IWrenchable;
+import com.simibubi.create.content.equipment.wrench.WrenchItem;
 import com.simibubi.create.content.fluids.pipes.EncasedPipeBlock;
 import com.simibubi.create.content.kinetics.simpleRelays.encased.EncasedCogwheelBlock;
 import com.simibubi.create.content.logistics.tableCloth.TableClothBlockEntity;
 import io.github.forgestove.create_cyber_goggles.CCG;
-import io.github.forgestove.create_cyber_goggles.content.goggles.*;
+import io.github.forgestove.create_cyber_goggles.content.goggles.ItemSwapUtil;
+import io.github.forgestove.create_cyber_goggles.content.goggles.TableClothUtil;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.TipOverlay;
-import io.github.forgestove.create_cyber_goggles.foundation.lang.*;
+import io.github.forgestove.create_cyber_goggles.foundation.lang.CCGLang;
+import io.github.forgestove.create_cyber_goggles.foundation.lang.CCGLangBuilder;
+import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
+import io.github.forgestove.create_cyber_goggles.foundation.util.CommonUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.core.*;
-import net.minecraft.core.Direction.*;
-import net.minecraft.network.chat.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Direction.Axis;
+import net.minecraft.core.Direction.AxisDirection;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket.Action;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.*;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.client.event.ClientTickEvent.Pre;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.*;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.LeftClickBlock;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock;
 
-import java.util.*;
-
-import static io.github.forgestove.create_cyber_goggles.foundation.util.CCGUtil.*;
-import static net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.LeftClickBlock.Action.*;
+import java.util.ArrayList;
+import java.util.List;
 public class PlayerInteractionEvents {
 	private static long lastDismantleTime, dismantleDelay = 10;
 	private static long lastTick;
@@ -46,34 +56,34 @@ public class PlayerInteractionEvents {
 	}
 	private static void encasedCogWheel() {
 		if (!CCG.config.misc.wrench.betterEncasedCogwheel) return;
-		EncasedCogwheelBlock ecb = getBlock(EncasedCogwheelBlock.class);
+		EncasedCogwheelBlock ecb = ClientUtil.getBlock(EncasedCogwheelBlock.class);
 		if (ecb == null) return;
-		BlockHitResult bhr = getBlockHitResult();
-		if (mc.level == null || bhr == null) return;
-		if (ecb.getRotationAxis(mc.level.getBlockState(bhr.getBlockPos())) != bhr.getDirection().getAxis()) return;
+		BlockHitResult bhr = ClientUtil.getBlockHitResult();
+		if (ClientUtil.mc.level == null || bhr == null) return;
+		if (ecb.getRotationAxis(ClientUtil.mc.level.getBlockState(bhr.getBlockPos())) != bhr.getDirection().getAxis()) return;
 		showCommonTip(CCGLang.translateDirect("message.openState"));
 	}
 	private static void enacesdPipe() {
 		if (!CCG.config.misc.wrench.betterEncasedPipe) return;
-		if (getBlock(EncasedPipeBlock.class) == null) return;
+		if (ClientUtil.getBlock(EncasedPipeBlock.class) == null) return;
 		showCommonTip(CCGLang.translateDirect("message.openState"));
 	}
 	private static void chassis() {
 		if (!CCG.config.misc.wrench.betterChassis) return;
-		if (mc.level == null) return;
-		AbstractChassisBlock acb = getBlock(AbstractChassisBlock.class);
+		if (ClientUtil.mc.level == null) return;
+		AbstractChassisBlock acb = ClientUtil.getBlock(AbstractChassisBlock.class);
 		if (acb == null) return;
-		BlockHitResult bhr = getBlockHitResult();
-		if (bhr == null || acb.getGlueableSide(mc.level.getBlockState(bhr.getBlockPos()), bhr.getDirection()) == null) return;
+		BlockHitResult bhr = ClientUtil.getBlockHitResult();
+		if (bhr == null || acb.getGlueableSide(ClientUtil.mc.level.getBlockState(bhr.getBlockPos()), bhr.getDirection()) == null) return;
 		showCommonTip(CCGLang.translateDirect("message.glueState"));
 	}
 	public static void tableCloth() {
 		if (!CCG.config.goggles.betterStoreInfo) return;
-		if (mc.player == null) return;
-		int currentTick = mc.player.tickCount;
+		if (ClientUtil.mc.player == null) return;
+		int currentTick = ClientUtil.mc.player.tickCount;
 		if (currentTick == lastTick) return;
 		lastTick = currentTick;
-		TableClothBlockEntity tcbe = getBlockEntity(TableClothBlockEntity.class);
+		TableClothBlockEntity tcbe = ClientUtil.getBlockEntity(TableClothBlockEntity.class);
 		if (tcbe == null) return;
 		if (TableClothUtil.getItems(tcbe).size() <= 1) return;
 		CCGLangBuilder builder = CCGLang.of()
@@ -82,15 +92,15 @@ public class PlayerInteractionEvents {
 		TipOverlay.show(List.of(builder.component()), 0, 25);
 	}
 	public static void showCommonTip(Component title) {
-		if (hasItemInHand()) return;
+		if (ClientUtil.hasItemInHand()) return;
 		var tip = new ArrayList<MutableComponent>();
 		CCGLang.of().add(title).addTo(tip);
-		CCGLang.of().translate("message.useSwitchState", CCGKey.getFancyName(mc.options.keyUse)).addTo(tip);
+		CCGLang.of().translate("message.useSwitchState", CCGKey.getFancyName(ClientUtil.mc.options.keyUse)).addTo(tip);
 		CCGLang.of().translate("message.pressToInteractOpposite", CCGKey.interactOpposite.getFancyName()).addTo(tip);
 		TipOverlay.show(tip);
 	}
 	public static void leftClick(LeftClickBlock event) {
-		if (isServer()) return;
+		if (CommonUtil.isServer()) return;
 		wrench(event);
 	}
 	private static void wrench(LeftClickBlock event) {
@@ -99,9 +109,9 @@ public class PlayerInteractionEvents {
 		boolean canDismantle = System.currentTimeMillis() - lastDismantleTime > dismantleDelay * 20;
 		if (!canDismantle) return;
 		LeftClickBlock.Action action = event.getAction();
-		if (!(action == START || action == CLIENT_HOLD)) return;
-		LocalPlayer player = mc.player;
-		if (player == null || player.isCreative() || mc.gameMode == null) return;
+		if (!(action == LeftClickBlock.Action.START || action == LeftClickBlock.Action.CLIENT_HOLD)) return;
+		LocalPlayer player = ClientUtil.mc.player;
+		if (player == null || player.isCreative() || ClientUtil.mc.gameMode == null) return;
 		InteractionHand handWithWrench = player.getMainHandItem().getItem() instanceof WrenchItem
 			? InteractionHand.MAIN_HAND
 			: player.getOffhandItem().getItem() instanceof WrenchItem ? InteractionHand.OFF_HAND : null;
@@ -110,18 +120,18 @@ public class PlayerInteractionEvents {
 		BlockState state = event.getLevel().getBlockState(pos);
 		Block block = state.getBlock();
 		if (!(block instanceof IWrenchable || AllBlockTags.WRENCH_PICKUP.matches(state))) return;
-		BlockHitResult result = getBlockHitResult();
+		BlockHitResult result = ClientUtil.getBlockHitResult();
 		if (result == null) return;
-		sendAction(Action.PRESS_SHIFT_KEY);
+		ClientUtil.sendAction(Action.PRESS_SHIFT_KEY);
 		isShiftKeyDown = true;
-		mc.gameMode.useItemOn(player, handWithWrench, result);
-		sendAction(Action.RELEASE_SHIFT_KEY);
+		ClientUtil.mc.gameMode.useItemOn(player, handWithWrench, result);
+		ClientUtil.sendAction(Action.RELEASE_SHIFT_KEY);
 		isShiftKeyDown = false;
 		lastDismantleTime = System.currentTimeMillis();
 		event.setCanceled(true);
 	}
 	public static void rightClick(RightClickBlock event) {
-		if (isServer()) return;
+		if (CommonUtil.isServer()) return;
 		if (isShiftKeyDown) event.setCanceled(true);
 		enacesdPipe(event);
 		encasedCogWheel(event);
@@ -132,23 +142,19 @@ public class PlayerInteractionEvents {
 		BlockPos pos = event.getPos();
 		BlockState state = event.getLevel().getBlockState(pos);
 		if (!(state.getBlock() instanceof EncasedPipeBlock)
-			|| event.getHand() != InteractionHand.MAIN_HAND
-			|| mc.player == null
-			|| hasItemInHand()) return;
+			|| event.getHand() != InteractionHand.MAIN_HAND || ClientUtil.mc.player == null || ClientUtil.hasItemInHand()) return;
 		Direction clickedFace = event.getHitVec().getDirection();
 		if (CCGKey.interactOpposite.isDown()) clickedFace = clickedFace.getOpposite();
 		BooleanProperty booleanProperty = EncasedPipeBlock.FACING_TO_PROPERTY_MAP.get(clickedFace);
-		sendToServer(new RadialWrenchMenuSubmitPacket(pos, state.cycle(booleanProperty)));
-		mc.player.swing(mc.player.getUsedItemHand());
+		ClientUtil.sendToServer(new RadialWrenchMenuSubmitPacket(pos, state.cycle(booleanProperty)));
+		ClientUtil.mc.player.swing(ClientUtil.mc.player.getUsedItemHand());
 	}
 	private static void encasedCogWheel(RightClickBlock event) {
 		if (!CCG.config.misc.wrench.betterEncasedCogwheel) return;
 		BlockPos pos = event.getPos();
 		BlockState state = event.getLevel().getBlockState(pos);
 		if (!(state.getBlock() instanceof EncasedCogwheelBlock)
-			|| event.getHand() != InteractionHand.MAIN_HAND
-			|| mc.player == null
-			|| hasItemInHand()) return;
+			|| event.getHand() != InteractionHand.MAIN_HAND || ClientUtil.mc.player == null || ClientUtil.hasItemInHand()) return;
 		Direction clickedFace = event.getHitVec().getDirection();
 		if (CCGKey.interactOpposite.isDown()) clickedFace = clickedFace.getOpposite();
 		Axis axis = state.getValue(RotatedPillarBlock.AXIS);
@@ -156,19 +162,19 @@ public class PlayerInteractionEvents {
 		BooleanProperty booleanProperty = clickedFace.getAxisDirection() == AxisDirection.POSITIVE
 			? EncasedCogwheelBlock.TOP_SHAFT
 			: EncasedCogwheelBlock.BOTTOM_SHAFT;
-		sendToServer(new RadialWrenchMenuSubmitPacket(pos, state.cycle(booleanProperty)));
-		mc.player.swing(mc.player.getUsedItemHand());
+		ClientUtil.sendToServer(new RadialWrenchMenuSubmitPacket(pos, state.cycle(booleanProperty)));
+		ClientUtil.mc.player.swing(ClientUtil.mc.player.getUsedItemHand());
 	}
 	private static void chassis(RightClickBlock event) {
 		if (!CCG.config.misc.wrench.betterChassis) return;
-		if (hasActivedValueBox()) return;
+		if (ClientUtil.hasActivedValueBox()) return;
 		BlockPos pos = event.getPos();
 		BlockState state = event.getLevel().getBlockState(pos);
 		if (!(state.getBlock() instanceof AbstractChassisBlock acb)) return;
 		if (event.getHand() != InteractionHand.MAIN_HAND) return;
-		if (mc.player == null) return;
-		if (mc.player.isShiftKeyDown()) return;
-		if (hasItemInHand()) return;
+		if (ClientUtil.mc.player == null) return;
+		if (ClientUtil.mc.player.isShiftKeyDown()) return;
+		if (ClientUtil.hasItemInHand()) return;
 		Direction clickedFace = event.getHitVec().getDirection();
 		if (CCGKey.interactOpposite.isDown()) {
 			clickedFace = clickedFace.getOpposite();
@@ -192,7 +198,7 @@ public class PlayerInteractionEvents {
 		}
 		BooleanProperty booleanProperty = acb.getGlueableSide(state, clickedFace);
 		if (booleanProperty == null) return;
-		sendToServer(new RadialWrenchMenuSubmitPacket(pos, state.cycle(booleanProperty)));
-		mc.player.swing(mc.player.getUsedItemHand());
+		ClientUtil.sendToServer(new RadialWrenchMenuSubmitPacket(pos, state.cycle(booleanProperty)));
+		ClientUtil.mc.player.swing(ClientUtil.mc.player.getUsedItemHand());
 	}
 }

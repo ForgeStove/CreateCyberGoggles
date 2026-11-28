@@ -1,10 +1,14 @@
 package io.github.forgestove.create_cyber_goggles.compat.emi;
 import com.simibubi.create.content.logistics.BigItemStack;
-import com.simibubi.create.content.logistics.redstoneRequester.*;
+import com.simibubi.create.content.logistics.redstoneRequester.RedstoneRequesterMenu;
+import com.simibubi.create.content.logistics.redstoneRequester.RedstoneRequesterScreen;
 import dev.emi.emi.api.EmiApi;
-import dev.emi.emi.api.recipe.*;
-import dev.emi.emi.api.recipe.handler.*;
-import dev.emi.emi.api.stack.*;
+import dev.emi.emi.api.recipe.EmiPlayerInventory;
+import dev.emi.emi.api.recipe.EmiRecipe;
+import dev.emi.emi.api.recipe.handler.EmiCraftContext;
+import dev.emi.emi.api.recipe.handler.EmiRecipeHandler;
+import dev.emi.emi.api.stack.EmiIngredient;
+import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.RecipeFillButtonWidget;
 import dev.emi.emi.registry.EmiRecipeFiller;
 import io.github.forgestove.create_cyber_goggles.compat.RedstoneRequesterFill;
@@ -21,10 +25,12 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import org.jetbrains.annotations.*;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
 public class RedstoneRequesterEmiHandler implements EmiRecipeHandler<RedstoneRequesterMenu> {
 	public static final RedstoneRequesterEmiHandler INSTANCE = new RedstoneRequesterEmiHandler();
 	private static List<ItemStack> toRepresentatives(EmiRecipe recipe) {
@@ -46,10 +52,6 @@ public class RedstoneRequesterEmiHandler implements EmiRecipeHandler<RedstoneReq
 			: RedstoneRequesterFill.mechanicalStyleGroups(reps, false);
 		return groups.size() <= RedstoneRequesterFill.slotCount(container);
 	}
-	@Override
-	public boolean supportsRecipe(EmiRecipe recipe) {
-		return !recipe.getInputs().isEmpty();
-	}
 	/** @return {@code null} 表示按钮不属于红石请求器 */
 	public static @Nullable Boolean fillState(Object button) {
 		if (!(EmiApi.getHandledScreen() instanceof RedstoneRequesterScreen screen)) return null;
@@ -63,6 +65,10 @@ public class RedstoneRequesterEmiHandler implements EmiRecipeHandler<RedstoneReq
 		for (Slot slot : screen.getMenu().slots)
 			if (slot.container instanceof Inventory) list.add(EmiStack.of(slot.getItem()));
 		return new EmiPlayerInventory(list);
+	}
+	@Override
+	public boolean supportsRecipe(EmiRecipe recipe) {
+		return !recipe.getInputs().isEmpty();
 	}
 	@Override
 	public boolean canCraft(EmiRecipe recipe, EmiCraftContext<RedstoneRequesterMenu> context) {

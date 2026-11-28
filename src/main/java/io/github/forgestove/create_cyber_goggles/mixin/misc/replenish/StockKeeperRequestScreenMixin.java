@@ -1,29 +1,41 @@
 package io.github.forgestove.create_cyber_goggles.mixin.misc.replenish;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
-import com.llamalad7.mixinextras.injector.wrapoperation.*;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.simibubi.create.content.logistics.BigItemStack;
 import com.simibubi.create.content.logistics.packager.InventorySummary;
-import com.simibubi.create.content.logistics.stockTicker.*;
+import com.simibubi.create.content.logistics.stockTicker.CraftableBigItemStack;
+import com.simibubi.create.content.logistics.stockTicker.StockKeeperRequestMenu;
+import com.simibubi.create.content.logistics.stockTicker.StockKeeperRequestScreen;
+import com.simibubi.create.content.logistics.stockTicker.StockTickerBlockEntity;
 import com.simibubi.create.foundation.gui.menu.AbstractSimiContainerScreen;
 import io.github.forgestove.create_cyber_goggles.CCG;
-import io.github.forgestove.create_cyber_goggles.content.factoryPanel.*;
+import io.github.forgestove.create_cyber_goggles.content.factoryPanel.MultiplyScreen;
+import io.github.forgestove.create_cyber_goggles.content.factoryPanel.RequestAmountScreen;
 import io.github.forgestove.create_cyber_goggles.foundation.events.CCGKey;
+import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import io.github.forgestove.create_cyber_goggles.foundation.util.Self;
-import net.createmod.catnip.data.*;
+import net.createmod.catnip.data.Couple;
+import net.createmod.catnip.data.Pair;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.player.*;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import org.spongepowered.asm.mixin.*;
-import org.spongepowered.asm.mixin.injection.*;
-import org.spongepowered.asm.mixin.injection.callback.*;
+import org.spongepowered.asm.mixin.Final;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.List;
 import java.util.function.Function;
-
-import static io.github.forgestove.create_cyber_goggles.foundation.util.CCGUtil.*;
 @Mixin(StockKeeperRequestScreen.class)
 public abstract class StockKeeperRequestScreenMixin extends AbstractSimiContainerScreen<StockKeeperRequestMenu>
 	implements Self<StockKeeperRequestScreen> {
@@ -53,7 +65,7 @@ public abstract class StockKeeperRequestScreenMixin extends AbstractSimiContaine
 			return;
 		}
 		// 当前恰好为 1 次配方的产物量时修正步进（产出>1 的配方首次请求后为 outputCount，而非 1）
-		if (cbis.count == cbis.getOutputCount(mc.level) && transfer > 1) transfer--;
+		if (cbis.count == cbis.getOutputCount(ClientUtil.mc.level) && transfer > 1) transfer--;
 		original.call(thiz, cbis, transfer);
 	}
 	@Inject(method = "init", at = @At("TAIL"))
@@ -88,7 +100,7 @@ public abstract class StockKeeperRequestScreenMixin extends AbstractSimiContaine
 	@ModifyVariable(method = "mouseScrolled", at = @At("STORE"), name = "transfer")
 	private int modifyScrollAmount(int transfer, @Local(name = "scrollY") double scrollY) {
 		if (!CCG.config.misc.quickRequestActions) return transfer;
-		return Mth.ceil(Math.abs(scrollY)) * getModifiedScrollAmount();
+		return Mth.ceil(Math.abs(scrollY)) * ClientUtil.getModifiedScrollAmount();
 	}
 	@WrapOperation(method = "mouseScrolled", at = @At(value = "INVOKE", target = "Ljava/lang/Math;min(II)I"))
 	private int adjustFromOne(int transfer, int stockAvailable, Operation<Integer> original, @Local(name = "current") int current) {
@@ -146,7 +158,7 @@ public abstract class StockKeeperRequestScreenMixin extends AbstractSimiContaine
 		if (entry == null) return false;
 		if (entry instanceof CraftableBigItemStack cbis) {
 			// 配方请求：上限按可用材料可合成量，应用时经 requestCraftable 对齐配方产量
-			mc.setScreen(new RequestAmountScreen(
+			ClientUtil.mc.setScreen(new RequestAmountScreen(
 				thiz(),
 				entry.stack,
 				cbis.count,
@@ -157,7 +169,7 @@ public abstract class StockKeeperRequestScreenMixin extends AbstractSimiContaine
 		}
 		int max = ccg$getAvailableMax(entry);
 		BigItemStack existing = getOrderForItem(entry.stack);
-		mc.setScreen(new RequestAmountScreen(
+		ClientUtil.mc.setScreen(new RequestAmountScreen(
 			thiz(),
 			entry.stack,
 			existing == null ? 0 : existing.count,

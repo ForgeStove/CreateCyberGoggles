@@ -8,18 +8,25 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.*;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.HoverEvent.Action;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
 import net.minecraft.util.PngInfo;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 
-import java.io.*;
-import java.util.concurrent.*;
+import java.io.File;
+import java.io.IOException;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.function.Supplier;
-
-import static io.github.forgestove.create_cyber_goggles.content.schematic.SchematicImageRenderer.downsample;
-import static io.github.forgestove.create_cyber_goggles.content.schematic.SchematicImageUtil.onRenderThread;
 public class SchematicImageHandler {
 	public static final int RENDER_TIMEOUT_SECS = 60;
 	public static final ExecutorService PIPELINE = Executors.newSingleThreadExecutor(runnable -> {
@@ -70,8 +77,8 @@ public class SchematicImageHandler {
 		ImageActionProgress.start(schematicName);
 		Minecraft client = Minecraft.getInstance();
 		return CompletableFuture.supplyAsync(renderSupplier, PIPELINE)
-			.thenCompose(renderer -> onRenderThread(() -> render(renderer)))
-			.thenApplyAsync(image -> ssaa == 1 ? image : downsample(image, ssaa), PIPELINE)
+			.thenCompose(renderer -> SchematicImageUtil.onRenderThread(() -> render(renderer)))
+			.thenApplyAsync(image -> ssaa == 1 ? image : SchematicImageRenderer.downsample(image, ssaa), PIPELINE)
 			.thenApply(this::convertToByteArray)
 			.orTimeout(RENDER_TIMEOUT_SECS, TimeUnit.SECONDS)
 			.handle((imageByteArray, e) -> handleRenderExceptions(imageByteArray, e, client));

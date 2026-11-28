@@ -8,7 +8,8 @@ import io.github.forgestove.create_cyber_goggles.api.AutoTooltipRenderer;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
 @AutoTooltipRenderer
 public class TableClothRenderer extends AbstractItemGridRenderer {
 	@Override

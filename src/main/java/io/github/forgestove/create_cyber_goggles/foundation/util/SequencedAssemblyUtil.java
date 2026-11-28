@@ -4,7 +4,8 @@ import mezz.jei.api.gui.inputs.IJeiInputHandler;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.*;
+import java.util.Map;
+import java.util.WeakHashMap;
 public class SequencedAssemblyUtil {
 	public static final int JUNK_X = 143;
 	public static final int JUNK_Y = 90;

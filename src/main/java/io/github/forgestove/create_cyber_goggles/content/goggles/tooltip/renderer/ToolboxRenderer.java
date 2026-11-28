@@ -4,14 +4,17 @@ import com.simibubi.create.AllTags.AllItemTags;
 import com.simibubi.create.content.equipment.toolbox.ToolboxInventory;
 import io.github.forgestove.create_cyber_goggles.CCG;
 import io.github.forgestove.create_cyber_goggles.api.AutoTooltipRenderer;
+import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.nbt.*;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.*;
-
-import static io.github.forgestove.create_cyber_goggles.foundation.util.CCGUtil.mc;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 @AutoTooltipRenderer
 public class ToolboxRenderer extends AbstractItemGridRenderer {
 	private static ItemStack readToolboxFilter(CompoundTag tag, RegistryAccess access, int compartment) {
@@ -31,7 +34,7 @@ public class ToolboxRenderer extends AbstractItemGridRenderer {
 		ToolboxInventory inventory = stack.getComponents().get(AllDataComponents.TOOLBOX_INVENTORY);
 		if (inventory == null) return null;
 		// 序列化是整包深拷贝，放进隔间循环会重复 8 次
-		RegistryAccess access = mc.level == null ? null : mc.level.registryAccess();
+		RegistryAccess access = ClientUtil.mc.level == null ? null : ClientUtil.mc.level.registryAccess();
 		CompoundTag tag = access == null ? null : inventory.serializeNBT(access);
 		var compartments = 8;
 		int stacksPerCompartment = ToolboxInventory.STACKS_PER_COMPARTMENT;

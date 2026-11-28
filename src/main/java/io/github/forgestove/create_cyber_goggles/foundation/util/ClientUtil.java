@@ -6,7 +6,8 @@ import com.simibubi.create.foundation.blockEntity.behaviour.ValueBox;
 import com.simibubi.create.foundation.blockEntity.behaviour.filtering.FilteringBehaviour;
 import io.github.forgestove.create_cyber_goggles.CCG;
 import io.github.forgestove.create_cyber_goggles.api.ItemRenderable;
-import net.createmod.catnip.outliner.*;
+import net.createmod.catnip.outliner.Outline;
+import net.createmod.catnip.outliner.Outliner;
 import net.createmod.catnip.outliner.Outliner.OutlineEntry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
@@ -15,39 +16,37 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket.Action;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.phys.*;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.HitResult.Type;
-import net.minecraft.world.phys.shapes.*;
-import net.neoforged.fml.util.thread.EffectiveSide;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.network.PacketDistributor;
-import org.jetbrains.annotations.*;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-import java.util.*;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Stream;
-public class CCGUtil {
+public class ClientUtil {
 	public static final Minecraft mc = Minecraft.getInstance();
 	public static final Outliner outliner = Outliner.getInstance();
 	private static HitResult cachedHitResult;
 	private static float lastRealtimeTick;
-	@Contract(pure = true)
 	public static boolean isInGame() {
 		return !isInGUI();
 	}
-	@Contract(pure = true)
 	public static boolean isInGUI() {
 		return mc.screen != null;
-	}
-	public static boolean isServer() {
-		return !isClient();
-	}
-	public static boolean isClient() {
-		return EffectiveSide.get().isClient();
 	}
 	/** @return 当前选中的{@link BlockEntity}实例，如果没有选中或类型不匹配则返回{@code null} */
 	public static @Nullable BlockEntity getBlockEntity() {
@@ -75,7 +74,6 @@ public class CCGUtil {
 		return mc.level.getBlockState(result.getBlockPos()).getBlock();
 	}
 	/** @return 当前的{@link BlockHitResult}，如果不是方块命中则返回 {@code null} */
-	@Contract(pure = true)
 	public static @Nullable BlockHitResult getBlockHitResult() {
 		return getCurrentHitResult() instanceof BlockHitResult result && result.getType() != Type.MISS ? result : null;
 	}
@@ -96,7 +94,6 @@ public class CCGUtil {
 		return result != null ? result.getEntity() : null;
 	}
 	/** @return 当前的{@link EntityHitResult}，如果不是实体命中则返回 {@code null} */
-	@Contract(pure = true)
 	public static @Nullable EntityHitResult getEntityHitResult() {
 		HitResult hitResult = getCurrentHitResult();
 		if (hitResult instanceof EntityHitResult result && result.getType() != Type.MISS) return result;
@@ -116,7 +113,7 @@ public class CCGUtil {
 		AABB searchBox = camera.getBoundingBox().expandTowards(view.scale(reach)).inflate(1.0D);
 		EntityHitResult selectedHitResult = null;
 		double minDistanceSqr = reach * reach;
-		for (Entity entity : mc.level.getEntities(camera, searchBox, CCGUtil::canOverlayPickEntity)) {
+		for (Entity entity : mc.level.getEntities(camera, searchBox, ClientUtil::canOverlayPickEntity)) {
 			AABB bounds = entity.getBoundingBox().inflate(entity.getPickRadius());
 			Optional<Vec3> hitPos = bounds.clip(start, end);
 			if (hitPos.isEmpty()) continue;
@@ -131,22 +128,9 @@ public class CCGUtil {
 		if (!entity.isAlive() || entity.isSpectator()) return false;
 		return entity instanceof ItemRenderable || entity.isPickable();
 	}
-	/** @return 如果输入不为{@code null}则返回其本身，否则返回{@link ItemStack#EMPTY} */
-	@Contract(value = "!null -> param1", pure = true)
+	/** @return 默认返回输入值，为 {@code null} 时返回 {@link ItemStack#EMPTY} */
 	public static @NotNull ItemStack orEmpty(@Nullable ItemStack itemStack) {
 		return Objects.requireNonNullElse(itemStack, ItemStack.EMPTY);
-	}
-	@Contract("_ -> new")
-	public static @NotNull ResourceLocation getMCRes(String path) {
-		return ResourceLocation.withDefaultNamespace(path);
-	}
-	@Contract("_ -> new")
-	public static @NotNull ResourceLocation getCCGRes(String path) {
-		return getRes(CCG.ID, path);
-	}
-	@Contract("_, _ -> new")
-	public static @NotNull ResourceLocation getRes(String namespace, String path) {
-		return ResourceLocation.fromNamespaceAndPath(namespace, path);
 	}
 	/** @return 选中的过滤器物品，如果未选中则返回{@code null} */
 	public static @Nullable ItemStack getSelectedFilter() {
@@ -194,22 +178,8 @@ public class CCGUtil {
 		if (mc.player == null) return;
 		mc.player.connection.send(new ServerboundPlayerCommandPacket(mc.player, action));
 	}
-	/** 使用网络通道系统将数据包发送到服务器 */
 	public static void sendToServer(CustomPacketPayload packet) {
 		PacketDistributor.sendToServer(packet);
-	}
-	/** 混合两种RGB颜色，取各通道平均值，忽略透明度 */
-	public static int blendColors(int c1, int c2) {
-		int r1 = c1 >> 16 & 0xFF;
-		int g1 = c1 >> 8 & 0xFF;
-		int b1 = c1 & 0xFF;
-		int r2 = c2 >> 16 & 0xFF;
-		int g2 = c2 >> 8 & 0xFF;
-		int b2 = c2 & 0xFF;
-		int r = (r1 + r2) / 2;
-		int g = (g1 + g2) / 2;
-		int b = (b1 + b2) / 2;
-		return r << 16 | g << 8 | b;
 	}
 	public static int getModifiedScrollAmount() {
 		if (Screen.hasAltDown()) return 576;

@@ -3,13 +3,13 @@ import com.simibubi.create.AllSpecialTextures;
 import com.yision.fluidlogistics.content.equipment.mechanicalFluidGun.MechanicalFluidGunBlockEntity;
 import io.github.forgestove.create_cyber_goggles.CCG;
 import io.github.forgestove.create_cyber_goggles.api.OutlineRenderable;
+import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import io.github.forgestove.create_cyber_goggles.foundation.util.Self;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import org.spongepowered.asm.mixin.*;
-
-import static io.github.forgestove.create_cyber_goggles.foundation.util.CCGUtil.outliner;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Pseudo;
 @Pseudo
 @Mixin(MechanicalFluidGunBlockEntity.class)
 public abstract class MechanicalFluidGunBlockEntityMixin implements OutlineRenderable, Self<MechanicalFluidGunBlockEntity> {
@@ -22,11 +22,11 @@ public abstract class MechanicalFluidGunBlockEntityMixin implements OutlineRende
 		thiz.getTargets().forEach(target -> {
 			BlockPos pos = target.absoluteFrom(thiz.gunPos());
 			if (level == null) return;
-			outliner.showAABB("FluidGunIOBox" + pos, level.getBlockState(pos).getShape(level, pos).bounds().move(pos))
+			ClientUtil.outliner.showAABB("FluidGunIOBox" + pos, level.getBlockState(pos).getShape(level, pos).bounds().move(pos))
 				.withFaceTextures(AllSpecialTextures.CHECKERED, AllSpecialTextures.HIGHLIGHT_CHECKERED)
 				.lineWidth(1 / 16f)
 				.colored(color);
-			outliner.showLine("FluidGunIOLine" + pos, center, pos.getCenter()).lineWidth(1 / 8f).colored(color);
+			ClientUtil.outliner.showLine("FluidGunIOLine" + pos, center, pos.getCenter()).lineWidth(1 / 8f).colored(color);
 		});
 	}
 }

@@ -2,13 +2,21 @@ package io.github.forgestove.create_cyber_goggles.mixin.misc.replenish;
 import com.mojang.logging.LogUtils;
 import com.simibubi.create.content.equipment.clipboard.ClipboardEntry;
 import com.simibubi.create.content.logistics.packager.InventorySummary;
-import com.simibubi.create.content.logistics.stockTicker.*;
+import com.simibubi.create.content.logistics.stockTicker.PackageOrderRequestPacket;
+import com.simibubi.create.content.logistics.stockTicker.PackageOrderWithCrafts;
+import com.simibubi.create.content.logistics.stockTicker.StockKeeperRequestMenu;
+import com.simibubi.create.content.logistics.stockTicker.StockKeeperRequestScreen;
+import com.simibubi.create.content.logistics.stockTicker.StockTickerBlockEntity;
 import com.simibubi.create.foundation.gui.AllIcons;
 import com.simibubi.create.foundation.gui.menu.AbstractSimiContainerScreen;
 import com.simibubi.create.foundation.gui.widget.IconButton;
 import io.github.forgestove.create_cyber_goggles.CCG;
-import io.github.forgestove.create_cyber_goggles.content.replenish.*;
+import io.github.forgestove.create_cyber_goggles.content.replenish.ReplenishGroup;
+import io.github.forgestove.create_cyber_goggles.content.replenish.ReplenishPlanner;
+import io.github.forgestove.create_cyber_goggles.content.replenish.ReplenishScreen;
+import io.github.forgestove.create_cyber_goggles.content.replenish.ReplenishTree;
 import io.github.forgestove.create_cyber_goggles.foundation.lang.CCGLang;
+import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import io.github.forgestove.create_cyber_goggles.foundation.util.Self;
 import net.createmod.catnip.platform.CatnipServices;
 import net.minecraft.network.chat.Component;
@@ -16,13 +24,14 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import org.slf4j.Logger;
-import org.spongepowered.asm.mixin.*;
-import org.spongepowered.asm.mixin.injection.*;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.List;
-
-import static io.github.forgestove.create_cyber_goggles.foundation.util.CCGUtil.mc;
 /** 在 Create {@link StockKeeperRequestScreen} 右下角加「自动补齐缺货」入口；需求取自剪贴板，求解交给 {@link ReplenishPlanner}。 */
 @Mixin(StockKeeperRequestScreen.class)
 public abstract class StockKeeperReplenishEntryMixin extends AbstractSimiContainerScreen<StockKeeperRequestMenu>
@@ -40,7 +49,7 @@ public abstract class StockKeeperReplenishEntryMixin extends AbstractSimiContain
 		btn.withCallback(() -> {
 			List<ReplenishGroup> groups = ccg$buildGroups();
 			CCG$LOGGER.info("AutoReplenish opened with {} groups", groups.size());
-			mc.setScreen(new ReplenishScreen(thiz(), this, groups));
+			ClientUtil.mc.setScreen(new ReplenishScreen(thiz(), this, groups));
 		});
 		btn.setToolTip(CCGLang.translateDirect("gui.auto_replenish.title"));
 		addRenderableWidget(btn);

@@ -2,10 +2,12 @@ package io.github.forgestove.create_cyber_goggles.compat.simulated;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.companion.math.JOMLConversion;
 import dev.simulated_team.simulated.content.blocks.nav_table.navigation_target.NavigationTarget;
-import dev.simulated_team.simulated.content.navigation_targets.*;
+import dev.simulated_team.simulated.content.navigation_targets.CompassNavigationTarget;
+import dev.simulated_team.simulated.content.navigation_targets.RecoveryCompassNavigationTarget;
 import dev.simulated_team.simulated.content.navigation_targets.lodestone_compass_compatability.ClientLodestonePositions;
 import dev.simulated_team.simulated.index.SimDataComponents;
 import io.github.forgestove.create_cyber_goggles.foundation.lang.CCGLang;
+import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
@@ -18,12 +20,10 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3d;
 
 import java.util.UUID;
-
-import static io.github.forgestove.create_cyber_goggles.foundation.util.CCGUtil.mc;
 public class NavigationDistanceHelper {
 	public static @Nullable Component line(ItemStack stack) {
-		ClientLevel level = mc.level;
-		LocalPlayer player = mc.player;
+		ClientLevel level = ClientUtil.mc.level;
+		LocalPlayer player = ClientUtil.mc.player;
 		if (level == null || player == null) return null;
 		NavigationTarget target = NavigationTarget.ofStack(stack);
 		if (target == null) return null;
@@ -60,7 +60,8 @@ public class NavigationDistanceHelper {
 	}
 	private static @Nullable GlobalPos deathLocation(ItemStack stack) {
 		UUID placer = stack.get(SimDataComponents.COMPASS_PLACER_UUID);
-		if (placer != null && mc.player != null && placer.equals(mc.player.getUUID())) return mc.player.getLastDeathLocation().orElse(null);
+		if (placer != null && ClientUtil.mc.player != null && placer.equals(ClientUtil.mc.player.getUUID()))
+			return ClientUtil.mc.player.getLastDeathLocation().orElse(null);
 		return stack.get(SimDataComponents.LAST_PLAYER_DEATH_LOCATION);
 	}
 	private record Resolved(boolean sameDimension, Vec3 pos) {}

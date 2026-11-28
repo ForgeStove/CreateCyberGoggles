@@ -1,7 +1,9 @@
 package io.github.forgestove.create_cyber_goggles.content.schematic;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import org.jetbrains.annotations.NotNull;
-import org.joml.*;
+import org.joml.Matrix3f;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
 class PoseAppliedVertexConsumer implements VertexConsumer {
 	private final Matrix4f pose = new Matrix4f();
 	private final Matrix3f normal = new Matrix3f();

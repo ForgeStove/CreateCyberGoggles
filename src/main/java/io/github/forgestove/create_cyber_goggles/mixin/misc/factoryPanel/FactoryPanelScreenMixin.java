@@ -4,17 +4,24 @@ import com.simibubi.create.content.logistics.BigItemStack;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelScreen;
 import com.simibubi.create.foundation.gui.widget.IconButton;
 import io.github.forgestove.create_cyber_goggles.CCG;
-import io.github.forgestove.create_cyber_goggles.content.factoryPanel.*;
+import io.github.forgestove.create_cyber_goggles.content.factoryPanel.MultiplyScreen;
+import io.github.forgestove.create_cyber_goggles.content.factoryPanel.RequestAmountScreen;
 import io.github.forgestove.create_cyber_goggles.foundation.events.CCGKey;
-import io.github.forgestove.create_cyber_goggles.foundation.util.*;
+import io.github.forgestove.create_cyber_goggles.foundation.util.AmountUtil;
+import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
+import io.github.forgestove.create_cyber_goggles.foundation.util.Self;
 import net.createmod.catnip.gui.AbstractSimiScreen;
-import org.spongepowered.asm.mixin.*;
-import org.spongepowered.asm.mixin.injection.*;
-import org.spongepowered.asm.mixin.injection.callback.*;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Constant;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
+import org.spongepowered.asm.mixin.injection.ModifyConstant;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.List;
-
-import static io.github.forgestove.create_cyber_goggles.foundation.util.CCGUtil.*;
 @Mixin(FactoryPanelScreen.class)
 public abstract class FactoryPanelScreenMixin extends AbstractSimiScreen implements Self<FactoryPanelScreen> {
 	@Shadow private boolean restocker;
@@ -33,7 +40,7 @@ public abstract class FactoryPanelScreenMixin extends AbstractSimiScreen impleme
 		@Local(name = "scrollY") double scrollY
 	) {
 		if (!CCG.config.misc.removeRequestLimit) return original;
-		int amount = getModifiedScrollAmount();
+		int amount = ClientUtil.getModifiedScrollAmount();
 		if (itemStack.count == 1 && amount > 1) amount--;
 		return (int) (itemStack.count + Math.signum(scrollY) * amount);
 	}
@@ -77,7 +84,7 @@ public abstract class FactoryPanelScreenMixin extends AbstractSimiScreen impleme
 					int outputY = guiTop + 48;
 					if (mouseX >= outputX && mouseX < outputX + 16 && mouseY >= outputY && mouseY < outputY + 16) {
 						int max = CCG.config.misc.removeRequestLimit ? Integer.MAX_VALUE : 64;
-						mc.setScreen(new RequestAmountScreen(
+						ClientUtil.mc.setScreen(new RequestAmountScreen(
 							thiz(),
 							outputConfig.stack,
 							outputConfig.count,
@@ -95,7 +102,13 @@ public abstract class FactoryPanelScreenMixin extends AbstractSimiScreen impleme
 					BigItemStack itemStack = inputConfig.get(i);
 					if (itemStack.stack.isEmpty()) break;
 					int max = CCG.config.misc.removeRequestLimit ? Integer.MAX_VALUE : 64;
-					mc.setScreen(new RequestAmountScreen(thiz(), itemStack.stack, itemStack.count, max, count -> itemStack.count = count));
+					ClientUtil.mc.setScreen(new RequestAmountScreen(
+						thiz(),
+						itemStack.stack,
+						itemStack.count,
+						max,
+						count -> itemStack.count = count
+					));
 					result = true;
 					break;
 				}

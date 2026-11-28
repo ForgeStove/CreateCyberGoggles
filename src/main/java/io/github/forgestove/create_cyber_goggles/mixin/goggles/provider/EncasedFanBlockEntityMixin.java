@@ -2,11 +2,15 @@ package io.github.forgestove.create_cyber_goggles.mixin.goggles.provider;
 import com.simibubi.create.AllSpecialTextures;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
-import com.simibubi.create.content.kinetics.fan.*;
-import io.github.forgestove.create_cyber_goggles.api.*;
+import com.simibubi.create.content.kinetics.fan.AirCurrent;
+import com.simibubi.create.content.kinetics.fan.EncasedFanBlockEntity;
+import io.github.forgestove.create_cyber_goggles.api.GoggleTooltip;
+import io.github.forgestove.create_cyber_goggles.api.OutlineRenderable;
 import io.github.forgestove.create_cyber_goggles.content.goggles.Outliner;
+import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import io.github.forgestove.create_cyber_goggles.foundation.util.Self;
-import net.minecraft.core.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -15,8 +19,6 @@ import net.minecraft.world.phys.AABB;
 import org.spongepowered.asm.mixin.Mixin;
 
 import java.util.List;
-
-import static io.github.forgestove.create_cyber_goggles.foundation.util.CCGUtil.outliner;
 @Mixin(EncasedFanBlockEntity.class)
 public abstract class EncasedFanBlockEntityMixin extends KineticBlockEntity
 	implements IHaveGoggleInformation, OutlineRenderable, Self<EncasedFanBlockEntity> {
@@ -32,7 +34,7 @@ public abstract class EncasedFanBlockEntityMixin extends KineticBlockEntity
 		AirCurrent airCurrent = thiz().getAirCurrent();
 		int color = Outliner.getColor(airCurrent.pushing);
 		AABB bounds = airCurrent.bounds;
-		outliner.showAABB("FanAirBox" + this, bounds)
+		ClientUtil.outliner.showAABB("FanAirBox" + this, bounds)
 			.withFaceTextures(AllSpecialTextures.CHECKERED, AllSpecialTextures.HIGHLIGHT_CHECKERED)
 			.lineWidth(1 / 16f)
 			.colored(color);
@@ -62,7 +64,7 @@ public abstract class EncasedFanBlockEntityMixin extends KineticBlockEntity
 				case Y -> new AABB(bounds.minX, pos, bounds.minZ, bounds.maxX, pos, bounds.maxZ);
 				case Z -> new AABB(bounds.minX, bounds.minY, pos, bounds.maxX, bounds.maxY, pos);
 			};
-			outliner.chaseAABB(id, flowBound)
+			ClientUtil.outliner.chaseAABB(id, flowBound)
 				.withFaceTextures(AllSpecialTextures.CHECKERED, AllSpecialTextures.HIGHLIGHT_CHECKERED)
 				.lineWidth(1 / 16f)
 				.colored(color);

@@ -1,7 +1,9 @@
 package io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component;
 import io.github.forgestove.create_cyber_goggles.compat.fluidlogistics.PackageTankHelper;
-import io.github.forgestove.create_cyber_goggles.foundation.util.*;
-import net.minecraft.client.gui.*;
+import io.github.forgestove.create_cyber_goggles.foundation.util.AmountUtil;
+import io.github.forgestove.create_cyber_goggles.foundation.util.SlotUtil;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.ItemStack;

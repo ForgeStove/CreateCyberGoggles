@@ -1,28 +1,36 @@
 package io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.renderer;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.*;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.simibubi.create.AllDataComponents;
-import com.simibubi.create.content.equipment.clipboard.*;
+import com.simibubi.create.content.equipment.clipboard.ClipboardBlockItem;
+import com.simibubi.create.content.equipment.clipboard.ClipboardContent;
+import com.simibubi.create.content.equipment.clipboard.ClipboardEntry;
 import com.simibubi.create.foundation.gui.AllGuiTextures;
 import io.github.forgestove.create_cyber_goggles.CCG;
-import io.github.forgestove.create_cyber_goggles.api.*;
+import io.github.forgestove.create_cyber_goggles.api.AutoTooltipRenderer;
+import io.github.forgestove.create_cyber_goggles.api.TooltipRenderer;
 import io.github.forgestove.create_cyber_goggles.foundation.gui.CCGRenderTypes;
-import net.minecraft.client.gui.*;
+import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.Font.DisplayMode;
-import net.minecraft.client.renderer.*;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.network.chat.*;
-import net.minecraft.util.*;
-import net.minecraft.world.item.*;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.ClientHooks;
 import org.joml.Matrix4f;
 
 import java.util.List;
-
-import static io.github.forgestove.create_cyber_goggles.foundation.util.CCGUtil.mc;
 @AutoTooltipRenderer
 public class ClipboardRenderer implements TooltipRenderer {
 	private static final float SCALE = 0.5F;
@@ -69,7 +77,7 @@ public class ClipboardRenderer implements TooltipRenderer {
 		pose.popPose();
 	}
 	private static void renderText(PoseStack pose, MultiBufferSource buffer, int light, ItemStack stack) {
-		Font font = mc.font;
+		Font font = ClientUtil.mc.font;
 		DisplayMode mode = DisplayMode.POLYGON_OFFSET;
 		// 读取剪贴板内容
 		ClipboardContent content = stack.getOrDefault(AllDataComponents.CLIPBOARD_CONTENT, ClipboardContent.EMPTY);
@@ -105,8 +113,8 @@ public class ClipboardRenderer implements TooltipRenderer {
 				pose.scale(ICON_SCALE, ICON_SCALE, ICON_SCALE);
 				// 手动渲染模型：NO_DEPTH_TEST 无视背景深度，始终显示在剪贴板上
 				// 与 renderStatic 内部一致：translate(0.5) → 相机变换 → translate(-0.5)，模型绕中心旋转
-				ItemRenderer itemRenderer = mc.getItemRenderer();
-				BakedModel model = itemRenderer.getModel(entry.icon, mc.level, null, 0);
+				ItemRenderer itemRenderer = ClientUtil.mc.getItemRenderer();
+				BakedModel model = itemRenderer.getModel(entry.icon, ClientUtil.mc.level, null, 0);
 				BakedModel handled = ClientHooks.handleCameraTransforms(pose, model, ItemDisplayContext.NONE, false);
 				pose.translate(-0.5F, -0.5F, -0.5F);
 				itemRenderer.renderModelLists(
@@ -176,7 +184,7 @@ public class ClipboardRenderer implements TooltipRenderer {
 		pose.scale(SCALE, SCALE, 1F);
 		AllGuiTextures.CLIPBOARD.render(gui, 0, 0);
 		// 渲染剪贴板内容
-		Font font = mc.font;
+		Font font = ClientUtil.mc.font;
 		int x1 = 45, y1 = 50;
 		for (ClipboardEntry entry : entries) {
 			String raw = entry.text.getString();

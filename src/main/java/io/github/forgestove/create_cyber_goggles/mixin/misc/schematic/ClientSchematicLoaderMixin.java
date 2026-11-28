@@ -1,18 +1,23 @@
 package io.github.forgestove.create_cyber_goggles.mixin.misc.schematic;
 import com.simibubi.create.Create;
 import com.simibubi.create.content.schematics.client.ClientSchematicLoader;
-import com.simibubi.create.foundation.utility.*;
+import com.simibubi.create.foundation.utility.CreatePaths;
+import com.simibubi.create.foundation.utility.FilesHelper;
 import io.github.forgestove.create_cyber_goggles.CCG;
 import io.github.forgestove.create_cyber_goggles.content.schematic.SchematicFolderUtil;
 import io.github.forgestove.create_cyber_goggles.foundation.util.Self;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.*;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.io.IOException;
-import java.nio.file.*;
+import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.stream.Stream;
 @Mixin(ClientSchematicLoader.class)

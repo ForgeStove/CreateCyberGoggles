@@ -8,7 +8,8 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
 @AutoTooltipRenderer
 public class PackageItemRenderer extends AbstractItemGridRenderer {
 	@Override

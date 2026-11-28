@@ -1,20 +1,22 @@
 package io.github.forgestove.create_cyber_goggles.content.redstoneRequester;
 import com.simibubi.create.content.logistics.AddressEditBox;
-import com.simibubi.create.content.logistics.redstoneRequester.*;
+import com.simibubi.create.content.logistics.redstoneRequester.RedstoneRequesterMenu;
 import com.simibubi.create.content.logistics.redstoneRequester.RedstoneRequesterMenu.SorterProofSlot;
+import com.simibubi.create.content.logistics.redstoneRequester.RedstoneRequesterScreen;
 import com.simibubi.create.foundation.gui.menu.GhostItemSubmitPacket;
 import com.simibubi.create.foundation.gui.widget.IconButton;
 import io.github.forgestove.create_cyber_goggles.CCG;
 import io.github.forgestove.create_cyber_goggles.content.factoryPanel.RequestAmountScreen;
 import io.github.forgestove.create_cyber_goggles.foundation.gui.GhostItemInteractions;
+import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import io.github.forgestove.create_cyber_goggles.mixin.accessor.RedstoneRequesterScreenAccessor;
 import net.createmod.catnip.platform.CatnipServices;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
-import java.util.*;
-
-import static io.github.forgestove.create_cyber_goggles.foundation.util.CCGUtil.mc;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
 public class RedstoneRequesterInteractions extends GhostItemInteractions {
 	private final RedstoneRequesterScreen screen;
 	private final List<ItemStack> backupStacks = new ArrayList<>();
@@ -42,6 +44,31 @@ public class RedstoneRequesterInteractions extends GhostItemInteractions {
 	protected int hoveredIndex() {
 		if (!(screen.getSlotUnderMouse() instanceof SorterProofSlot ghostSlot)) return -1;
 		return ghostSlot.getSlotIndex();
+	}
+	@Override
+	protected ItemStack getStack(int index) {
+		return screen.getMenu().ghostInventory.getStackInSlot(index);
+	}
+	@Override
+	protected void setStack(int index, ItemStack stack) {
+		screen.getMenu().ghostInventory.setStackInSlot(index, stack);
+		CatnipServices.NETWORK.sendToServer(new GhostItemSubmitPacket(stack, index));
+	}
+	@Override
+	protected List<Integer> amounts() {
+		return accessor().getAmounts();
+	}
+	@Override
+	protected int slotX(int index) {
+		return screen.getGuiLeft() + 27 + index * 20;
+	}
+	@Override
+	protected int slotY(int index) {
+		return screen.getGuiTop() + 28;
+	}
+	@Override
+	protected boolean hasCarriedItem() {
+		return !screen.getMenu().getCarried().isEmpty();
 	}
 	private AddressEditBox addressBox() {
 		return accessor().getAddressBox();
@@ -95,7 +122,7 @@ public class RedstoneRequesterInteractions extends GhostItemInteractions {
 		ItemStack stack = ghostSlot.getItem();
 		if (stack.isEmpty()) return false;
 		List<Integer> amounts = amounts();
-		mc.setScreen(new RequestAmountScreen(
+		ClientUtil.mc.setScreen(new RequestAmountScreen(
 			screen,
 			stack,
 			amounts.get(index),
@@ -103,30 +130,5 @@ public class RedstoneRequesterInteractions extends GhostItemInteractions {
 			count -> amounts.set(index, count)
 		));
 		return true;
-	}
-	@Override
-	protected ItemStack getStack(int index) {
-		return screen.getMenu().ghostInventory.getStackInSlot(index);
-	}
-	@Override
-	protected void setStack(int index, ItemStack stack) {
-		screen.getMenu().ghostInventory.setStackInSlot(index, stack);
-		CatnipServices.NETWORK.sendToServer(new GhostItemSubmitPacket(stack, index));
-	}
-	@Override
-	protected List<Integer> amounts() {
-		return accessor().getAmounts();
-	}
-	@Override
-	protected int slotX(int index) {
-		return screen.getGuiLeft() + 27 + index * 20;
-	}
-	@Override
-	protected int slotY(int index) {
-		return screen.getGuiTop() + 28;
-	}
-	@Override
-	protected boolean hasCarriedItem() {
-		return !screen.getMenu().getCarried().isEmpty();
 	}
 }

@@ -5,19 +5,32 @@ import com.simibubi.create.content.equipment.clipboard.ClipboardEntry;
 import com.simibubi.create.content.logistics.BigItemStack;
 import com.simibubi.create.content.logistics.packager.InventorySummary;
 import io.github.forgestove.create_cyber_goggles.CCG;
-import io.github.forgestove.create_cyber_goggles.content.replenish.ReplenishGroup.*;
+import io.github.forgestove.create_cyber_goggles.content.replenish.ReplenishGroup.CandidateCard;
+import io.github.forgestove.create_cyber_goggles.content.replenish.ReplenishGroup.Node;
+import io.github.forgestove.create_cyber_goggles.content.replenish.ReplenishGroup.ReplenishEntry;
+import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.*;
-import net.minecraft.world.item.crafting.*;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeManager;
 import org.slf4j.Logger;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Map.Entry;
-
-import static io.github.forgestove.create_cyber_goggles.foundation.util.CCGUtil.mc;
+import java.util.Set;
 public class ReplenishPlanner {
 	private static final Logger LOGGER = LogUtils.getLogger();
 	private static final Map<Item, ResourceLocation> RECIPE_CHOICES = new HashMap<>();
@@ -57,7 +70,7 @@ public class ReplenishPlanner {
 		else RECIPE_CHOICES.put(item, recipeId);
 	}
 	public static List<ReplenishGroup> build(List<List<ClipboardEntry>> clipboard, InventorySummary summary) {
-		if (summary == null || mc.level == null || clipboard == null) return List.of();
+		if (summary == null || ClientUtil.mc.level == null || clipboard == null) return List.of();
 		ensureCacheOwner();
 		Map<Item, Integer> rootNeed = new LinkedHashMap<>();
 		for (List<ClipboardEntry> page : clipboard)
@@ -79,7 +92,7 @@ public class ReplenishPlanner {
 				if (recipe == null) continue;
 				List<DraftItem> items = draftItems(recipe, summary);
 				if (items.isEmpty()) continue;
-				int outPer = Math.max(1, recipe.getResultItem(mc.level.registryAccess()).getCount());
+				int outPer = Math.max(1, recipe.getResultItem(ClientUtil.mc.level.registryAccess()).getCount());
 				int want = (needed - have + outPer - 1) / outPer;
 				Integer prev = spreadWant.get(itemId);
 				if (prev != null && prev == want) continue;
@@ -225,7 +238,7 @@ public class ReplenishPlanner {
 		return out;
 	}
 	private static void ensureCacheOwner() {
-		RecipeManager manager = mc.level == null ? null : mc.level.getRecipeManager();
+		RecipeManager manager = ClientUtil.mc.level == null ? null : ClientUtil.mc.level.getRecipeManager();
 		if (manager == cacheOwner) return;
 		cacheOwner = manager;
 		candidatesCache = new HashMap<>();
@@ -327,12 +340,12 @@ public class ReplenishPlanner {
 		return out;
 	}
 	public static List<RecipeHolder<?>> candidatesFor(ItemStack target, InventorySummary summary) {
-		if (mc.level == null) return List.of();
-		RegistryAccess registry = mc.level.registryAccess();
+		if (ClientUtil.mc.level == null) return List.of();
+		RegistryAccess registry = ClientUtil.mc.level.registryAccess();
 		List<String> typeOrder = CCG.config.misc.replenishTypeOrder;
 		List<Candidate> found = new ArrayList<>();
 		outer:
-		for (RecipeHolder<?> holder : mc.level.getRecipeManager().getRecipes()) {
+		for (RecipeHolder<?> holder : ClientUtil.mc.level.getRecipeManager().getRecipes()) {
 			Recipe<?> recipe = holder.value();
 			if (recipe.getIngredients().isEmpty()) continue;
 			ItemStack result = recipe.getResultItem(registry);
@@ -380,11 +393,11 @@ public class ReplenishPlanner {
 		return out;
 	}
 	private static Recipe<?> findAnyRecipeFor(ItemStack target, InventorySummary summary, Map<Item, Draft> drafts) {
-		if (mc.level == null) return null;
+		if (ClientUtil.mc.level == null) return null;
 		Item key = target.getItem();
 		ResourceLocation chosen = RECIPE_CHOICES.get(key);
 		if (chosen != null) {
-			Recipe<?> forced = mc.level.getRecipeManager().byKey(chosen).map(RecipeHolder::value).orElse(null);
+			Recipe<?> forced = ClientUtil.mc.level.getRecipeManager().byKey(chosen).map(RecipeHolder::value).orElse(null);
 			if (forced != null) return forced;
 		}
 		List<RecipeHolder<?>> candidates = candidates(target, summary);
@@ -408,10 +421,10 @@ public class ReplenishPlanner {
 	private static boolean hasRecipe(ItemStack target) {
 		if (recipeOutputs == null) {
 			recipeOutputs = new HashSet<>();
-			if (mc.level != null) for (RecipeHolder<?> holder : mc.level.getRecipeManager().getRecipes()) {
+			if (ClientUtil.mc.level != null) for (RecipeHolder<?> holder : ClientUtil.mc.level.getRecipeManager().getRecipes()) {
 				Recipe<?> recipe = holder.value();
 				if (recipe.getIngredients().isEmpty()) continue;
-				ItemStack out = recipe.getResultItem(mc.level.registryAccess());
+				ItemStack out = recipe.getResultItem(ClientUtil.mc.level.registryAccess());
 				if (!out.isEmpty()) recipeOutputs.add(out.getItem());
 			}
 		}

@@ -1,12 +1,19 @@
 package io.github.forgestove.create_cyber_goggles.foundation.util;
-import com.simibubi.create.content.contraptions.*;
+import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
 import com.simibubi.create.content.contraptions.AbstractContraptionEntity.ContraptionRotationState;
-import com.simibubi.create.foundation.collision.*;
+import com.simibubi.create.content.contraptions.ContraptionCollider;
+import com.simibubi.create.content.contraptions.ContraptionHandler;
+import com.simibubi.create.content.contraptions.ControlledContraptionEntity;
+import com.simibubi.create.foundation.collision.CollisionList;
+import com.simibubi.create.foundation.collision.ContinuousOBBCollider;
+import com.simibubi.create.foundation.collision.OrientedBB;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.phys.*;
-import org.joml.*;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix3f;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
-import java.lang.Math;
 import java.lang.ref.WeakReference;
 public class ContraptionRotationTracker {
 	private static final Quaternionf currentRotation = new Quaternionf();

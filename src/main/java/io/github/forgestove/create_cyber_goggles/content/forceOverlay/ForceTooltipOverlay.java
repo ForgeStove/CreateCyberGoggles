@@ -1,22 +1,31 @@
 package io.github.forgestove.create_cyber_goggles.content.forceOverlay;
-import dev.ryanhcode.sable.api.physics.force.*;
+import dev.ryanhcode.sable.api.physics.force.ForceGroup;
+import dev.ryanhcode.sable.api.physics.force.ForceGroups;
 import io.github.forgestove.create_cyber_goggles.CCG;
 import io.github.forgestove.create_cyber_goggles.content.forceOverlay.ForceClusterer.Cluster;
 import io.github.forgestove.create_cyber_goggles.foundation.lang.CCGLang;
+import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
+import io.github.forgestove.create_cyber_goggles.foundation.util.Mods;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.gui.*;
-import net.minecraft.network.chat.*;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.TextColor;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
-import org.jetbrains.annotations.*;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.awt.Point;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Map.Entry;
-
-import static io.github.forgestove.create_cyber_goggles.foundation.util.CCGUtil.*;
 /**
  * HUD 提示框，显示当前目标子层级的总质量和每个力组的净力大小。
  */
@@ -26,16 +35,16 @@ public class ForceTooltipOverlay {
 	private static double linesMass = Double.NaN;
 	private static List<Component> linesCache = List.of();
 	public static void register(@NotNull RegisterGuiLayersEvent event) {
-		event.registerAbove(VanillaGuiLayers.HOTBAR, getCCGRes("force_tooltip"), ForceTooltipOverlay::render);
+		event.registerAbove(VanillaGuiLayers.HOTBAR, Mods.ccg.rl("force_tooltip"), ForceTooltipOverlay::render);
 	}
 	private static void render(GuiGraphics gui, DeltaTracker deltaTracker) {
 		if (!CCG.config.aeronautics.forceOverlay.hudPanelEnabled) return;
-		if (shouldSuppressInfo()) return;
-		if (mc.options.hideGui) return;
+		if (ClientUtil.shouldSuppressInfo()) return;
+		if (ClientUtil.mc.options.hideGui) return;
 		if (!ForceOverlay.hasData()) return;
 		List<Component> lines = buildLines();
 		if (lines.isEmpty()) return;
-		drawHud(gui, mc.font, lines);
+		drawHud(gui, ClientUtil.mc.font, lines);
 	}
 	private static List<Component> buildLines() {
 		Map<ResourceLocation, List<Cluster>> clusters = ForceOverlay.smoothedClusters();

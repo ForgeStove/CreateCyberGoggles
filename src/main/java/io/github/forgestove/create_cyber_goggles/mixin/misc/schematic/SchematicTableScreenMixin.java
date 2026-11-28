@@ -1,21 +1,38 @@
 package io.github.forgestove.create_cyber_goggles.mixin.misc.schematic;
-import com.simibubi.create.content.schematics.table.*;
+import com.simibubi.create.content.schematics.table.SchematicTableMenu;
+import com.simibubi.create.content.schematics.table.SchematicTableScreen;
 import com.simibubi.create.foundation.gui.AllGuiTextures;
 import com.simibubi.create.foundation.gui.menu.AbstractSimiContainerScreen;
-import com.simibubi.create.foundation.gui.widget.*;
+import com.simibubi.create.foundation.gui.widget.IconButton;
+import com.simibubi.create.foundation.gui.widget.Label;
+import com.simibubi.create.foundation.gui.widget.ScrollInput;
+import com.simibubi.create.foundation.gui.widget.SelectionScrollInput;
 import io.github.forgestove.create_cyber_goggles.CCG;
-import io.github.forgestove.create_cyber_goggles.content.schematic.*;
+import io.github.forgestove.create_cyber_goggles.content.schematic.SchematicExportButton;
+import io.github.forgestove.create_cyber_goggles.content.schematic.SchematicExportController;
+import io.github.forgestove.create_cyber_goggles.content.schematic.SchematicFolderSelector;
+import io.github.forgestove.create_cyber_goggles.content.schematic.SchematicImageUtil;
+import io.github.forgestove.create_cyber_goggles.content.schematic.SchematicLang;
+import io.github.forgestove.create_cyber_goggles.content.schematic.SchematicPreviewAccess;
+import io.github.forgestove.create_cyber_goggles.content.schematic.SchematicPreviewPanel;
+import io.github.forgestove.create_cyber_goggles.content.schematic.SchematicTablePreviewController;
+import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.Rect2i;
-import net.minecraft.network.chat.*;
+import net.minecraft.network.chat.CommonComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
-import org.spongepowered.asm.mixin.*;
-import org.spongepowered.asm.mixin.injection.*;
-import org.spongepowered.asm.mixin.injection.callback.*;
+import org.spongepowered.asm.mixin.Final;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import java.util.*;
-
-import static io.github.forgestove.create_cyber_goggles.foundation.util.CCGUtil.mc;
+import java.util.ArrayList;
+import java.util.List;
 /**
  * 蓝图桌界面的本模组增强：递归扫描文件夹选择器（原有）、旁挂 3D 预览面板
  * （来自 Create: Schematic Preview，titlo10，MIT）、导出渲染图按钮与长文件名截断
@@ -125,7 +142,7 @@ public abstract class SchematicTableScreenMixin extends AbstractSimiContainerScr
 		if (schematicsArea == null || schematicsLabel == null || schematicsLabel.text == null) return;
 		String originalText = schematicsLabel.text.getString();
 		if (originalText.isEmpty()) return;
-		String truncated = SchematicLang.truncate(mc.font, originalText, schematicsArea.getWidth() - 5);
+		String truncated = SchematicLang.truncate(ClientUtil.mc.font, originalText, schematicsArea.getWidth() - 5);
 		if (!truncated.equals(originalText)) schematicsLabel.text = Component.literal(truncated);
 	}
 }

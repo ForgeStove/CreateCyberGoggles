@@ -1,12 +1,15 @@
 package io.github.forgestove.create_cyber_goggles.mixin.compact.simulated;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
-import com.llamalad7.mixinextras.injector.wrapoperation.*;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.simulated_team.simulated.content.blocks.handle.ClientHandleHandler;
 import dev.simulated_team.simulated.util.hold_interaction.BlockHoldInteraction;
 import io.github.forgestove.create_cyber_goggles.CCG;
 import io.github.forgestove.create_cyber_goggles.foundation.events.CCGKey;
 import net.minecraft.world.entity.player.Player;
-import org.spongepowered.asm.mixin.*;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Pseudo;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 @Pseudo
 @Mixin(ClientHandleHandler.class)

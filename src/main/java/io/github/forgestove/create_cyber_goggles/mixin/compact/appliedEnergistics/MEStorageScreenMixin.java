@@ -1,9 +1,12 @@
 package io.github.forgestove.create_cyber_goggles.mixin.compact.appliedEnergistics;
-import com.llamalad7.mixinextras.injector.wrapoperation.*;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import io.github.forgestove.create_cyber_goggles.CCG;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ItemCountFontUtil;
-import net.minecraft.client.gui.*;
-import org.spongepowered.asm.mixin.*;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
 @Pseudo
 @Mixin(targets = "appeng.client.gui.me.common.MEStorageScreen")

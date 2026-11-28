@@ -1,17 +1,18 @@
 package io.github.forgestove.create_cyber_goggles.mixin.misc.chainConveyor;
-import com.llamalad7.mixinextras.injector.wrapoperation.*;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.simibubi.create.content.kinetics.chainConveyor.ChainConveyorRidingHandler;
 import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket.Action;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.*;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.function.Predicate;
-
-import static io.github.forgestove.create_cyber_goggles.foundation.util.CCGUtil.*;
 @Mixin(ChainConveyorRidingHandler.class)
 public abstract class ChainConveyorRidingHandlerMixin {
 	@WrapOperation(
@@ -26,10 +27,10 @@ public abstract class ChainConveyorRidingHandlerMixin {
 	@Inject(method = "clientTick", at = @At(value = "TAIL"))
 	private static void injectTail(CallbackInfo ci) {
 		if (!CCG.config.misc.chainConveyor.cardBoardedYourself) return;
-		if (testForStealth()) sendAction(Action.PRESS_SHIFT_KEY);
+		if (ClientUtil.testForStealth()) ClientUtil.sendAction(Action.PRESS_SHIFT_KEY);
 	}
 	@Inject(method = "stopRiding", at = @At("HEAD"))
 	private static void stopRiding(CallbackInfo ci) {
-		sendAction(Action.RELEASE_SHIFT_KEY);
+		ClientUtil.sendAction(Action.RELEASE_SHIFT_KEY);
 	}
 }

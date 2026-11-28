@@ -4,11 +4,13 @@ import dev.ryanhcode.sable.api.physics.force.QueuedForceGroup.PointForce;
 import dev.simulated_team.simulated.network.packets.contraption_diagram.DiagramDataPacket;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.*;
+import java.util.List;
+import java.util.Map;
 /**
- * 保存从服务器接收的最新力图快照。
+ * 保存从服务器接收的最新快照。
  * <p>
  * {@link DiagramDataPacket} 不携带子层级 UUID，因此我们只存储单个"最新"快照。
+ * </p>
  * 上游代码（{@link ForceOverlay}）将其与所请求的目标配对。
  */
 public class ForceDataCache {

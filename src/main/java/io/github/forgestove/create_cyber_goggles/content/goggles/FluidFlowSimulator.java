@@ -1,12 +1,16 @@
 package io.github.forgestove.create_cyber_goggles.content.goggles;
-import com.simibubi.create.content.fluids.*;
+import com.simibubi.create.content.fluids.FluidPropagator;
+import com.simibubi.create.content.fluids.FluidTransportBehaviour;
+import com.simibubi.create.content.fluids.OpenEndedPipe;
+import com.simibubi.create.content.fluids.PipeConnection;
 import com.simibubi.create.content.fluids.PipeConnection.Flow;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import com.simibubi.create.foundation.ICapabilityProvider;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import com.simibubi.create.foundation.fluid.FluidHelper;
 import net.createmod.catnip.math.BlockFace;
-import net.minecraft.core.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.capabilities.Capabilities.FluidHandler;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -14,7 +18,18 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.*;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.IdentityHashMap;
+import java.util.Iterator;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 public class FluidFlowSimulator {
 	private static final Map<FluidTransportBehaviour, Map<Direction, Integer>> CACHE = new IdentityHashMap<>();
 	private static final Map<FluidTankBlockEntity, int[]> TANK_CACHE = new IdentityHashMap<>();

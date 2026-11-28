@@ -1,23 +1,29 @@
 package io.github.forgestove.create_cyber_goggles.mixin.misc;
-import com.llamalad7.mixinextras.injector.wrapoperation.*;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.simibubi.create.AllBlocks;
-import com.simibubi.create.content.redstone.thresholdSwitch.*;
+import com.simibubi.create.content.redstone.thresholdSwitch.ThresholdSwitchBlockEntity;
+import com.simibubi.create.content.redstone.thresholdSwitch.ThresholdSwitchScreen;
 import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour.StepContext;
 import com.simibubi.create.foundation.gui.widget.ScrollInput;
 import io.github.forgestove.create_cyber_goggles.CCG;
-import io.github.forgestove.create_cyber_goggles.content.factoryPanel.*;
+import io.github.forgestove.create_cyber_goggles.content.factoryPanel.MultiplyScreen;
+import io.github.forgestove.create_cyber_goggles.content.factoryPanel.RequestAmountScreen;
 import io.github.forgestove.create_cyber_goggles.foundation.events.CCGKey;
+import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import net.createmod.catnip.gui.AbstractSimiScreen;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
-import org.spongepowered.asm.mixin.*;
-import org.spongepowered.asm.mixin.injection.*;
-import org.spongepowered.asm.mixin.injection.callback.*;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.function.Function;
-
-import static io.github.forgestove.create_cyber_goggles.foundation.util.CCGUtil.*;
 @Mixin(ThresholdSwitchScreen.class)
 public abstract class ThresholdSwitchScreenMixin extends AbstractSimiScreen {
 	@Shadow private ScrollInput offBelow;
@@ -52,7 +58,7 @@ public abstract class ThresholdSwitchScreenMixin extends AbstractSimiScreen {
 	public void ccg$openPopup(ScrollInput input, boolean isOnAbove) {
 		int valueStep = Math.max(1, getValueStep());
 		int max = (isOnAbove ? blockEntity.currentMaxLevel : blockEntity.currentMaxLevel - valueStep) / valueStep;
-		mc.setScreen(new RequestAmountScreen(
+		ClientUtil.mc.setScreen(new RequestAmountScreen(
 			this,
 			new ItemStack(AllBlocks.THRESHOLD_SWITCH.get()),
 			input.getState() / valueStep,
@@ -81,7 +87,7 @@ public abstract class ThresholdSwitchScreenMixin extends AbstractSimiScreen {
 	public ScrollInput modifyScrollStep(ScrollInput instance, Function<StepContext, Integer> step, Operation<ScrollInput> original) {
 		if (!CCG.config.misc.quickRequestActions) return original.call(instance, step);
 		Function<StepContext, Integer> modified = sc -> {
-			int amount = getModifiedScrollAmount();
+			int amount = ClientUtil.getModifiedScrollAmount();
 			int valueStep = getValueStep();
 			if (sc.currentValue / valueStep == 1 && amount > 1) amount--;
 			return amount * valueStep;

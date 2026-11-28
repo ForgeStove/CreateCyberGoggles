@@ -1,5 +1,6 @@
 package io.github.forgestove.create_cyber_goggles.content.factoryPanel;
-import java.util.*;
+import java.util.ArrayDeque;
+import java.util.Deque;
 public class BeltThroughput {
 	private final Deque<Integer> history = new ArrayDeque<>();
 	private double rate;

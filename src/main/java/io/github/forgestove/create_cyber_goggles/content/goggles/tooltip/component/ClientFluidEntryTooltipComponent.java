@@ -1,12 +1,17 @@
 package io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component;
-import io.github.forgestove.create_cyber_goggles.foundation.lang.*;
-import io.github.forgestove.create_cyber_goggles.foundation.util.*;
+import io.github.forgestove.create_cyber_goggles.foundation.lang.CCGLang;
+import io.github.forgestove.create_cyber_goggles.foundation.lang.CCGLangBuilder;
+import io.github.forgestove.create_cyber_goggles.foundation.util.AmountUtil;
+import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
+import io.github.forgestove.create_cyber_goggles.foundation.util.SlotUtil;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.*;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.network.chat.*;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor.ARGB32;
 import net.minecraft.util.Mth;
@@ -15,9 +20,8 @@ import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.fluids.FluidStack;
-import org.jetbrains.annotations.*;
-
-import static io.github.forgestove.create_cyber_goggles.foundation.util.CCGUtil.mc;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 public class ClientFluidEntryTooltipComponent implements ClientTooltipComponent {
 	private static final int H_PADDING = 4;
 	private static final int BORDER_COLOR = 0xFF777777;
@@ -72,7 +76,7 @@ public class ClientFluidEntryTooltipComponent implements ClientTooltipComponent 
 		if (stack.isEmpty()) return;
 		IClientFluidTypeExtensions ext = IClientFluidTypeExtensions.of(stack.getFluid());
 		ResourceLocation still = ext.getStillTexture(stack);
-		TextureAtlasSprite sprite = mc.getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(still);
+		TextureAtlasSprite sprite = ClientUtil.mc.getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(still);
 		int tint = ext.getTintColor(stack);
 		float r = ARGB32.red(tint) / 255F;
 		float g = ARGB32.green(tint) / 255F;

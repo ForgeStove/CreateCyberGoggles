@@ -2,19 +2,19 @@ package io.github.forgestove.create_cyber_goggles.foundation.util;
 import com.mojang.blaze3d.font.GlyphInfo;
 import com.mojang.blaze3d.vertex.PoseStack;
 import io.github.forgestove.create_cyber_goggles.CCG;
-import net.minecraft.client.gui.*;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.Font.DisplayMode;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.font.FontSet;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.network.chat.*;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import org.joml.Matrix4f;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-
-import static io.github.forgestove.create_cyber_goggles.foundation.util.CCGUtil.getCCGRes;
 public class ItemCountFontUtil {
-	public static final ResourceLocation FONT_CREATE = getCCGRes("create");
+	public static final ResourceLocation FONT_CREATE = Mods.ccg.rl("create");
 	public static Component getStyledAmount(Component component) {
 		return component.copy().withStyle(Style.EMPTY.withFont(FONT_CREATE));
 	}

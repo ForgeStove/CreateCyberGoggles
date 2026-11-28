@@ -3,6 +3,7 @@ import com.simibubi.create.content.logistics.redstoneRequester.RedstoneRequester
 import com.simibubi.create.content.logistics.stockTicker.PackageOrderWithCrafts;
 import io.github.forgestove.create_cyber_goggles.CCG;
 import io.github.forgestove.create_cyber_goggles.api.AutoTooltipRenderer;
+import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import net.createmod.catnip.codecs.CatnipCodecUtils;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
@@ -11,8 +12,6 @@ import net.minecraft.world.item.component.CustomData;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
-
-import static io.github.forgestove.create_cyber_goggles.foundation.util.CCGUtil.mc;
 @AutoTooltipRenderer
 public class RedstoneRequesterRenderer extends AbstractItemGridRenderer {
 	private CustomData lastBeData;
@@ -34,11 +33,10 @@ public class RedstoneRequesterRenderer extends AbstractItemGridRenderer {
 		return grid;
 	}
 	private @Nullable OverlayData decodeGrid(CustomData beData) {
-		if (!beData.contains("EncodedRequest") || mc.level == null) return null;
+		if (!beData.contains("EncodedRequest") || ClientUtil.mc.level == null) return null;
 		CompoundTag encodedRequestTag = beData.copyTag().getCompound("EncodedRequest");
 		PackageOrderWithCrafts encodedRequest = CatnipCodecUtils.decode(
-			PackageOrderWithCrafts.CODEC,
-			mc.level.registryAccess(),
+			PackageOrderWithCrafts.CODEC, ClientUtil.mc.level.registryAccess(),
 			encodedRequestTag
 		).orElse(PackageOrderWithCrafts.empty());
 		if (encodedRequest.isEmpty()) return null;

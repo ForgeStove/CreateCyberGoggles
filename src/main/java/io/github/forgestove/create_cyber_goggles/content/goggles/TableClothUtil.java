@@ -2,20 +2,19 @@ package io.github.forgestove.create_cyber_goggles.content.goggles;
 import com.simibubi.create.content.equipment.blueprint.BlueprintOverlayRenderer;
 import com.simibubi.create.content.logistics.tableCloth.TableClothBlockEntity;
 import com.simibubi.create.foundation.gui.AllGuiTextures;
+import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import io.github.forgestove.create_cyber_goggles.foundation.util.Index;
 import net.createmod.catnip.gui.element.GuiGameElement;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil;
-import net.minecraft.world.item.*;
-import org.jetbrains.annotations.*;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 import java.util.List;
-
-import static io.github.forgestove.create_cyber_goggles.foundation.util.CCGUtil.*;
 public class TableClothUtil {
 	public static int scrollDeltaY;
-	public static void clothStoreOverlay(GuiGraphics gui, int x, int y, @NotNull List<ItemStack> items) {
-		TableClothBlockEntity tcbe = getBlockEntity(TableClothBlockEntity.class);
+	public static void clothStoreOverlay(GuiGraphics gui, int x, int y, List<ItemStack> items) {
+		TableClothBlockEntity tcbe = ClientUtil.getBlockEntity(TableClothBlockEntity.class);
 		if (tcbe == null) return;
 		if (items.isEmpty()) {
 			AllGuiTextures.HOTSLOT.render(gui, x, y);
@@ -28,12 +27,11 @@ public class TableClothUtil {
 		AllGuiTextures.HOTSLOT_SUPER_ACTIVE.render(gui, selectedX - 1, y - 1);
 		int resultX = x;
 		for (ItemStack item : items) {
-			BlueprintOverlayRenderer.drawItemStack(gui, mc, resultX, y, item, null);
+			BlueprintOverlayRenderer.drawItemStack(gui, ClientUtil.mc, resultX, y, item, null);
 			resultX += 21;
 		}
 	}
-	@Contract("_, null -> null")
-	public static @Nullable Integer getIndex(@NotNull List<ItemStack> items, TableClothBlockEntity tcbe) {
+	public static Integer getIndex(List<ItemStack> items, TableClothBlockEntity tcbe) {
 		if (!(tcbe instanceof Index i)) return null;
 		int index = i.ccg$getIndex() - scrollDeltaY;
 		scrollDeltaY = 0;
@@ -43,8 +41,8 @@ public class TableClothUtil {
 		i.ccg$setIndex(index);
 		return index;
 	}
-	public static void tableOverlay(@NotNull GuiGraphics gui) {
-		TableClothBlockEntity tcbe = getBlockEntity(TableClothBlockEntity.class);
+	public static void tableOverlay(GuiGraphics gui) {
+		TableClothBlockEntity tcbe = ClientUtil.getBlockEntity(TableClothBlockEntity.class);
 		if (tcbe == null) return;
 		if (tcbe.isShop()) return;
 		List<ItemStack> items = getItems(tcbe);
@@ -62,10 +60,10 @@ public class TableClothUtil {
 			ItemStack item = items.get(i);
 			int itemX = x + 2 + i * 21;
 			gui.renderItem(item, itemX, y + 2);
-			gui.renderItemDecorations(mc.font, item, itemX, y + 2);
+			gui.renderItemDecorations(ClientUtil.mc.font, item, itemX, y + 2);
 		}
 	}
-	public static List<ItemStack> getItems(@NotNull TableClothBlockEntity tcbe) {
+	public static List<ItemStack> getItems(TableClothBlockEntity tcbe) {
 		return tcbe.isShop()
 			? tcbe.requestData.encodedRequest().stacks().stream().map(bigItemStack -> bigItemStack.stack).toList()
 			: tcbe.manuallyAddedItems;

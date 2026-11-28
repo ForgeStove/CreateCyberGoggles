@@ -1,11 +1,15 @@
 package io.github.forgestove.create_cyber_goggles.content.schematic;
 import com.simibubi.create.foundation.gui.AllIcons;
-import com.simibubi.create.foundation.gui.widget.*;
+import com.simibubi.create.foundation.gui.widget.IconButton;
+import com.simibubi.create.foundation.gui.widget.Label;
+import com.simibubi.create.foundation.gui.widget.SelectionScrollInput;
 import io.github.forgestove.create_cyber_goggles.foundation.lang.CCGLang;
 import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.network.chat.*;
+import net.minecraft.network.chat.CommonComponents;
+import net.minecraft.network.chat.Component;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Consumer;
 public class SchematicFolderSelector {
 	private final Runnable rebuildSchematicList;

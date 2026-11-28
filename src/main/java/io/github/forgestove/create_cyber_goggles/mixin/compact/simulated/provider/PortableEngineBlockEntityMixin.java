@@ -3,7 +3,8 @@ import dev.simulated_team.simulated.content.blocks.portable_engine.PortableEngin
 import io.github.forgestove.create_cyber_goggles.api.ItemRenderable;
 import io.github.forgestove.create_cyber_goggles.foundation.util.Self;
 import net.minecraft.world.item.ItemStack;
-import org.spongepowered.asm.mixin.*;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Pseudo;
 @Pseudo
 @Mixin(PortableEngineBlockEntity.class)
 public abstract class PortableEngineBlockEntityMixin implements ItemRenderable, Self<PortableEngineBlockEntity> {

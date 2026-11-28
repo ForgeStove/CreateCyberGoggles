@@ -4,7 +4,8 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.*;
+import java.util.Collections;
+import java.util.List;
 public class EnderChestTooltipUtil {
 	public static volatile List<ItemStack> cachedItems = Collections.emptyList();
 	public static void capture(@NotNull PlayerEnderChestContainer container) {

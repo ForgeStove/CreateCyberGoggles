@@ -1,13 +1,16 @@
 package io.github.forgestove.create_cyber_goggles.mixin.misc.patches;
-import com.llamalad7.mixinextras.injector.wrapoperation.*;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.audio.Library;
 import com.mojang.logging.LogUtils;
 import io.github.forgestove.create_cyber_goggles.CCG;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.openal.ALC11;
 import org.slf4j.Logger;
-import org.spongepowered.asm.mixin.*;
-import org.spongepowered.asm.mixin.injection.*;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 import java.nio.IntBuffer;
 @Mixin(Library.class)

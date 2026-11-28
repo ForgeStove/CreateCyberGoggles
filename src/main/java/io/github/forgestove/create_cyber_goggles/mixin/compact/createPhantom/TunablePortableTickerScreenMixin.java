@@ -1,16 +1,24 @@
 package io.github.forgestove.create_cyber_goggles.mixin.compact.createPhantom;
-import com.llamalad7.mixinextras.injector.wrapoperation.*;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.logging.LogUtils;
 import com.simibubi.create.content.logistics.BigItemStack;
 import com.simibubi.create.content.logistics.packager.InventorySummary;
-import com.simibubi.create.content.logistics.stockTicker.*;
+import com.simibubi.create.content.logistics.stockTicker.PackageOrderRequestPacket;
+import com.simibubi.create.content.logistics.stockTicker.PackageOrderWithCrafts;
+import com.simibubi.create.content.logistics.stockTicker.StockKeeperRequestScreen;
 import com.simibubi.create.foundation.gui.AllIcons;
 import com.simibubi.create.foundation.gui.menu.AbstractSimiContainerScreen;
 import com.simibubi.create.foundation.gui.widget.IconButton;
-import com.yision.phantom.content.logistics.tunablePortableTicker.*;
+import com.yision.phantom.content.logistics.tunablePortableTicker.TunablePortableTickerMenu;
+import com.yision.phantom.content.logistics.tunablePortableTicker.TunablePortableTickerScreen;
 import io.github.forgestove.create_cyber_goggles.CCG;
-import io.github.forgestove.create_cyber_goggles.content.replenish.*;
+import io.github.forgestove.create_cyber_goggles.content.replenish.ReplenishGroup;
+import io.github.forgestove.create_cyber_goggles.content.replenish.ReplenishPlanner;
+import io.github.forgestove.create_cyber_goggles.content.replenish.ReplenishScreen;
+import io.github.forgestove.create_cyber_goggles.content.replenish.ReplenishTree;
 import io.github.forgestove.create_cyber_goggles.foundation.lang.CCGLang;
+import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import io.github.forgestove.create_cyber_goggles.foundation.util.Self;
 import net.createmod.catnip.platform.CatnipServices;
 import net.minecraft.network.chat.Component;
@@ -18,13 +26,14 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import org.slf4j.Logger;
-import org.spongepowered.asm.mixin.*;
-import org.spongepowered.asm.mixin.injection.*;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Pseudo;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.List;
-
-import static io.github.forgestove.create_cyber_goggles.foundation.util.CCGUtil.mc;
 @Pseudo
 @Mixin(TunablePortableTickerScreen.class)
 public abstract class TunablePortableTickerScreenMixin extends AbstractSimiContainerScreen<TunablePortableTickerMenu>
@@ -37,7 +46,7 @@ public abstract class TunablePortableTickerScreenMixin extends AbstractSimiConta
 	}
 	@Inject(method = "init", at = @At("TAIL"))
 	private void portableReplenishInit(CallbackInfo ci) {
-		if (ReplenishPlanner.clipboardOf(mc.player) == null) return;
+		if (ReplenishPlanner.clipboardOf(ClientUtil.mc.player) == null) return;
 		ccg$schematicPending = true;
 		if (!CCG.config.misc.autoReplenishStock) return;
 		var btn = new IconButton(leftPos + imageWidth - 10, topPos + 14, AllIcons.I_ADD);
@@ -45,7 +54,7 @@ public abstract class TunablePortableTickerScreenMixin extends AbstractSimiConta
 			List<ReplenishGroup> groups = ccg$buildGroups();
 			CCG$LOGGER.info("AutoReplenish opened with {} groups", groups.size());
 			ccg$overlayOpening = true;
-			mc.setScreen(new ReplenishScreen(thiz(), this, groups));
+			ClientUtil.mc.setScreen(new ReplenishScreen(thiz(), this, groups));
 		});
 		btn.setToolTip(CCGLang.translateDirect("gui.auto_replenish.title"));
 		addRenderableWidget(btn);
@@ -53,7 +62,7 @@ public abstract class TunablePortableTickerScreenMixin extends AbstractSimiConta
 	@Unique
 	@Override
 	public List<ReplenishGroup> ccg$buildGroups() {
-		return ReplenishPlanner.build(ReplenishPlanner.clipboardOf(mc.player), ccg$summary());
+		return ReplenishPlanner.build(ReplenishPlanner.clipboardOf(ClientUtil.mc.player), ccg$summary());
 	}
 	@Unique
 	@Override
@@ -93,7 +102,7 @@ public abstract class TunablePortableTickerScreenMixin extends AbstractSimiConta
 		InventorySummary summary = ccg$summary();
 		if (summary == null || summary.isEmpty()) return;
 		ccg$schematicPending = false;
-		List<BigItemStack> orders = ReplenishPlanner.schematicOrders(ReplenishPlanner.clipboardOf(mc.player), summary);
+		List<BigItemStack> orders = ReplenishPlanner.schematicOrders(ReplenishPlanner.clipboardOf(ClientUtil.mc.player), summary);
 		if (orders.isEmpty()) return;
 		var itemsToOrder = ((StockKeeperRequestScreen) (Object) this).itemsToOrder;
 		itemsToOrder.clear();

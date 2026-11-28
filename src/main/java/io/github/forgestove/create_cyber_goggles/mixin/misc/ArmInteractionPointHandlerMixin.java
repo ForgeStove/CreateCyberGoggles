@@ -1,22 +1,32 @@
 package io.github.forgestove.create_cyber_goggles.mixin.misc;
-import com.llamalad7.mixinextras.injector.wrapoperation.*;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.simibubi.create.AllSpecialTextures;
-import com.simibubi.create.content.kinetics.mechanicalArm.*;
+import com.simibubi.create.content.kinetics.mechanicalArm.ArmBlockEntity;
+import com.simibubi.create.content.kinetics.mechanicalArm.ArmInteractionPoint;
+import com.simibubi.create.content.kinetics.mechanicalArm.ArmInteractionPointHandler;
 import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import net.createmod.catnip.data.Couple;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.core.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Vec3i;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.phys.*;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.HitResult.Type;
-import org.spongepowered.asm.mixin.*;
-import org.spongepowered.asm.mixin.injection.*;
+import net.minecraft.world.phys.Vec3;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import java.util.*;
-
-import static io.github.forgestove.create_cyber_goggles.foundation.util.CCGUtil.*;
+import java.util.ArrayList;
+import java.util.List;
 @Mixin(ArmInteractionPointHandler.class)
 public class ArmInteractionPointHandlerMixin {
 	@Shadow static List<ArmInteractionPoint> currentSelection;
@@ -39,20 +49,23 @@ public class ArmInteractionPointHandlerMixin {
 	private static void renderPlacementPreviewConnections(CallbackInfo ci) {
 		if (!CCG.config.outliner.betterLine) return;
 		if (currentItem != null && currentSelection != null && !currentSelection.isEmpty()) {
-			LocalPlayer player = mc.player;
-			HitResult hit = mc.hitResult;
-			if (player != null && player.isShiftKeyDown() && (hit == null || hit.getType() == Type.MISS) && mc.options.keyUse.isDown()) {
+			LocalPlayer player = ClientUtil.mc.player;
+			HitResult hit = ClientUtil.mc.hitResult;
+			if (player != null
+				&& player.isShiftKeyDown()
+				&& (hit == null || hit.getType() == Type.MISS)
+				&& ClientUtil.mc.options.keyUse.isDown()) {
 				player.swing(InteractionHand.MAIN_HAND);
 				currentSelection.clear();
 				return;
 			}
 		}
 		if (currentItem == null || currentSelection == null || currentSelection.isEmpty()) return;
-		HitResult hit = mc.hitResult;
+		HitResult hit = ClientUtil.mc.hitResult;
 		if (!(hit instanceof BlockHitResult blockHit)) return;
-		if (mc.level == null) return;
+		if (ClientUtil.mc.level == null) return;
 		BlockPos pos = blockHit.getBlockPos();
-		if (!mc.level.getBlockState(pos).canBeReplaced()) pos = pos.relative(blockHit.getDirection());
+		if (!ClientUtil.mc.level.getBlockState(pos).canBeReplaced()) pos = pos.relative(blockHit.getDirection());
 		Vec3 source = Vec3.atCenterOf(pos);
 		var allClose = true;
 		boolean removeLimit = CCG.config.misc.removeMechanicalArmLimit;
@@ -62,20 +75,22 @@ public class ArmInteractionPointHandlerMixin {
 			Vec3 target = Vec3.atCenterOf(point.getPos());
 			boolean close = removeLimit || point.getPos().closerThan(pos, ArmBlockEntity.getRange());
 			if (!close) allClose = false;
-			outliner.showLine("MechanicalArmPlacementPreview" + i, source, target).lineWidth(1 / 8f).colored(close ? 0x9ede73 : 0xff7171);
+			ClientUtil.outliner.showLine("MechanicalArmPlacementPreview" + i, source, target)
+				.lineWidth(1 / 8f)
+				.colored(close ? 0x9ede73 : 0xff7171);
 		}
-		if (mc.level.getBlockState(pos).canBeReplaced())
-			outliner.chaseAABB("MechanicalArmPos", new AABB(pos).contract(0, 1, 0).deflate(0.125, 0, 0.125))
+		if (ClientUtil.mc.level.getBlockState(pos).canBeReplaced())
+			ClientUtil.outliner.chaseAABB("MechanicalArmPos", new AABB(pos).contract(0, 1, 0).deflate(0.125, 0, 0.125))
 				.lineWidth(1 / 16f)
 				.colored(allClose ? 0x9ede73 : 0xff7171);
 		if (removeLimit) return;
 		Couple<List<BlockPos>> hints = ccg$getRangeHints(pos.getY());
 		if (hints == null) return;
-		outliner.showCluster("MechanicalArmConnectableRange", hints.getFirst())
+		ClientUtil.outliner.showCluster("MechanicalArmConnectableRange", hints.getFirst())
 			.withFaceTexture(AllSpecialTextures.THIN_CHECKERED)
 			.colored(0x9ede73)
 			.lineWidth(0);
-		outliner.showCluster("MechanicalArmNonConnectableRange", hints.getSecond())
+		ClientUtil.outliner.showCluster("MechanicalArmNonConnectableRange", hints.getSecond())
 			.withFaceTexture(AllSpecialTextures.THIN_CHECKERED)
 			.colored(0xff7171)
 			.lineWidth(0);

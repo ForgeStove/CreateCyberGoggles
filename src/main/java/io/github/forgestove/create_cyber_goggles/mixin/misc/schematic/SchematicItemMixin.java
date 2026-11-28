@@ -1,5 +1,6 @@
 package io.github.forgestove.create_cyber_goggles.mixin.misc.schematic;
-import com.llamalad7.mixinextras.injector.wrapoperation.*;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.simibubi.create.content.schematics.SchematicItem;
 import com.simibubi.create.foundation.utility.CreatePaths;
 import io.github.forgestove.create_cyber_goggles.content.schematic.SchematicFolderUtil;
@@ -7,7 +8,9 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 import java.io.InputStream;
-import java.nio.file.*;
+import java.nio.file.Files;
+import java.nio.file.OpenOption;
+import java.nio.file.Path;
 @Mixin(SchematicItem.class)
 public abstract class SchematicItemMixin {
 	@WrapOperation(

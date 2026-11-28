@@ -1,5 +1,6 @@
 package io.github.forgestove.create_cyber_goggles.foundation.gui;
-import net.minecraft.client.gui.*;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.List;

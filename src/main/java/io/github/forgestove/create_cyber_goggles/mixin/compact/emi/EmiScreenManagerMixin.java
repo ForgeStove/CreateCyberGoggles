@@ -2,15 +2,18 @@ package io.github.forgestove.create_cyber_goggles.mixin.compact.emi;
 import com.simibubi.create.content.logistics.redstoneRequester.RedstoneRequesterScreen;
 import dev.emi.emi.api.EmiApi;
 import dev.emi.emi.api.recipe.EmiRecipe;
-import dev.emi.emi.api.recipe.handler.EmiCraftContext.*;
+import dev.emi.emi.api.recipe.handler.EmiCraftContext.Destination;
+import dev.emi.emi.api.recipe.handler.EmiCraftContext.Type;
 import dev.emi.emi.api.stack.EmiStackInteraction;
 import dev.emi.emi.registry.EmiRecipeFiller;
 import dev.emi.emi.screen.EmiScreenManager;
 import io.github.forgestove.create_cyber_goggles.CCG;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import org.spongepowered.asm.mixin.*;
-import org.spongepowered.asm.mixin.injection.*;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Pseudo;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Pseudo
 @Mixin(EmiScreenManager.class)

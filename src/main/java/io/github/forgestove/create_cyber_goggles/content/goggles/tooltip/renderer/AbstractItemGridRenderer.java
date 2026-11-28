@@ -4,23 +4,28 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import io.github.forgestove.create_cyber_goggles.api.TooltipRenderer;
 import io.github.forgestove.create_cyber_goggles.compat.fluidlogistics.PackageTankHelper;
-import io.github.forgestove.create_cyber_goggles.foundation.util.*;
+import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
+import io.github.forgestove.create_cyber_goggles.foundation.util.Mods;
+import io.github.forgestove.create_cyber_goggles.foundation.util.NativeImageUtil;
+import io.github.forgestove.create_cyber_goggles.foundation.util.SlotUtil;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
-import org.jetbrains.annotations.*;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.awt.Color;
-import java.io.*;
-import java.math.*;
-import java.util.*;
-
-import static io.github.forgestove.create_cyber_goggles.foundation.util.CCGUtil.*;
+import java.io.IOException;
+import java.io.InputStream;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.List;
+import java.util.Set;
 public abstract class AbstractItemGridRenderer implements TooltipRenderer {
 	public static final int PAD = 4;
-	private static final ResourceLocation CONTAINER_BACKGROUND = getMCRes("textures/gui/container/generic_54.png");
+	private static final ResourceLocation CONTAINER_BACKGROUND = Mods.minecraft.rl("textures/gui/container/generic_54.png");
 	private static final int PANEL_TEX = 256;
 	private static final int PANEL_SRC_W = 176;
 	private static final int PANEL_SRC_H = 222;
@@ -61,10 +66,10 @@ public abstract class AbstractItemGridRenderer implements TooltipRenderer {
 				if (i >= items.size()) continue;
 				ItemStack item = items.get(i);
 				gui.renderItem(item, slotX + 1, slotY + 1);
-				if (zeroCountSlots.contains(i)) gui.renderItemDecorations(mc.font, item, slotX + 1, slotY + 1, "0");
+				if (zeroCountSlots.contains(i)) gui.renderItemDecorations(ClientUtil.mc.font, item, slotX + 1, slotY + 1, "0");
 				else if (PackageTankHelper.isCFLCompressedTank(item) && item.getCount() > 1)
-					gui.renderItemDecorations(mc.font, item, slotX + 1, slotY + 1, formatFluidAmount(item.getCount()));
-				else gui.renderItemDecorations(mc.font, item, slotX + 1, slotY + 1);
+					gui.renderItemDecorations(ClientUtil.mc.font, item, slotX + 1, slotY + 1, formatFluidAmount(item.getCount()));
+				else gui.renderItemDecorations(ClientUtil.mc.font, item, slotX + 1, slotY + 1);
 			}
 		pose.popPose();
 	}
@@ -105,7 +110,7 @@ public abstract class AbstractItemGridRenderer implements TooltipRenderer {
 	}
 	/** 返回当前 generic_54 面板范围，按来源包 id 缓存；资源不可读时回退原版值。 */
 	private static PanelRect getPanelRect() {
-		String packId = mc.getResourceManager().getResource(CONTAINER_BACKGROUND).map(Resource::sourcePackId).orElse("");
+		String packId = ClientUtil.mc.getResourceManager().getResource(CONTAINER_BACKGROUND).map(Resource::sourcePackId).orElse("");
 		if (cachedRect == null || !packId.equals(cachedPackId)) {
 			PanelRect rect = analyzePanelRect(packId);
 			cachedRect = rect != null ? rect : new PanelRect(0, 0, PANEL_SRC_W, PANEL_SRC_H, PANEL_TEX, PANEL_TEX, packId);
@@ -115,7 +120,7 @@ public abstract class AbstractItemGridRenderer implements TooltipRenderer {
 	}
 	/** 分析材质包纹理的面板范围（非透明 bbox）与纹理尺寸，适配自定义布局。 */
 	private static @Nullable PanelRect analyzePanelRect(String packId) {
-		Resource res = mc.getResourceManager().getResource(CONTAINER_BACKGROUND).orElse(null);
+		Resource res = ClientUtil.mc.getResourceManager().getResource(CONTAINER_BACKGROUND).orElse(null);
 		if (res == null) return null;
 		try (InputStream in = res.open()) {
 			NativeImage img = NativeImage.read(in);

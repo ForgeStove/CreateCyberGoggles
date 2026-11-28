@@ -1,33 +1,37 @@
 package io.github.forgestove.create_cyber_goggles.content.kinetic;
-import com.simibubi.create.content.kinetics.base.*;
+import com.simibubi.create.content.kinetics.base.IRotate;
+import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import net.createmod.catnip.math.VecHelper;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.culling.Frustum;
-import net.minecraft.core.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.AxisDirection;
+import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.*;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.client.event.ClientTickEvent.Post;
 import org.jetbrains.annotations.NotNull;
 
 import java.awt.Color;
-import java.util.*;
-
-import static io.github.forgestove.create_cyber_goggles.foundation.util.CCGUtil.*;
+import java.util.ArrayDeque;
+import java.util.List;
 public class KineticDebugger {
 	public static BlockPos lastSource;
 	public static List<BlockPos> cachedKBEPath;
 	public static void tick(Post ignoredEvent) {
 		if (!CCG.config.outliner.rainbowDebug) return;
-		if (shouldSuppressInfo()) return;
-		if (mc.isPaused() || isInGUI() || mc.level == null) return;
-		KineticBlockEntity kbe = getBlockEntity(KineticBlockEntity.class);
+		if (ClientUtil.shouldSuppressInfo()) return;
+		if (ClientUtil.mc.isPaused() || ClientUtil.isInGUI() || ClientUtil.mc.level == null) return;
+		KineticBlockEntity kbe = ClientUtil.getBlockEntity(KineticBlockEntity.class);
 		if (kbe == null) return;
 		renderAxisLine(kbe);
-		updateKBEPath(mc.level, kbe);
-		renderKineticPath(cachedKBEPath, mc.level.getGameTime());
+		updateKBEPath(ClientUtil.mc.level, kbe);
+		renderKineticPath(cachedKBEPath, ClientUtil.mc.level.getGameTime());
 	}
 	/**
 	 * 渲染动力方块的旋转轴线。
@@ -39,7 +43,7 @@ public class KineticDebugger {
 		if (!(state.getBlock() instanceof IRotate iRotate)) return;
 		Vec3 vec = Vec3.atLowerCornerOf(Direction.get(AxisDirection.POSITIVE, iRotate.getRotationAxis(state)).getNormal());
 		Vec3 center = VecHelper.getCenterOf(kbe.getBlockPos());
-		outliner.showLine("RotationAxis", center.add(vec), center.subtract(vec)).lineWidth(1 / 8f);
+		ClientUtil.outliner.showLine("RotationAxis", center.add(vec), center.subtract(vec)).lineWidth(1 / 8f);
 	}
 	/**
 	 * 更新并缓存当前选中动力方块实体的动力来源链路。
@@ -71,9 +75,9 @@ public class KineticDebugger {
 	 * @param time    当前时间戳
 	 */
 	public static void renderKineticPath(@NotNull List<BlockPos> kbePath, long time) {
-		ClientLevel level = mc.level;
+		ClientLevel level = ClientUtil.mc.level;
 		if (level == null) return;
-		Frustum frustum = mc.levelRenderer.getFrustum();
+		Frustum frustum = ClientUtil.mc.levelRenderer.getFrustum();
 		for (var depth = 0; depth < kbePath.size(); depth++) {
 			BlockPos blockPos = kbePath.get(depth);
 			if (!(level.getBlockEntity(blockPos) instanceof KineticBlockEntity nodeBE)) continue;
@@ -103,9 +107,9 @@ public class KineticDebugger {
 	 * @return 包围盒是否可见
 	 */
 	public static boolean isAABBInFrustum(@NotNull KineticBlockEntity kbe, Frustum frustum) {
-		if (mc.level == null) return false;
+		if (ClientUtil.mc.level == null) return false;
 		BlockPos pos = kbe.getBlockPos();
-		VoxelShape shape = mc.level.getBlockState(pos).getBlockSupportShape(mc.level, pos);
+		VoxelShape shape = ClientUtil.mc.level.getBlockState(pos).getBlockSupportShape(ClientUtil.mc.level, pos);
 		if (shape.isEmpty()) return false;
 		return frustum.isVisible(shape.bounds().move(pos));
 	}
@@ -119,7 +123,7 @@ public class KineticDebugger {
 	public static void renderOutline(@NotNull KineticBlockEntity kbe, int depth, int rgb) {
 		if (kbe.getTheoreticalSpeed() == 0) return;
 		BlockPos blockPos = kbe.getBlockPos();
-		outliner.chaseAABB("KineticOutline" + depth, getBounds(blockPos)).lineWidth(1 / 16f).colored(rgb);
+		ClientUtil.outliner.chaseAABB("KineticOutline" + depth, ClientUtil.getBounds(blockPos)).lineWidth(1 / 16f).colored(rgb);
 	}
 	/**
 	 * 判断线段是否在视锥体内。
@@ -144,6 +148,8 @@ public class KineticDebugger {
 		BlockPos start = kbe.getBlockPos();
 		BlockPos end = kbe.source;
 		if (start.distManhattan(end) == 1) return;
-		outliner.showLine("KineticLine" + depth, VecHelper.getCenterOf(start), VecHelper.getCenterOf(end)).lineWidth(1 / 8f).colored(rgb);
+		ClientUtil.outliner.showLine("KineticLine" + depth, VecHelper.getCenterOf(start), VecHelper.getCenterOf(end))
+			.lineWidth(1 / 8f)
+			.colored(rgb);
 	}
 }

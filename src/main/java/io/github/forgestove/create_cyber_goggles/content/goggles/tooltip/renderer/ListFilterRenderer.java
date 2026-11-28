@@ -1,5 +1,6 @@
 package io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.renderer;
-import com.simibubi.create.*;
+import com.simibubi.create.AllDataComponents;
+import com.simibubi.create.AllItems;
 import com.simibubi.create.foundation.item.ItemHelper;
 import com.simibubi.create.foundation.mixin.accessor.ItemStackHandlerAccessor;
 import io.github.forgestove.create_cyber_goggles.CCG;

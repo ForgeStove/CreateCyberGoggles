@@ -1,15 +1,20 @@
 package io.github.forgestove.create_cyber_goggles.content.forceOverlay;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.*;
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.PoseStack.Pose;
-import dev.ryanhcode.sable.api.physics.force.*;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.ryanhcode.sable.api.physics.force.ForceGroup;
+import dev.ryanhcode.sable.api.physics.force.ForceGroups;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
-import dev.ryanhcode.sable.companion.math.*;
-import dev.ryanhcode.sable.sublevel.*;
+import dev.ryanhcode.sable.companion.math.BoundingBox3dc;
+import dev.ryanhcode.sable.companion.math.Pose3dc;
+import dev.ryanhcode.sable.sublevel.ClientSubLevel;
+import dev.ryanhcode.sable.sublevel.SubLevel;
 import io.github.forgestove.create_cyber_goggles.CCG;
 import io.github.forgestove.create_cyber_goggles.CCGConfig.Aeronautics;
 import io.github.forgestove.create_cyber_goggles.content.forceOverlay.ForceClusterer.Cluster;
 import io.github.forgestove.create_cyber_goggles.foundation.gui.CCGRenderTypes;
+import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import io.github.forgestove.create_cyber_goggles.foundation.util.Mods;
 import net.minecraft.client.Camera;
 import net.minecraft.client.gui.Font;
@@ -18,18 +23,27 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.MultiBufferSource.BufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.network.chat.*;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.TextColor;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage;
 import org.jetbrains.annotations.Nullable;
-import org.joml.*;
+import org.joml.Matrix4f;
+import org.joml.Matrix4fStack;
+import org.joml.Matrix4fc;
+import org.joml.Quaternionf;
+import org.joml.Vector3d;
+import org.joml.Vector3dc;
 
-import java.lang.Math;
-import java.util.*;
-
-import static io.github.forgestove.create_cyber_goggles.foundation.util.CCGUtil.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
 /**
  * 为当前目标子层级在世界中渲染力箭头和质心标记。
  */
@@ -50,13 +64,13 @@ public class ForceOverlayRenderer {
 	public static void render(RenderLevelStageEvent event) {
 		if (event.getStage() != Stage.AFTER_LEVEL) return;
 		if (!CCG.config.aeronautics.forceOverlay.enableForceOverlay) return;
-		if (shouldSuppressInfo()) return;
-		LocalPlayer player = mc.player;
-		ClientLevel level = mc.level;
+		if (ClientUtil.shouldSuppressInfo()) return;
+		LocalPlayer player = ClientUtil.mc.player;
+		ClientLevel level = ClientUtil.mc.level;
 		if (player == null || level == null) return;
 		Camera camera = event.getCamera();
 		Matrix4fc modelViewMatrix = event.getModelViewMatrix();
-		BufferSource bufferSource = mc.renderBuffers().bufferSource();
+		BufferSource bufferSource = ClientUtil.mc.renderBuffers().bufferSource();
 		UUID targetId = ForceOverlay.currentTarget();
 		if (targetId == null) return;
 		SubLevelContainer container = SubLevelContainer.getContainer(level);
@@ -110,14 +124,14 @@ public class ForceOverlayRenderer {
 	private static double overlayPixelScale(Vector3dc renderPos, Vec3 camPos) {
 		double minPx = CCG.config.aeronautics.forceOverlay.minOverlayPixelSize;
 		if (minPx <= 0) return 1.0;
-		int viewportHeight = mc.getWindow().getHeight();
+		int viewportHeight = ClientUtil.mc.getWindow().getHeight();
 		if (viewportHeight <= 0) return 1.0;
 		double dx = renderPos.x() - camPos.x;
 		double dy = renderPos.y() - camPos.y;
 		double dz = renderPos.z() - camPos.z;
 		double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
 		if (distance <= 0) return 1.0;
-		int fovDeg = mc.options.fov().get();
+		int fovDeg = ClientUtil.mc.options.fov().get();
 		double worldPerPixel = 2.0 * distance * Math.tan(Math.toRadians(fovDeg) * 0.5) / viewportHeight;
 		double minWorldEdge = minPx * worldPerPixel;
 		var nominalEdge = 0.16;
@@ -224,7 +238,7 @@ public class ForceOverlayRenderer {
 		if (clusters == null || clusters.isEmpty()) return;
 		List<Label> labels = labelsFor(clusters);
 		if (labels.isEmpty()) return;
-		Font font = mc.font;
+		Font font = ClientUtil.mc.font;
 		Vec3 camPos = camera.getPosition();
 		Pose3dc renderPose = clientSubLevel.renderPose();
 		Vector3dc subPos = renderPose.position();
@@ -468,7 +482,7 @@ public class ForceOverlayRenderer {
 	/** 仅在簇数据引用变化时重建标签文本，避免每帧分配 Component / 格式化字符串。 */
 	private static List<Label> labelsFor(Map<ResourceLocation, List<Cluster>> clusters) {
 		if (clusters == labelSource) return labelCache;
-		Font font = mc.font;
+		Font font = ClientUtil.mc.font;
 		List<Label> out = new ArrayList<>();
 		clusters.forEach((key, value) -> {
 			if (!shouldShowForceGroup(key)) return;

@@ -6,13 +6,15 @@ import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.compone
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientFluidListTooltipComponent.FluidListTooltipComponent;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientItemEntryTooltipComponent.ItemEntryTooltipComponent;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientItemListTooltipComponent.ItemListTooltipComponent;
+import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import joptsimple.internal.Strings;
 import net.createmod.catnip.lang.LangNumberFormat;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.network.chat.*;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Component.Serializer;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -21,8 +23,6 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import javax.annotation.Nullable;
 import java.awt.Color;
 import java.util.List;
-
-import static io.github.forgestove.create_cyber_goggles.foundation.util.CCGUtil.mc;
 public class CCGLangBuilder {
 	public static final float DEFAULT_SPACE_WIDTH = 4.0F;
 	public String namespace;
@@ -183,7 +183,9 @@ public class CCGLangBuilder {
 		forGoggles(tooltip, 0);
 	}
 	public void forGoggles(List<? super MutableComponent> tooltip, int indents) {
-		tooltip.add(new CCGLangBuilder(namespace).text(Strings.repeat(' ', getIndents(mc.font, 4 + indents))).add(this).component());
+		tooltip.add(new CCGLangBuilder(namespace).text(Strings.repeat(' ', getIndents(ClientUtil.mc.font, 4 + indents)))
+			.add(this)
+			.component());
 	}
 	public CCGLangBuilder add(CCGLangBuilder builder) {
 		return add(builder.component());
@@ -193,7 +195,8 @@ public class CCGLangBuilder {
 	}
 	public void forGoggles(int index, List<? super MutableComponent> tooltip, int indents) {
 		tooltip.add(index,
-			new CCGLangBuilder(namespace).text(Strings.repeat(' ', getIndents(mc.font, 4 + indents))).add(this).component());
+			new CCGLangBuilder(namespace).text(Strings.repeat(' ', getIndents(ClientUtil.mc.font, 4 + indents))).add(this).component()
+		);
 	}
 	public CCGLangBuilder itemName(ItemStack stack) {
 		return add(stack.getHoverName().copy().setStyle(stack.getDisplayName().getStyle()));

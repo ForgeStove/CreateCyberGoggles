@@ -1,5 +1,6 @@
 package io.github.forgestove.create_cyber_goggles.mixin.goggles.provider;
-import com.simibubi.create.content.equipment.toolbox.*;
+import com.simibubi.create.content.equipment.toolbox.ToolboxBlock;
+import com.simibubi.create.content.equipment.toolbox.ToolboxBlockEntity;
 import io.github.forgestove.create_cyber_goggles.CCG;
 import io.github.forgestove.create_cyber_goggles.api.ItemRenderable;
 import io.github.forgestove.create_cyber_goggles.foundation.util.Self;

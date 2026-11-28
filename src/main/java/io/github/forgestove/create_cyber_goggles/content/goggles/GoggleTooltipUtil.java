@@ -1,17 +1,32 @@
 package io.github.forgestove.create_cyber_goggles.content.goggles;
-import com.simibubi.create.*;
-import com.simibubi.create.content.equipment.armor.*;
-import com.simibubi.create.content.fluids.*;
+import com.simibubi.create.AllBlocks;
+import com.simibubi.create.AllRecipeTypes;
+import com.simibubi.create.api.registry.CreateBuiltInRegistries;
+import com.simibubi.create.content.equipment.armor.BacktankBlockEntity;
+import com.simibubi.create.content.equipment.armor.BacktankUtil;
+import com.simibubi.create.content.fluids.FluidTransportBehaviour;
+import com.simibubi.create.content.fluids.PipeConnection;
 import com.simibubi.create.content.fluids.PipeConnection.Flow;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
-import com.simibubi.create.content.kinetics.base.*;
-import com.simibubi.create.content.kinetics.base.IRotate.*;
+import com.simibubi.create.content.kinetics.base.GeneratingKineticBlockEntity;
+import com.simibubi.create.content.kinetics.base.IRotate;
+import com.simibubi.create.content.kinetics.base.IRotate.SpeedLevel;
+import com.simibubi.create.content.kinetics.base.IRotate.StressImpact;
+import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.kinetics.belt.BeltBlockEntity;
+import com.simibubi.create.content.kinetics.belt.transport.BeltInventory;
+import com.simibubi.create.content.kinetics.belt.transport.TransportedItemStack;
 import com.simibubi.create.content.kinetics.crusher.CrushingWheelControllerBlockEntity;
-import com.simibubi.create.content.kinetics.fan.*;
-import com.simibubi.create.content.kinetics.millstone.*;
+import com.simibubi.create.content.kinetics.fan.AirCurrent;
+import com.simibubi.create.content.kinetics.fan.EncasedFanBlockEntity;
+import com.simibubi.create.content.kinetics.fan.NozzleBlockEntity;
+import com.simibubi.create.content.kinetics.fan.processing.FanProcessingType;
+import com.simibubi.create.content.kinetics.millstone.MillingRecipe;
+import com.simibubi.create.content.kinetics.millstone.MillstoneBlockEntity;
 import com.simibubi.create.content.logistics.BigItemStack;
-import com.simibubi.create.content.logistics.depot.*;
+import com.simibubi.create.content.logistics.depot.DepotBehaviour;
+import com.simibubi.create.content.logistics.depot.DepotBlockEntity;
+import com.simibubi.create.content.logistics.depot.DepotItemHandler;
 import com.simibubi.create.content.logistics.redstoneRequester.RedstoneRequesterBlockEntity;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlockEntity;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlockEntity.FuelType;
@@ -23,15 +38,25 @@ import com.simibubi.create.foundation.item.TooltipHelper;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 import io.github.forgestove.create_cyber_goggles.CCG;
 import io.github.forgestove.create_cyber_goggles.compat.simulated.ExtraKineticsHelper;
-import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.data.*;
+import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.data.BacktankTooltipData;
+import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.data.BeltTooltipData;
+import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.data.FluidTankDeltaData;
+import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.data.NozzleTooltipData;
+import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.data.PulseTooltipData;
 import io.github.forgestove.create_cyber_goggles.foundation.events.CCGKey;
-import io.github.forgestove.create_cyber_goggles.foundation.lang.*;
-import io.github.forgestove.create_cyber_goggles.foundation.util.*;
-import io.github.forgestove.create_cyber_goggles.mixin.accessor.*;
+import io.github.forgestove.create_cyber_goggles.foundation.lang.CCGCreateLang;
+import io.github.forgestove.create_cyber_goggles.foundation.lang.CCGLang;
+import io.github.forgestove.create_cyber_goggles.foundation.lang.CCGLangBuilder;
+import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
+import io.github.forgestove.create_cyber_goggles.foundation.util.Mods;
+import io.github.forgestove.create_cyber_goggles.mixin.accessor.KineticBlockEntityAccessor;
+import io.github.forgestove.create_cyber_goggles.mixin.accessor.RotationPropagatorAccessor;
 import net.createmod.catnip.lang.LangBuilder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.*;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -41,12 +66,15 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.items.wrapper.RecipeWrapper;
-import org.jetbrains.annotations.*;
-import org.jspecify.annotations.NonNull;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-import java.util.*;
-
-import static net.minecraft.ChatFormatting.*;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 public class GoggleTooltipUtil {
 	public static boolean kinetic(List<Component> tooltip, @NotNull KineticBlockEntity be, float stress, float capacity) {
 		Direction face = hoveredFace(be);
@@ -65,38 +93,40 @@ public class GoggleTooltipUtil {
 		if (StressImpact.isEnabled()) {
 			float stressAtBase = shown.calculateStressApplied();
 			if (!Mth.equal(stressAtBase, 0)) {
-				CCGCreateLang.translate("tooltip.stressImpact").style(tooltip.isEmpty() ? RESET : GRAY).forGoggles(tooltip);
+				CCGCreateLang.translate("tooltip.stressImpact")
+					.style(tooltip.isEmpty() ? ChatFormatting.RESET : ChatFormatting.GRAY)
+					.forGoggles(tooltip);
 				CCGCreateLang.number(stressAtBase * Math.abs(speed))
-					.add(su)
-					.style(AQUA)
-					.space()
-					.add(CCGCreateLang.translate("gui.goggles.at_current_speed").style(DARK_GRAY))
+					.add(su).style(ChatFormatting.AQUA)
+					.space().add(CCGCreateLang.translate("gui.goggles.at_current_speed").style(ChatFormatting.DARK_GRAY))
 					.forGoggles(tooltip, 1);
 			}
 		}
-		CCGCreateLang.translate("gui.speedometer.title").style(tooltip.isEmpty() ? RESET : GRAY).forGoggles(tooltip);
+		CCGCreateLang.translate("gui.speedometer.title")
+			.style(tooltip.isEmpty() ? ChatFormatting.RESET : ChatFormatting.GRAY)
+			.forGoggles(tooltip);
 		SpeedLevel.getFormattedSpeedText(speed, shown.isOverStressed()).forGoggles(tooltip);
 		if (!CCGKey.showStress.isDown()) return true;
 		double stressFraction = stress / (capacity == 0 ? 1 : capacity);
-		CCGCreateLang.translate("gui.stressometer.title").style(GRAY).forGoggles(tooltip);
+		CCGCreateLang.translate("gui.stressometer.title").style(ChatFormatting.GRAY).forGoggles(tooltip);
 		if (speed == 0) {
 			CCGCreateLang.text(TooltipHelper.makeProgressBar(3, 0))
-				.add(CCGCreateLang.translate("gui.stressometer.no_rotation"))
-				.style(DARK_GRAY)
+				.add(CCGCreateLang.translate("gui.stressometer.no_rotation")).style(ChatFormatting.DARK_GRAY)
 				.forGoggles(tooltip);
 			return true;
 		}
 		StressImpact.getFormattedStressText(stressFraction).forGoggles(tooltip);
-		CCGCreateLang.translate("gui.stressometer.capacity").style(GRAY).forGoggles(tooltip);
+		CCGCreateLang.translate("gui.stressometer.capacity").style(ChatFormatting.GRAY).forGoggles(tooltip);
 		double remainingCapacity = capacity - stress;
 		LangBuilder stressTip = CCGCreateLang.number(remainingCapacity).add(su).style(StressImpact.of(stressFraction).getRelativeColor());
-		if (remainingCapacity != capacity) stressTip.text(GRAY, " / ").add(CCGCreateLang.number(capacity).add(su).style(DARK_GRAY));
+		if (remainingCapacity != capacity)
+			stressTip.text(ChatFormatting.GRAY, " / ").add(CCGCreateLang.number(capacity).add(su).style(ChatFormatting.DARK_GRAY));
 		stressTip.forGoggles(tooltip, 1);
 		return true;
 	}
 	/** @return 玩家注视的面；射线命中的方块与 {@code be} 不一致时返回 {@code null} */
 	private static @Nullable Direction hoveredFace(@NotNull BlockEntity be) {
-		BlockHitResult hit = CCGUtil.getBlockHitResult();
+		BlockHitResult hit = ClientUtil.getBlockHitResult();
 		return hit != null && hit.getBlockPos().equals(be.getBlockPos()) ? hit.getDirection() : null;
 	}
 	private static @Nullable KineticBlockEntity extraKinetics(KineticBlockEntity be, Direction face) {
@@ -111,19 +141,17 @@ public class GoggleTooltipUtil {
 		float stressBase = be.calculateAddedStressCapacity();
 		if (!Mth.equal(stressBase, 0)) {
 			CCGCreateLang.translate("gui.goggles.generator_stats").forGoggles(tooltip);
-			CCGCreateLang.translate("tooltip.capacityProvided").style(GRAY).forGoggles(tooltip);
+			CCGCreateLang.translate("tooltip.capacityProvided").style(ChatFormatting.GRAY).forGoggles(tooltip);
 			float speed = be.getTheoreticalSpeed();
 			float generatedSpeed = be.getGeneratedSpeed();
 			if (speed != generatedSpeed) stressBase *= generatedSpeed / speed;
 			CCGCreateLang.number(Math.abs(stressBase * speed))
-				.add(CCGCreateLang.translate("generic.unit.stress"))
-				.style(AQUA)
-				.space()
-				.add(CCGCreateLang.translate("gui.goggles.at_current_speed").style(DARK_GRAY))
+				.add(CCGCreateLang.translate("generic.unit.stress")).style(ChatFormatting.AQUA)
+				.space().add(CCGCreateLang.translate("gui.goggles.at_current_speed").style(ChatFormatting.DARK_GRAY))
 				.forGoggles(tooltip, 1);
 		}
 	}
-	public static boolean fan(List<Component> tooltip, @NonNull EncasedFanBlockEntity be) {
+	public static boolean fan(List<Component> tooltip, @NotNull EncasedFanBlockEntity be) {
 		AirCurrent airCurrent = be.getAirCurrent();
 		return airCurrent(tooltip, airCurrent.pushing, airCurrent.maxDistance);
 	}
@@ -149,13 +177,12 @@ public class GoggleTooltipUtil {
 		FuelType activeFuel = be.getActiveFuel();
 		if (remainingBurnTime == 0 && !isCreative) return false;
 		ChatFormatting format = switch (activeFuel) {
-			case SPECIAL -> AQUA;
-			case NORMAL -> GOLD;
-			default -> DARK_PURPLE;
+			case SPECIAL -> ChatFormatting.AQUA;
+			case NORMAL -> ChatFormatting.GOLD;
+			default -> ChatFormatting.DARK_PURPLE;
 		};
 		CCGLang.of().translate("tooltip.burnerState").forGoggles(tooltip);
-		CCGLang.of()
-			.translate("tooltip.leftTime", GRAY)
+		CCGLang.of().translate("tooltip.leftTime", ChatFormatting.GRAY)
 			.text(isCreative ? "∞" : String.valueOf(remainingBurnTime / 20), format)
 			.text(" / %d ".formatted(BlazeBurnerBlockEntity.INSERTION_THRESHOLD))
 			.seconds()
@@ -165,25 +192,34 @@ public class GoggleTooltipUtil {
 	public static boolean cannon(List<Component> tooltip, @NotNull SchematicannonBlockEntity be) {
 		if (!CCG.config.goggles.enhancedInfo) return false;
 		CCGLang.of().translate("tooltip.cannonState").forGoggles(tooltip);
-		CCGCreateLang.translate("schematicannon.status." + be.statusMsg).style(GOLD).forGoggles(tooltip);
+		CCGCreateLang.translate("schematicannon.status." + be.statusMsg).style(ChatFormatting.GOLD).forGoggles(tooltip);
 		if (be.missingItem != null) CCGLang.of().itemEntry(be.missingItem).forGoggles(tooltip);
 		int shotsLeft = be.remainingFuel;
 		int shotsLeftWithItems = shotsLeft + be.inventory.getStackInSlot(4).getCount() * be.getShotsPerGunpowder();
 		if (be.hasCreativeCrate) {
 			CCGCreateLang.translate("gui.schematicannon.gunpowderLevel", "" + 100).forGoggles(tooltip);
-			CCGLang.of().text("(").add(AllBlocks.CREATIVE_CRATE.get().getName()).text(")").style(DARK_PURPLE).forGoggles(tooltip);
+			CCGLang.of()
+				.text("(")
+				.add(AllBlocks.CREATIVE_CRATE.get().getName())
+				.text(")")
+				.style(ChatFormatting.DARK_PURPLE)
+				.forGoggles(tooltip);
 		} else {
 			var fillPercent = (int) (shotsLeft / (float) be.getShotsPerGunpowder() * 100);
 			CCGCreateLang.translate("gui.schematicannon.gunpowderLevel", fillPercent).forGoggles(tooltip);
 			CCGCreateLang.builder()
-				.add(CCGCreateLang.translateDirect("gui.schematicannon.shotsRemaining", CCGLang.of().number(shotsLeft, BLUE).component())
-					.withStyle(GRAY))
+				.add(CCGCreateLang.translateDirect(
+						"gui.schematicannon.shotsRemaining",
+						CCGLang.of().number(shotsLeft, ChatFormatting.BLUE).component()
+					)
+					.withStyle(ChatFormatting.GRAY))
 				.forGoggles(tooltip);
 			if (shotsLeftWithItems != shotsLeft) CCGCreateLang.builder()
 				.add(CCGCreateLang.translateDirect(
-					"gui.schematicannon.shotsRemainingWithBackup",
-					CCGLang.of().number(shotsLeftWithItems, BLUE).component()
-				).withStyle(GRAY))
+						"gui.schematicannon.shotsRemainingWithBackup",
+						CCGLang.of().number(shotsLeftWithItems, ChatFormatting.BLUE).component()
+					)
+					.withStyle(ChatFormatting.GRAY))
 				.forGoggles(tooltip);
 		}
 		if (!be.state.equals(State.RUNNING)) return true;
@@ -198,25 +234,68 @@ public class GoggleTooltipUtil {
 		int capacityEnchantLevel = data.ccg$getCapacityEnchantLevel();
 		int leftTick = data.ccg$getLeftTick();
 		CCGCreateLang.translate("gui.goggles.fluid_container").forGoggles(tooltip);
-		CCGCreateLang.translate("gui.goggles.fluid_container.capacity")
-			.style(GRAY)
+		CCGCreateLang.translate("gui.goggles.fluid_container.capacity").style(ChatFormatting.GRAY)
 			.add(CCGLang.of().fraction(be.airLevel, BacktankUtil.maxAir(capacityEnchantLevel)).component())
 			.forGoggles(tooltip);
 		if (be.getSpeed() == 0 || leftTick == 0) return false;
-		CCGLang.of().translate("tooltip.leftTime", GRAY).number(leftTick / 20, GOLD).space().seconds(GRAY).forGoggles(tooltip);
+		CCGLang.of()
+			.translate("tooltip.leftTime", ChatFormatting.GRAY)
+			.number(leftTick / 20, ChatFormatting.GOLD)
+			.space()
+			.seconds(ChatFormatting.GRAY)
+			.forGoggles(tooltip);
 		return true;
 	}
 	public static boolean belt(List<Component> tooltip, BeltBlockEntity be) {
 		if (!CCG.config.goggles.enhancedInfo) return false;
-		CCGLang.of().translate("tooltip.isController", GRAY).is(be.isController()).forGoggles(tooltip);
-		if (be.getSpeed() == 0) return false;
+		CCGLang.of().translate("tooltip.isController", ChatFormatting.GRAY).is(be.isController()).forGoggles(tooltip);
 		BeltBlockEntity controllerBE = be.getControllerBE();
 		if (controllerBE == null) return true;
-		double itemsPerSecond = ((BeltTooltipData) controllerBE).ccg$getRate();
-		if (itemsPerSecond < 0.1) return true;
-		CCGLang.of().translate("tooltip.beltThroughput", GRAY).forGoggles(tooltip);
-		CCGLang.of().text(String.format("%.2f", itemsPerSecond), GOLD).text(" / ", DARK_GRAY).seconds(DARK_GRAY).forGoggles(tooltip, 1);
+		if (be.getSpeed() != 0) beltThroughput(tooltip, controllerBE);
+		fanProcessing(tooltip, controllerBE);
 		return true;
+	}
+	private static void beltThroughput(List<Component> tooltip, BeltBlockEntity controller) {
+		double itemsPerSecond = ((BeltTooltipData) controller).ccg$getRate();
+		if (itemsPerSecond < 0.1) return;
+		CCGLang.of().translate("tooltip.beltThroughput", ChatFormatting.GRAY).forGoggles(tooltip);
+		CCGLang.of()
+			.text(String.format("%.2f", itemsPerSecond), ChatFormatting.GOLD)
+			.text(" / ", ChatFormatting.DARK_GRAY)
+			.seconds(ChatFormatting.DARK_GRAY)
+			.forGoggles(tooltip, 1);
+	}
+	private static void fanProcessing(List<Component> tooltip, BeltBlockEntity controller) {
+		BeltInventory inventory = controller.getInventory();
+		if (inventory == null) return;
+		List<TransportedItemStack> processing = new ArrayList<>();
+		for (TransportedItemStack item : inventory.getTransportedItems())
+			if (item != null && item.processedBy != null && item.processingTime > 0 && !item.stack.isEmpty()) processing.add(item);
+		if (processing.isEmpty()) return;
+		CCGLang.of().translate("tooltip.fanProcessing").forGoggles(tooltip);
+		processing.sort(Comparator.comparingInt(item -> item.processingTime));
+		int shown = Math.min(processing.size(), 5);
+		for (var i = 0; i < shown; i++) {
+			TransportedItemStack item = processing.get(i);
+			Component label = CCGLang.of()
+				.add(fanTypeName(item.processedBy))
+				.space()
+				.number(item.processingTime / 20f, ChatFormatting.GOLD)
+				.space()
+				.seconds(ChatFormatting.GRAY)
+				.component();
+			CCGLang.of().itemEntry(item.stack, label).forGoggles(tooltip, 1);
+		}
+		if (processing.size() > shown)
+			CCGLang.of().translate("tooltip.fanProcessing.more", ChatFormatting.GRAY, processing.size() - shown).forGoggles(tooltip, 1);
+	}
+	private static Component fanTypeName(FanProcessingType type) {
+		ResourceLocation id = CreateBuiltInRegistries.FAN_PROCESSING_TYPE.getKey(type);
+		if (id == null) return Component.literal("?");
+		return switch (id.getPath()) {
+			case "blasting", "haunting", "smoking", "splashing" -> CCGLang.translateDirect("tooltip.fanProcessing." + id.getPath());
+			default -> Component.literal(id.toString());
+		};
 	}
 	public static boolean pulse(List<Component> tooltip, BrassDiodeBlockEntity be) {
 		if (!CCG.config.goggles.enhancedInfo) return false;
@@ -265,10 +344,10 @@ public class GoggleTooltipUtil {
 	) {
 		if (inputItems.isEmpty() && outputItems.isEmpty() && inputFluids.isEmpty() && outputFluids.isEmpty()) return false;
 		CCGCreateLang.translate("gui.goggles.basin_contents").forGoggles(tooltip);
-		addItems(tooltip, inputItems, CCGLang.of().translate("tooltip.inputItems", GRAY));
-		addFluids(tooltip, inputFluids, inputCapacities, CCGLang.of().translate("tooltip.inputFluids", GRAY));
-		addItems(tooltip, outputItems, CCGLang.of().translate("tooltip.outputItems", GRAY));
-		addFluids(tooltip, outputFluids, outputCapacities, CCGLang.of().translate("tooltip.outputFluids", GRAY));
+		addItems(tooltip, inputItems, CCGLang.of().translate("tooltip.inputItems", ChatFormatting.GRAY));
+		addFluids(tooltip, inputFluids, inputCapacities, CCGLang.of().translate("tooltip.inputFluids", ChatFormatting.GRAY));
+		addItems(tooltip, outputItems, CCGLang.of().translate("tooltip.outputItems", ChatFormatting.GRAY));
+		addFluids(tooltip, outputFluids, outputCapacities, CCGLang.of().translate("tooltip.outputFluids", ChatFormatting.GRAY));
 		return true;
 	}
 	private static void addItems(List<Component> tooltip, @NotNull List<ItemStack> items, CCGLangBuilder header) {
@@ -304,18 +383,20 @@ public class GoggleTooltipUtil {
 		);
 		var leftTick = (int) (be.inventory.remainingTime / processingSpeed);
 		if (leftTick == 0) return false;
-		CCGLang.of().translate("tooltip.leftTime", GRAY).number(leftTick / 20, GOLD).space().seconds(GRAY).forGoggles(tooltip);
-		CCGLang.of().translate("tooltip.expectedOutputs", GRAY).forGoggles(tooltip);
+		CCGLang.of()
+			.translate("tooltip.leftTime", ChatFormatting.GRAY)
+			.number(leftTick / 20, ChatFormatting.GOLD)
+			.space()
+			.seconds(ChatFormatting.GRAY)
+			.forGoggles(tooltip);
+		CCGLang.of().translate("tooltip.expectedOutputs", ChatFormatting.GRAY).forGoggles(tooltip);
 		if (isPlayerSneaking) be.findRecipe().ifPresentOrElse(
 			holder -> holder.value().getRollableResults().forEach(result -> {
 				ItemStack stack = result.getStack();
 				float chance = result.getChance();
 				MutableComponent label = CCGLang.of()
-					.itemName(stack)
-					.text(" x", DARK_GRAY)
-					.number(chance * 100)
-					.style(AQUA)
-					.text("%", DARK_GRAY)
+					.itemName(stack).text(" x", ChatFormatting.DARK_GRAY)
+					.number(chance * 100).style(ChatFormatting.AQUA).text("%", ChatFormatting.DARK_GRAY)
 					.component();
 				CCGLang.of().itemEntry(stack.copyWithCount(inputCount * stack.getCount()), label).forGoggles(tooltip);
 			}), () -> CCGLang.of().itemName(ItemStack.EMPTY).forGoggles(tooltip, 2)
@@ -326,8 +407,8 @@ public class GoggleTooltipUtil {
 				float chance = result.getChance();
 				MutableComponent line = CCGLang.of()
 					.itemName(stack)
-					.text(" x", DARK_GRAY)
-					.number(inputCount * stack.getCount() * chance, GOLD)
+					.text(" x", ChatFormatting.DARK_GRAY)
+					.number(inputCount * stack.getCount() * chance, ChatFormatting.GOLD)
 					.component();
 				CCGLang.of().itemEntry(stack.copyWithCount(1), line).forGoggles(tooltip);
 			}), () -> CCGLang.of().itemName(ItemStack.EMPTY).forGoggles(tooltip, 2)
@@ -348,17 +429,22 @@ public class GoggleTooltipUtil {
 		int processingSpeed = Math.max(1, be.getProcessingSpeed());
 		var leftTick = (int) Math.ceil(be.timer / (double) processingSpeed);
 		if (leftTick == 0) return false;
-		CCGLang.of().translate("tooltip.leftTime", GRAY).number(leftTick / 20, GOLD).space().seconds(GRAY).forGoggles(tooltip);
-		CCGLang.of().translate("tooltip.expectedOutputs", GRAY).forGoggles(tooltip);
+		CCGLang.of()
+			.translate("tooltip.leftTime", ChatFormatting.GRAY)
+			.number(leftTick / 20, ChatFormatting.GOLD)
+			.space()
+			.seconds(ChatFormatting.GRAY)
+			.forGoggles(tooltip);
+		CCGLang.of().translate("tooltip.expectedOutputs", ChatFormatting.GRAY).forGoggles(tooltip);
 		int inputCount = Math.max(1, be.inputInv.getStackInSlot(0).getCount());
 		if (isPlayerSneaking) lastRecipe.getRollableResults().forEach(result -> {
 			ItemStack stack = result.getStack();
 			float chance = result.getChance();
 			MutableComponent label = CCGLang.of()
 				.itemName(stack)
-				.text(" x", DARK_GRAY)
-				.number(chance * 100, AQUA)
-				.text("%", DARK_GRAY)
+				.text(" x", ChatFormatting.DARK_GRAY)
+				.number(chance * 100, ChatFormatting.AQUA)
+				.text("%", ChatFormatting.DARK_GRAY)
 				.component();
 			CCGLang.of().itemEntry(stack.copyWithCount(inputCount * stack.getCount()), label).forGoggles(tooltip);
 		});
@@ -366,9 +452,7 @@ public class GoggleTooltipUtil {
 			ItemStack stack = result.getStack();
 			float chance = result.getChance();
 			MutableComponent line = CCGLang.of()
-				.itemName(stack)
-				.text(" x", DARK_GRAY)
-				.number(inputCount * stack.getCount() * chance, GOLD)
+				.itemName(stack).text(" x", ChatFormatting.DARK_GRAY).number(inputCount * stack.getCount() * chance, ChatFormatting.GOLD)
 				.component();
 			CCGLang.of().itemEntry(stack.copyWithCount(1), line).forGoggles(tooltip);
 		});
@@ -386,19 +470,21 @@ public class GoggleTooltipUtil {
 				CCGLang.of().translate("tooltip.fluidTransport").forGoggles(tooltip);
 				added = true;
 			}
-			CCGLangBuilder line = CCGLang.of().translate("tooltip.direction." + direction.getName(), GRAY).space();
+			CCGLangBuilder line = CCGLang.of().translate("tooltip.direction." + direction.getName(), ChatFormatting.GRAY).space();
 			Flow flow = behaviour.getFlow(direction);
 			PipeConnection connection = behaviour.getConnection(direction);
-			if (flow == null || connection == null) line.text("—", DARK_GRAY).space().number(0, DARK_GRAY).space();
+			if (flow == null || connection == null)
+				line.text("—", ChatFormatting.DARK_GRAY).space().number(0, ChatFormatting.DARK_GRAY).space();
 			else {
 				Map<Direction, Integer> simulated = FluidFlowSimulator.rates(behaviour);
 				int rate = simulated.getOrDefault(direction, 0);
 				int color = Outliner.getColor(!flow.inbound);
 				if (flow.inbound) line.add(CCGLang.translateDirect("tooltip.fluidFlow.in").withStyle(s -> s.withColor(color)));
 				else line.add(CCGLang.translateDirect("tooltip.fluidFlow.out").withStyle(s -> s.withColor(color)));
-				line.space().add(flow.fluid.getHoverName()).space().number(rate, AQUA).space();
+				line.space().add(flow.fluid.getHoverName()).space().number(rate, ChatFormatting.AQUA).space();
 			}
-			line.add(CCGCreateLang.translateDirect("generic.unit.millibuckets").withStyle(DARK_GRAY)).text("/t", DARK_GRAY);
+			line.add(CCGCreateLang.translateDirect("generic.unit.millibuckets").withStyle(ChatFormatting.DARK_GRAY))
+				.text("/t", ChatFormatting.DARK_GRAY);
 			line.forGoggles(tooltip, 1);
 		}
 		return added;
@@ -426,12 +512,12 @@ public class GoggleTooltipUtil {
 	}
 	private static void throughputLine(List<Component> tooltip, String key, int rate) {
 		CCGLang.of()
-			.translate(key, DARK_GRAY)
+			.translate(key, ChatFormatting.DARK_GRAY)
 			.space()
-			.number(rate, AQUA)
+			.number(rate, ChatFormatting.AQUA)
 			.space()
-			.add(CCGCreateLang.translateDirect("generic.unit.millibuckets").withStyle(DARK_GRAY))
-			.text("/t", DARK_GRAY)
+			.add(CCGCreateLang.translateDirect("generic.unit.millibuckets").withStyle(ChatFormatting.DARK_GRAY))
+			.text("/t", ChatFormatting.DARK_GRAY)
 			.forGoggles(tooltip, 1);
 	}
 }

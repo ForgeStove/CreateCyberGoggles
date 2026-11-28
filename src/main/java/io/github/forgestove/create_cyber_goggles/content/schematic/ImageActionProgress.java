@@ -1,7 +1,9 @@
 package io.github.forgestove.create_cyber_goggles.content.schematic;
 import io.github.forgestove.create_cyber_goggles.foundation.lang.CCGLang;
 import net.minecraft.client.Minecraft;
-import net.minecraft.network.chat.*;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.client.event.ClientTickEvent.Post;
 import org.jetbrains.annotations.NotNull;

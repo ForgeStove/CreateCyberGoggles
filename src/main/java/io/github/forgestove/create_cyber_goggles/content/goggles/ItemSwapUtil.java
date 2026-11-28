@@ -2,18 +2,21 @@ package io.github.forgestove.create_cyber_goggles.content.goggles;
 import com.simibubi.create.AllItems;
 import dev.simulated_team.simulated.index.SimItems;
 import io.github.forgestove.create_cyber_goggles.foundation.events.CCGKey;
+import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import io.github.forgestove.create_cyber_goggles.foundation.util.Mods;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.network.protocol.game.*;
+import net.minecraft.network.protocol.game.ServerboundContainerClickPacket;
+import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.*;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
 
-import java.util.*;
+import java.util.EnumMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Map.Entry;
-
-import static io.github.forgestove.create_cyber_goggles.foundation.util.CCGUtil.mc;
 public class ItemSwapUtil {
 	/** -2 = 快捷栏选择, -1 = 创造模式销毁, >=0 = 背包交换原点 */
 	public static final int HOTBAR_SELECT = -2;
@@ -24,8 +27,8 @@ public class ItemSwapUtil {
 	public static int swappedHandSlot = -1;
 	public static ItemStack preSwapMainHand = ItemStack.EMPTY;
 	public static void tick() {
-		if (mc.screen != null) return;
-		LocalPlayer player = mc.player;
+		if (ClientUtil.mc.screen != null) return;
+		LocalPlayer player = ClientUtil.mc.player;
 		if (player == null) return;
 		Inventory inventory = player.getInventory();
 		CCGKey pressedKey = null;
@@ -57,10 +60,10 @@ public class ItemSwapUtil {
 		if (swappedOriginSlot == HOTBAR_SELECT) {
 			// 快捷栏选择 —— 通过数据包恢复（完全同步）
 			inventory.selected = swappedHandSlot;
-			if (mc.player != null) mc.player.connection.send(new ServerboundSetCarriedItemPacket(swappedHandSlot));
+			if (ClientUtil.mc.player != null) ClientUtil.mc.player.connection.send(new ServerboundSetCarriedItemPacket(swappedHandSlot));
 		} else if (swappedOriginSlot >= 0) {
 			// 背包交换 —— 通过容器点击数据包换回（完全同步）
-			LocalPlayer player = mc.player;
+			LocalPlayer player = ClientUtil.mc.player;
 			if (player != null) {
 				AbstractContainerMenu container = player.containerMenu;
 				ItemStack currentMainHand = inventory.getItem(swappedHandSlot);
@@ -84,7 +87,7 @@ public class ItemSwapUtil {
 			inventory.setItem(swappedHandSlot, preSwapMainHand);
 		else { // 创造模式 —— 本地与服务器同时恢复
 			inventory.setItem(swappedHandSlot, preSwapMainHand.copy());
-			if (mc.gameMode != null) mc.gameMode.handleCreativeModeItemAdd(preSwapMainHand, 36 + swappedHandSlot);
+			if (ClientUtil.mc.gameMode != null) ClientUtil.mc.gameMode.handleCreativeModeItemAdd(preSwapMainHand, 36 + swappedHandSlot);
 		}
 		// 通过数据包恢复
 		swapped = false;
@@ -104,7 +107,7 @@ public class ItemSwapUtil {
 		for (var i = 0; i < 9; i++) {
 			if (i == handSlot) continue;
 			if (!ItemStack.isSameItemSameComponents(inventory.getItem(i), target)) continue;
-			if (mc.player != null) mc.player.connection.send(new ServerboundSetCarriedItemPacket(i));
+			if (ClientUtil.mc.player != null) ClientUtil.mc.player.connection.send(new ServerboundSetCarriedItemPacket(i));
 			inventory.selected = i;
 			swappedOriginSlot = HOTBAR_SELECT;
 			swapped = true;
@@ -113,7 +116,7 @@ public class ItemSwapUtil {
 		// 2) 主背包 —— 通过容器点击数据包交换
 		for (var i = 9; i < inventory.items.size(); i++) {
 			if (!ItemStack.isSameItemSameComponents(inventory.getItem(i), target)) continue;
-			LocalPlayer player = mc.player;
+			LocalPlayer player = ClientUtil.mc.player;
 			if (player != null) {
 				AbstractContainerMenu container = player.containerMenu;
 				ItemStack targetItem = inventory.getItem(i);
@@ -137,10 +140,10 @@ public class ItemSwapUtil {
 			return;
 		}
 		// 3) 背包中未找到
-		if (!isCreative || mc.gameMode == null) return;
+		if (!isCreative || ClientUtil.mc.gameMode == null) return;
 		swapped = true;
 		inventory.setItem(handSlot, target.copy());
-		mc.gameMode.handleCreativeModeItemAdd(target, 36 + handSlot);
+		ClientUtil.mc.gameMode.handleCreativeModeItemAdd(target, 36 + handSlot);
 	}
 	private static LinkedHashMap<CCGKey, ItemStack> getDefaultItems() {
 		var items = new LinkedHashMap<CCGKey, ItemStack>();

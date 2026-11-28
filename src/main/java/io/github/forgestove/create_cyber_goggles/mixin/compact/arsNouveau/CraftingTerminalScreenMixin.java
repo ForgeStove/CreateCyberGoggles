@@ -1,10 +1,14 @@
 package io.github.forgestove.create_cyber_goggles.mixin.compact.arsNouveau;
-import com.hollingsworth.arsnouveau.client.container.*;
+import com.hollingsworth.arsnouveau.client.container.CraftingTerminalScreen;
+import com.hollingsworth.arsnouveau.client.container.NumberFormatUtil;
 import io.github.forgestove.create_cyber_goggles.CCG;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ItemCountFontUtil;
-import net.minecraft.client.gui.*;
-import org.spongepowered.asm.mixin.*;
-import org.spongepowered.asm.mixin.injection.*;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Pseudo;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Pseudo
 @Mixin(CraftingTerminalScreen.class)

@@ -1,5 +1,6 @@
 package io.github.forgestove.create_cyber_goggles.mixin.misc.wrench;
-import com.llamalad7.mixinextras.injector.wrapoperation.*;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueRenderer;
 import com.tterrag.registrate.util.entry.ItemEntry;
 import io.github.forgestove.create_cyber_goggles.CCG;

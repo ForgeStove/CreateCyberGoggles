@@ -2,13 +2,14 @@ package io.github.forgestove.create_cyber_goggles.content.goggles;
 import org.jetbrains.annotations.ApiStatus.Internal;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.*;
-import java.util.concurrent.*;
-import java.util.function.*;
-/**
- * 护目镜悬浮内容条目注册表核心。
- * <p>由 {@code GoggleTooltip} 持有实例并做类型适配。</p>
- */
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.BiConsumer;
+import java.util.function.BooleanSupplier;
+import java.util.function.Function;
 @Internal
 public class GoggleTooltipRegistry<C> {
 	private final String nativeId;

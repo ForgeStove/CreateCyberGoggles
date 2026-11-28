@@ -2,19 +2,26 @@ package io.github.forgestove.create_cyber_goggles.mixin.misc.factoryPanel;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.sugar.Local;
-import com.simibubi.create.content.logistics.factoryBoard.*;
+import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBehaviour;
+import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlock;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlock.PanelSlot;
+import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelConnectionHandler;
+import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelPosition;
+import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelSupportBehaviour;
 import io.github.forgestove.create_cyber_goggles.CCG;
 import io.github.forgestove.create_cyber_goggles.content.factoryPanel.FactoryPanelUtil;
+import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import net.createmod.catnip.outliner.Outliner;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.*;
-import org.spongepowered.asm.mixin.*;
-import org.spongepowered.asm.mixin.injection.*;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
-import static io.github.forgestove.create_cyber_goggles.foundation.util.CCGUtil.mc;
 @Mixin(FactoryPanelConnectionHandler.class)
 public abstract class FactoryPanelConnectionHandlerMixin {
 	@Shadow static FactoryPanelPosition validRelocationTarget;
@@ -37,7 +44,7 @@ public abstract class FactoryPanelConnectionHandlerMixin {
 	) {
 		if (!CCG.config.goggles.betterFactoryGauge) return;
 		// 用目标方向状态重算槽位：rotatePanelTo 会转向目标面，槽位点击映射必须与之一致
-		BlockState targetState = FactoryPanelUtil.facingState(blockState, mc.hitResult, new FactoryPanelPosition(pos, slot));
+		BlockState targetState = FactoryPanelUtil.facingState(blockState, ClientUtil.mc.hitResult, new FactoryPanelPosition(pos, slot));
 		PanelSlot targetSlot = FactoryPanelBlock.getTargetedSlot(pos, targetState, offsetPos);
 		validRelocationTarget = new FactoryPanelPosition(pos, targetSlot);
 		Outliner.getInstance()
@@ -69,13 +76,11 @@ public abstract class FactoryPanelConnectionHandlerMixin {
 		boolean wasRelocating = relocating;
 		FactoryPanelPosition from = connectingFrom;
 		FactoryPanelPosition target = validRelocationTarget;
-		HitResult hitResult = mc.hitResult;
+		HitResult hitResult = ClientUtil.mc.hitResult;
 		boolean engaged = CCG.config.goggles.betterFactoryGauge
 			&& wasRelocating
 			&& from != null
-			&& target != null
-			&& mc.player != null
-			&& !mc.player.isShiftKeyDown();
+			&& target != null && ClientUtil.mc.player != null && !ClientUtil.mc.player.isShiftKeyDown();
 		if (!engaged) return original.call();
 		// 方向不同 + 目标已有仪表 + 目标槽空 → 直 moveTo 会因 return③ 空转，改走中转绕行，避免误转目标仪表
 		if (FactoryPanelUtil.shouldDetour(from, target)) {

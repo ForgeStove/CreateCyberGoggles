@@ -1,5 +1,6 @@
 package io.github.forgestove.create_cyber_goggles.compat.simulated;
-import com.simibubi.create.content.kinetics.base.*;
+import com.simibubi.create.content.kinetics.base.IRotate;
+import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.kinetics.simpleRelays.ICogWheel;
 import dev.simulated_team.simulated.util.extra_kinetics.ExtraKinetics;
 import dev.simulated_team.simulated.util.extra_kinetics.ExtraKinetics.ExtraKineticsBlock;

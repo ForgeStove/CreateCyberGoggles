@@ -1,16 +1,11 @@
 package io.github.forgestove.create_cyber_goggles.content.drafting;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import io.github.forgestove.create_cyber_goggles.foundation.util.Mods;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
-
-import static io.github.forgestove.create_cyber_goggles.foundation.util.CCGUtil.getCCGRes;
-/**
- * 持有绘图视图效果所使用的两个着色器实例。
- * 通过 {@link RegisterShadersEvent} 注册。
- */
 public class DraftingShaders {
 	private static @Nullable ShaderInstance draftingView;
 	private static @Nullable ShaderInstance draftingUpscale;
@@ -25,11 +20,11 @@ public class DraftingShaders {
 	public static void register(RegisterShadersEvent event) {
 		try {
 			event.registerShader(
-				new ShaderInstance(event.getResourceProvider(), getCCGRes("drafting_view"), DefaultVertexFormat.POSITION),
+				new ShaderInstance(event.getResourceProvider(), Mods.ccg.rl("drafting_view"), DefaultVertexFormat.POSITION),
 				loaded -> draftingView = loaded
 			);
 			event.registerShader(
-				new ShaderInstance(event.getResourceProvider(), getCCGRes("drafting_upscale"), DefaultVertexFormat.POSITION),
+				new ShaderInstance(event.getResourceProvider(), Mods.ccg.rl("drafting_upscale"), DefaultVertexFormat.POSITION),
 				loaded -> draftingUpscale = loaded
 			);
 		} catch (IOException e) {

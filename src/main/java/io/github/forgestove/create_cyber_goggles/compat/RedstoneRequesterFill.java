@@ -1,6 +1,7 @@
 package io.github.forgestove.create_cyber_goggles.compat;
 import com.simibubi.create.content.logistics.BigItemStack;
-import com.simibubi.create.content.logistics.redstoneRequester.*;
+import com.simibubi.create.content.logistics.redstoneRequester.RedstoneRequesterMenu;
+import com.simibubi.create.content.logistics.redstoneRequester.RedstoneRequesterScreen;
 import com.simibubi.create.foundation.gui.menu.GhostItemSubmitPacket;
 import io.github.forgestove.create_cyber_goggles.compat.jei.ScreenReferenced;
 import io.github.forgestove.create_cyber_goggles.foundation.events.CCGKey;
@@ -10,9 +11,11 @@ import net.createmod.catnip.platform.CatnipServices;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.*;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.Recipe;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
 public class RedstoneRequesterFill {
 	public static List<ItemStack> representatives(Recipe<?> recipe) {
 		List<ItemStack> reps = new ArrayList<>();

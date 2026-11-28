@@ -1,13 +1,12 @@
 package io.github.forgestove.create_cyber_goggles.foundation.events;
 import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ContraptionRotationTracker;
 import net.minecraft.util.Mth;
 import net.neoforged.neoforge.client.event.ClientTickEvent.Post;
-
-import static io.github.forgestove.create_cyber_goggles.foundation.util.CCGUtil.mc;
 public class ContraptionRotationEvents {
 	public static void onClientTick(Post ignoredEvent) {
-		var player = mc.player;
+		var player = ClientUtil.mc.player;
 		if (player == null) return;
 		ContraptionRotationTracker.refreshPose(player);
 		if (!CCG.config.misc.followContraptionRotation) {

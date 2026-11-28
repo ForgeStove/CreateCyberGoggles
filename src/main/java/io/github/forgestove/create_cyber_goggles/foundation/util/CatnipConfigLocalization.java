@@ -2,7 +2,8 @@ package io.github.forgestove.create_cyber_goggles.foundation.util;
 import com.electronwill.nightconfig.core.UnmodifiableConfig;
 import io.github.forgestove.flexconfig.api.ConfigTranslationKeys;
 import io.github.forgestove.flexconfig.foundation.client.TranslationChecker;
-import net.createmod.catnip.config.ui.ConfigAnnotations.*;
+import net.createmod.catnip.config.ui.ConfigAnnotations.RequiresRelog;
+import net.createmod.catnip.config.ui.ConfigAnnotations.RequiresRestart;
 import net.createmod.catnip.lang.FontHelper;
 import net.createmod.catnip.lang.FontHelper.Palette;
 import net.minecraft.ChatFormatting;
@@ -10,9 +11,15 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.neoforged.fml.config.ModConfigs;
 import net.neoforged.neoforge.common.ModConfigSpec;
-import net.neoforged.neoforge.common.ModConfigSpec.*;
+import net.neoforged.neoforge.common.ModConfigSpec.ConfigValue;
+import net.neoforged.neoforge.common.ModConfigSpec.ValueSpec;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 public class CatnipConfigLocalization {
 	private static final Mods[] CONFIG_MODS = {
 		Mods.create, Mods.aeronautics, Mods.simulated, Mods.offroad, Mods.sable, Mods.flywheel, Mods.ponder

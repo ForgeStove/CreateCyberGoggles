@@ -1,15 +1,12 @@
 package io.github.forgestove.create_cyber_goggles.content.replenish;
-
 import com.simibubi.create.foundation.gui.AllGuiTextures;
 import com.simibubi.create.foundation.gui.AllIcons;
+import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import net.createmod.catnip.gui.widget.AbstractSimiWidget;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
-
-import static io.github.forgestove.create_cyber_goggles.foundation.util.CCGUtil.mc;
-
 public class ReplenishButton extends AbstractSimiWidget {
 	private final ResourceLocation bg;
 	private final AllGuiTextures hover;
@@ -58,8 +55,8 @@ public class ReplenishButton extends AbstractSimiWidget {
 		else if (bg != null) gui.blitSprite(bg, getX(), getY(), getWidth(), getHeight());
 		if (innerIcon != null) innerIcon.render(gui, getX() + (getWidth() - 16) / 2, getY() + (getHeight() - 16) / 2);
 		if (label != null) {
-			int tw = mc.font.width(label);
-			gui.drawString(mc.font, label, getX() + (getWidth() - tw) / 2, getY() + (getHeight() - 9) / 2 + 1, 0x252525, false);
+			int tw = ClientUtil.mc.font.width(label);
+			gui.drawString(ClientUtil.mc.font, label, getX() + (getWidth() - tw) / 2, getY() + (getHeight() - 9) / 2 + 1, 0x252525, false);
 		}
 	}
 }

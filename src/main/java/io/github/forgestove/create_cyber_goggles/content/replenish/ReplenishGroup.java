@@ -1,6 +1,7 @@
 package io.github.forgestove.create_cyber_goggles.content.replenish;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.*;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
 
 import java.util.List;
 /**

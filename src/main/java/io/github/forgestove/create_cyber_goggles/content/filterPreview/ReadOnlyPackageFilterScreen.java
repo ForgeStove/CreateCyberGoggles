@@ -1,9 +1,12 @@
 package io.github.forgestove.create_cyber_goggles.content.filterPreview;
-import com.simibubi.create.content.logistics.filter.*;
+import com.simibubi.create.content.logistics.filter.PackageFilterMenu;
+import com.simibubi.create.content.logistics.filter.PackageFilterScreen;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.*;
+import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import org.jetbrains.annotations.*;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 public class ReadOnlyPackageFilterScreen extends PackageFilterScreen {
 	public ReadOnlyPackageFilterScreen(int id, Inventory inv, ItemStack stack) {
 		super(PackageFilterMenu.create(id, inv, stack), inv, stack.getHoverName());

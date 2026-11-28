@@ -1,26 +1,30 @@
 package io.github.forgestove.create_cyber_goggles.content.forceOverlay;
 import dev.ryanhcode.sable.Sable;
-import dev.ryanhcode.sable.api.physics.force.*;
+import dev.ryanhcode.sable.api.physics.force.ForceGroup;
+import dev.ryanhcode.sable.api.physics.force.ForceGroups;
 import dev.ryanhcode.sable.api.physics.force.QueuedForceGroup.PointForce;
 import dev.ryanhcode.sable.sublevel.ClientSubLevel;
 import dev.simulated_team.simulated.network.packets.contraption_diagram.RequestDiagramDataPacket;
 import io.github.forgestove.create_cyber_goggles.CCG;
 import io.github.forgestove.create_cyber_goggles.CCGConfig.Aeronautics;
 import io.github.forgestove.create_cyber_goggles.content.forceOverlay.ForceClusterer.Cluster;
+import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.phys.*;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.HitResult.Type;
 import net.neoforged.neoforge.client.event.ClientTickEvent.Post;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3d;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import java.util.Map.Entry;
-
-import static io.github.forgestove.create_cyber_goggles.foundation.util.CCGUtil.*;
+import java.util.UUID;
 /**
  * 力覆盖层的客户端控制器。
  * <p>
@@ -36,10 +40,10 @@ public class ForceOverlay {
 	private static boolean hadData;
 	public static void tick(Post ignoredEvent) {
 		localTick++;
-		LocalPlayer player = mc.player;
-		ClientLevel level = mc.level;
+		LocalPlayer player = ClientUtil.mc.player;
+		ClientLevel level = ClientUtil.mc.level;
 		Aeronautics.ForceOverlay forceOverlay = CCG.config.aeronautics.forceOverlay;
-		if (player == null || level == null || !forceOverlay.enableForceOverlay || shouldSuppressInfo()) {
+		if (player == null || level == null || !forceOverlay.enableForceOverlay || ClientUtil.shouldSuppressInfo()) {
 			clear();
 			return;
 		}
@@ -58,7 +62,7 @@ public class ForceOverlay {
 		}
 		// 每 N 个游戏刻请求一次数据
 		if (localTick - lastHeartbeatTick >= forceOverlay.heartbeatIntervalTicks) {
-			sendToServer(new RequestDiagramDataPacket(newTarget));
+			ClientUtil.sendToServer(new RequestDiagramDataPacket(newTarget));
 			lastHeartbeatTick = localTick;
 		}
 		// 如果自上一刻以来新数据到达，则重新聚类

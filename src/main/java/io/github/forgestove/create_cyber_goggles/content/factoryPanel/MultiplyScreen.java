@@ -1,23 +1,24 @@
 package io.github.forgestove.create_cyber_goggles.content.factoryPanel;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.simibubi.create.foundation.gui.*;
+import com.simibubi.create.foundation.gui.AllGuiTextures;
+import com.simibubi.create.foundation.gui.AllIcons;
 import com.simibubi.create.foundation.gui.widget.IconButton;
 import io.github.forgestove.create_cyber_goggles.CCG;
 import io.github.forgestove.create_cyber_goggles.foundation.lang.CCGLang;
+import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import net.createmod.catnip.gui.AbstractSimiScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.network.chat.*;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.sounds.SoundEvents;
 import org.jetbrains.annotations.NotNull;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.function.DoubleConsumer;
-
-import static io.github.forgestove.create_cyber_goggles.foundation.util.CCGUtil.mc;
 public class MultiplyScreen extends AbstractSimiScreen {
 	private static final int WIDTH = 218;
 	private static final int HEIGHT = 79;
@@ -28,12 +29,12 @@ public class MultiplyScreen extends AbstractSimiScreen {
 	public MultiplyScreen(Screen parentScreen, DoubleConsumer onApply) {
 		this.parentScreen = parentScreen;
 		this.onApply = onApply;
-		mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1));
+		ClientUtil.mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1));
 	}
 	public static IconButton createButton(int x, int y, DoubleConsumer onApply) {
 		var button = new IconButton(x, y, AllIcons.I_MTD_CLOSE);
 		button.setToolTip(CCGLang.translateDirect("gui.multiplier.tooltip"));
-		button.withCallback(() -> mc.setScreen(new MultiplyScreen(mc.screen, onApply)));
+		button.withCallback(() -> ClientUtil.mc.setScreen(new MultiplyScreen(ClientUtil.mc.screen, onApply)));
 		return button;
 	}
 	public static int scale(int value, double factor, int min, int max) {
@@ -46,8 +47,8 @@ public class MultiplyScreen extends AbstractSimiScreen {
 	@Override
 	protected void init() {
 		setWindowSize(WIDTH, HEIGHT);
-		int x = (mc.getWindow().getGuiScaledWidth() - WIDTH) / 2;
-		int y = (mc.getWindow().getGuiScaledHeight() - HEIGHT) / 2;
+		int x = (ClientUtil.mc.getWindow().getGuiScaledWidth() - WIDTH) / 2;
+		int y = (ClientUtil.mc.getWindow().getGuiScaledHeight() - HEIGHT) / 2;
 		setWindowOffset(x, y);
 		super.init();
 		var confirmButton = new IconButton(x + 185, y + 55, AllIcons.I_CONFIRM);
@@ -56,7 +57,7 @@ public class MultiplyScreen extends AbstractSimiScreen {
 		var cancelButton = new IconButton(x + 155, y + 55, AllIcons.I_CONFIG_BACK);
 		cancelButton.withCallback(this::onClose);
 		cancelButton.setToolTip(Component.translatable("gui.cancel"));
-		factorInput = new EditBox(mc.font, x + 44, y + 28, 129, 9, Component.empty());
+		factorInput = new EditBox(ClientUtil.mc.font, x + 44, y + 28, 129, 9, Component.empty());
 		factorInput.setFilter(CCG.config.misc.expressionInput
 			? ExpressionParser::isAllowed
 			: value -> value.chars().allMatch(c -> Character.isDigit(c) || c == '.'));
@@ -69,12 +70,12 @@ public class MultiplyScreen extends AbstractSimiScreen {
 	public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
 		if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
 			onClose();
-			mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1));
+			ClientUtil.mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1));
 			return super.keyReleased(keyCode, scanCode, modifiers);
 		}
 		if (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER) {
 			apply();
-			mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1));
+			ClientUtil.mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1));
 			return super.keyReleased(keyCode, scanCode, modifiers);
 		}
 		return factorInput.keyPressed(keyCode, scanCode, modifiers);
@@ -84,11 +85,11 @@ public class MultiplyScreen extends AbstractSimiScreen {
 		PoseStack pose = gui.pose();
 		pose.pushPose();
 		pose.translate(0, 0, -500);
-		Screen currentScreen = mc.screen;
-		mc.screen = parentScreen;
+		Screen currentScreen = ClientUtil.mc.screen;
+		ClientUtil.mc.screen = parentScreen;
 		parentScreen.renderBackground(gui, -1, -1, partialTick);
 		parentScreen.render(gui, -1, -1, partialTick);
-		mc.screen = currentScreen;
+		ClientUtil.mc.screen = currentScreen;
 		pose.popPose();
 		pose.pushPose();
 		pose.translate(windowXOffset, windowYOffset, 0);
@@ -101,14 +102,14 @@ public class MultiplyScreen extends AbstractSimiScreen {
 		pose.pushPose();
 		pose.translate(windowXOffset, windowYOffset, 0);
 		MutableComponent title = CCGLang.translateDirect("gui.multiplier.title");
-		gui.drawString(mc.font, title, (210 - mc.font.width(title)) / 2, 4, 0x303030, false);
+		gui.drawString(ClientUtil.mc.font, title, (210 - ClientUtil.mc.font.width(title)) / 2, 4, 0x303030, false);
 		AllIcons.I_MTD_CLOSE.render(gui, 16, 24);
 		pose.popPose();
 	}
 	@Override
 	public void onClose() {
 		removed();
-		mc.screen = parentScreen;
+		ClientUtil.mc.screen = parentScreen;
 	}
 	@Override
 	protected void renderMenuBackground(@NotNull GuiGraphics gui, int x, int y, int width, int height) {}

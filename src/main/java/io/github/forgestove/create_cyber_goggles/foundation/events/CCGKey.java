@@ -1,5 +1,7 @@
 package io.github.forgestove.create_cyber_goggles.foundation.events;
+import com.mojang.blaze3d.platform.InputConstants;
 import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import io.github.forgestove.create_cyber_goggles.foundation.util.Mods;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
@@ -8,31 +10,28 @@ import net.neoforged.jarjar.nio.util.Lazy;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import org.jetbrains.annotations.NotNull;
 import org.lwjgl.glfw.GLFW;
-
-import static com.mojang.blaze3d.platform.InputConstants.*;
-import static io.github.forgestove.create_cyber_goggles.foundation.util.CCGUtil.mc;
 public enum CCGKey {
-	clickPenetrate(Type.KEYSYM, KEY_LCONTROL),
-	clipboardPageScroll(Type.KEYSYM, KEY_LCONTROL),
-	correctionSublevel(Type.KEYSYM, KEY_LCONTROL, Mods.simulated),
-	handleMoveSublevel(Type.KEYSYM, KEY_LCONTROL, Mods.simulated),
-	interactOpposite(Type.KEYSYM, KEY_TAB),
-	openConfig(Type.KEYSYM, KEY_BACKSLASH),
+	clickPenetrate(InputConstants.Type.KEYSYM, InputConstants.KEY_LCONTROL),
+	clipboardPageScroll(InputConstants.Type.KEYSYM, InputConstants.KEY_LCONTROL),
+	correctionSublevel(InputConstants.Type.KEYSYM, InputConstants.KEY_LCONTROL, Mods.simulated),
+	handleMoveSublevel(InputConstants.Type.KEYSYM, InputConstants.KEY_LCONTROL, Mods.simulated),
+	interactOpposite(InputConstants.Type.KEYSYM, InputConstants.KEY_TAB),
+	openConfig(InputConstants.Type.KEYSYM, InputConstants.KEY_BACKSLASH),
 	previewFilter,
 	showHoneyGlue(Mods.simulated),
-	showStress(Type.KEYSYM, KEY_LSHIFT),
+	showStress(InputConstants.Type.KEYSYM, InputConstants.KEY_LSHIFT),
 	showSuperGlue,
-	stockRequestSelectAll(Type.KEYSYM, KEY_LALT),
-	stockRequestSetter(Type.MOUSE, MOUSE_BUTTON_MIDDLE),
-	toggleItemOverlay(Type.KEYSYM, KEY_LCONTROL),
+	stockRequestSelectAll(InputConstants.Type.KEYSYM, InputConstants.KEY_LALT),
+	stockRequestSetter(InputConstants.Type.MOUSE, InputConstants.MOUSE_BUTTON_MIDDLE),
+	toggleItemOverlay(InputConstants.Type.KEYSYM, InputConstants.KEY_LCONTROL),
 	usePhysicsStaff(Mods.simulated),
 	useSchematic;
 	public final Lazy<KeyMapping> keyMapping;
 	private final Mods requiredMod;
 	CCGKey() {
-		this(UNKNOWN, null);
+		this(InputConstants.UNKNOWN, null);
 	}
-	CCGKey(@NotNull Key key, Mods requiredMod) {
+	CCGKey(@NotNull InputConstants.Key key, Mods requiredMod) {
 		this.requiredMod = requiredMod;
 		keyMapping = Lazy.of(new KeyMapping(
 			CCG.ID + ".key." + name(),
@@ -42,12 +41,12 @@ public enum CCGKey {
 		));
 	}
 	CCGKey(@NotNull Mods requiredMod) {
-		this(UNKNOWN, requiredMod);
+		this(InputConstants.UNKNOWN, requiredMod);
 	}
-	CCGKey(@NotNull Type type, int key) {
+	CCGKey(@NotNull InputConstants.Type type, int key) {
 		this(type.getOrCreate(key), null);
 	}
-	CCGKey(@NotNull Type type, int key, Mods requiredMod) {
+	CCGKey(@NotNull InputConstants.Type type, int key, Mods requiredMod) {
 		this(type.getOrCreate(key), requiredMod);
 	}
 	public static void register(RegisterKeyMappingsEvent event) {
@@ -66,15 +65,15 @@ public enum CCGKey {
 		return requiredMod == null || requiredMod.isLoaded();
 	}
 	public boolean isDown() {
-		Key key = getKey();
-		if (key.equals(UNKNOWN)) return false;
-		long window = mc.getWindow().getWindow();
+		InputConstants.Key key = getKey();
+		if (key.equals(InputConstants.UNKNOWN)) return false;
+		long window = ClientUtil.mc.getWindow().getWindow();
 		return switch (key.getType()) {
 			case MOUSE -> GLFW.glfwGetMouseButton(window, key.getValue()) == GLFW.GLFW_PRESS;
-			case KEYSYM, SCANCODE -> isKeyDown(window, key.getValue());
+			case KEYSYM, SCANCODE -> InputConstants.isKeyDown(window, key.getValue());
 		};
 	}
-	public @NotNull Key getKey() {
+	public @NotNull InputConstants.Key getKey() {
 		return keyMapping.get().getKey();
 	}
 	public @NotNull Component getFancyName() {

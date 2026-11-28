@@ -1,21 +1,23 @@
 package io.github.forgestove.create_cyber_goggles.foundation.events;
 import com.simibubi.create.AllDataComponents;
-import com.simibubi.create.content.equipment.clipboard.*;
+import com.simibubi.create.content.equipment.clipboard.ClipboardBlockItem;
+import com.simibubi.create.content.equipment.clipboard.ClipboardContent;
+import com.simibubi.create.content.equipment.clipboard.ClipboardEntry;
 import com.simibubi.create.content.logistics.tableCloth.TableClothBlockEntity;
 import io.github.forgestove.create_cyber_goggles.CCG;
 import io.github.forgestove.create_cyber_goggles.api.FilterPreview;
 import io.github.forgestove.create_cyber_goggles.content.goggles.TableClothUtil;
+import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import io.github.forgestove.flexconfig.api.client.FlexConfigScreenFactory;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.client.event.InputEvent.*;
+import net.neoforged.neoforge.client.event.InputEvent.Key;
+import net.neoforged.neoforge.client.event.InputEvent.MouseScrollingEvent;
 
 import java.util.List;
-
-import static io.github.forgestove.create_cyber_goggles.foundation.util.CCGUtil.*;
 public class KeyInputEvents {
 	public static void key(Key ignoredEvent) {
 		openConfigScreen();
@@ -23,21 +25,21 @@ public class KeyInputEvents {
 	}
 	private static void openConfigScreen() {
 		if (!CCGKey.openConfig.isDown()) return;
-		if (isInGUI()) return;
-		mc.setScreen(FlexConfigScreenFactory.createConfigScreen(CCG.ID));
+		if (ClientUtil.isInGUI()) return;
+		ClientUtil.mc.setScreen(FlexConfigScreenFactory.createConfigScreen(CCG.ID));
 	}
 	private static void previewFilterScreen() {
 		if (!CCGKey.previewFilter.isDown()) return;
-		if (mc.player == null) return;
-		ItemStack itemStack = getSelectedFilter();
+		if (ClientUtil.mc.player == null) return;
+		ItemStack itemStack = ClientUtil.getSelectedFilter();
 		if (itemStack == null) return;
-		Screen screen = FilterPreview.create(FilterPreview.previewId, mc.player.getInventory(), itemStack.copy());
+		Screen screen = FilterPreview.create(FilterPreview.previewId, ClientUtil.mc.player.getInventory(), itemStack.copy());
 		if (screen == null) {
-			mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_BASS, 0.5F));
+			ClientUtil.mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_BASS, 0.5F));
 			return;
 		}
-		mc.tell(() -> mc.setScreen(screen));
-		mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1));
+		ClientUtil.mc.tell(() -> ClientUtil.mc.setScreen(screen));
+		ClientUtil.mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1));
 	}
 	public static void mouseScroll(MouseScrollingEvent event) {
 		clothStore(event);
@@ -46,19 +48,19 @@ public class KeyInputEvents {
 	private static void clothStore(MouseScrollingEvent event) {
 		if (!CCG.config.goggles.betterStoreInfo) return;
 		if (!CCGKey.toggleItemOverlay.isDown()) return;
-		TableClothBlockEntity tcbe = getBlockEntity(TableClothBlockEntity.class);
+		TableClothBlockEntity tcbe = ClientUtil.getBlockEntity(TableClothBlockEntity.class);
 		if (tcbe == null) return;
 		if (TableClothUtil.getItems(tcbe).size() <= 1) return;
-		if (hasActivedValueBox()) return;
+		if (ClientUtil.hasActivedValueBox()) return;
 		TableClothUtil.scrollDeltaY = (int) event.getScrollDeltaY();
 		event.setCanceled(true);
 	}
 	private static void tryScrollClipboardPage(MouseScrollingEvent event) {
 		if (!CCGKey.clipboardPageScroll.isDown()) return;
-		if (mc.player == null || mc.screen != null) return;
-		ItemStack stack = mc.player.getMainHandItem();
+		if (ClientUtil.mc.player == null || ClientUtil.mc.screen != null) return;
+		ItemStack stack = ClientUtil.mc.player.getMainHandItem();
 		if (!(stack.getItem() instanceof ClipboardBlockItem)) {
-			stack = mc.player.getOffhandItem();
+			stack = ClientUtil.mc.player.getOffhandItem();
 			if (!(stack.getItem() instanceof ClipboardBlockItem)) return;
 		}
 		double delta = event.getScrollDeltaY();
@@ -71,6 +73,6 @@ public class KeyInputEvents {
 		int target = Mth.clamp(page + (delta < 0 ? 1 : -1), 0, pages.size() - 1);
 		if (target == page) return;
 		stack.set(AllDataComponents.CLIPBOARD_CONTENT, content.setPreviouslyOpenedPage(target));
-		mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1));
+		ClientUtil.mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1));
 	}
 }

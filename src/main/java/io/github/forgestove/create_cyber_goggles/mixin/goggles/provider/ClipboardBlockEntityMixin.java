@@ -1,5 +1,6 @@
 package io.github.forgestove.create_cyber_goggles.mixin.goggles.provider;
-import com.simibubi.create.content.equipment.clipboard.*;
+import com.simibubi.create.content.equipment.clipboard.ClipboardBlock;
+import com.simibubi.create.content.equipment.clipboard.ClipboardBlockEntity;
 import io.github.forgestove.create_cyber_goggles.CCG;
 import io.github.forgestove.create_cyber_goggles.api.ItemRenderable;
 import io.github.forgestove.create_cyber_goggles.foundation.util.Self;

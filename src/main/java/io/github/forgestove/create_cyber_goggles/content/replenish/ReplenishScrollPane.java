@@ -1,12 +1,11 @@
 package io.github.forgestove.create_cyber_goggles.content.replenish;
 import com.simibubi.create.foundation.gui.AllGuiTextures;
-import io.github.forgestove.flexconfig.foundation.ui.core.*;
+import io.github.forgestove.flexconfig.foundation.ui.core.UiBounds;
+import io.github.forgestove.flexconfig.foundation.ui.core.UiContext;
 import io.github.forgestove.flexconfig.foundation.ui.widget.UiScrollPane;
 import net.minecraft.client.gui.GuiGraphics;
 
 import java.util.function.BiConsumer;
-
-import static io.github.forgestove.create_cyber_goggles.content.replenish.ReplenishLayout.SCROLL_W;
 class ReplenishScrollPane extends UiScrollPane {
 	private static final int BAR_GAP = 4;
 	private BiConsumer<GuiGraphics, Double> content = (gui, scroll) -> {};
@@ -34,8 +33,7 @@ class ReplenishScrollPane extends UiScrollPane {
 		graphics.blit(
 			pad.location,
 			bar.x(),
-			knobY,
-			SCROLL_W,
+			knobY, ReplenishLayout.SCROLL_W,
 			knob,
 			pad.getStartX(),
 			pad.getStartY(),
@@ -51,6 +49,6 @@ class ReplenishScrollPane extends UiScrollPane {
 	@Override
 	protected UiBounds barBounds() {
 		var b = bounds();
-		return new UiBounds(b.right() - BAR_GAP - SCROLL_W, b.y(), SCROLL_W, b.height());
+		return new UiBounds(b.right() - BAR_GAP - ReplenishLayout.SCROLL_W, b.y(), ReplenishLayout.SCROLL_W, b.height());
 	}
 }

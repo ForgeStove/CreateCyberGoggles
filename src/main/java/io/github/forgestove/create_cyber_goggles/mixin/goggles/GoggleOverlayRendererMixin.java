@@ -1,16 +1,22 @@
 package io.github.forgestove.create_cyber_goggles.mixin.goggles;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import com.llamalad7.mixinextras.injector.wrapoperation.*;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.platform.Window;
-import com.simibubi.create.api.equipment.goggles.*;
+import com.simibubi.create.api.equipment.goggles.IHaveCustomOverlayIcon;
+import com.simibubi.create.api.equipment.goggles.IProxyHoveringInformation;
 import com.simibubi.create.content.equipment.goggles.GoggleOverlayRenderer;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 import io.github.forgestove.create_cyber_goggles.CCG;
-import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.*;
+import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.OverlayManager;
+import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.TooltipComponentUtil;
+import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.TooltipOverlay;
+import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import net.createmod.catnip.gui.element.GuiGameElement.GuiRenderBuilder;
 import net.createmod.catnip.gui.element.RenderElement;
 import net.createmod.catnip.outliner.Outliner.OutlineEntry;
-import net.minecraft.client.gui.*;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.core.BlockPos;
@@ -18,16 +24,21 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
-import net.minecraft.world.phys.*;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.HitResult.Type;
 import org.objectweb.asm.Opcodes;
-import org.spongepowered.asm.mixin.*;
-import org.spongepowered.asm.mixin.injection.*;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import java.util.*;
-
-import static io.github.forgestove.create_cyber_goggles.foundation.util.CCGUtil.*;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
 @Mixin(GoggleOverlayRenderer.class)
 public abstract class GoggleOverlayRendererMixin {
 	@Unique private static final int ccg$FADE_TICKS = 24;
@@ -40,10 +51,10 @@ public abstract class GoggleOverlayRendererMixin {
 	private static void renderOverlay(CallbackInfo ci) {
 		OverlayManager.clearFrame(); // 帧开始清空已占用区域
 		// 计算 Goggle 让开偏移：需在世界场景同样生效，故先算再判断是否禁用（此前世界场景提前 return 导致 ccg$Offset 恒 0）
-		Window window = mc.getWindow();
+		Window window = ClientUtil.mc.getWindow();
 		int goggleY = window.getGuiScaledHeight() / 2 + AllConfigs.client().overlayOffsetY.get();
 		ccg$Offset = OverlayManager.prevUpperBottom > 0 ? Math.max(0, OverlayManager.prevUpperBottom + 22 - goggleY) : 0;
-		if (!CCG.config.goggles.disableInScreenGoggles || isInGame()) return;
+		if (!CCG.config.goggles.disableInScreenGoggles || ClientUtil.isInGame()) return;
 		ci.cancel();
 	}
 	@WrapOperation(
@@ -105,7 +116,7 @@ public abstract class GoggleOverlayRendererMixin {
 		}
 		List<ClientTooltipComponent> components = TooltipOverlay.buildTooltipComponents(tooltip, maxWidth, false);
 		if (components.isEmpty()) return;
-		int tooltipWidth = components.stream().mapToInt(c -> c.getWidth(mc.font)).max().orElse(0);
+		int tooltipWidth = components.stream().mapToInt(c -> c.getWidth(ClientUtil.mc.font)).max().orElse(0);
 		int tooltipHeight = components.stream().mapToInt(ClientTooltipComponent::getHeight).sum() + (components.size() > 1 ? 2 : 0);
 		TooltipOverlay.renderTooltip(gui, ItemStack.EMPTY, components, x, y, tooltipWidth, tooltipHeight, back, top, bot);
 	}
@@ -159,9 +170,10 @@ public abstract class GoggleOverlayRendererMixin {
 	@Unique
 	private static boolean ccg$hasInfo(HitResult hit) {
 		if (hit instanceof BlockHitResult bhr && bhr.getType() == Type.BLOCK) {
-			if (mc.level == null) return false;
+			if (ClientUtil.mc.level == null) return false;
 			BlockPos blockPos = bhr.getBlockPos();
-			return mc.level.getBlockEntity(blockPos) instanceof IHaveCustomOverlayIcon || mc.level.getBlockState(blockPos)
+			return ClientUtil.mc.level.getBlockEntity(blockPos) instanceof IHaveCustomOverlayIcon || ClientUtil.mc.level.getBlockState(
+					blockPos)
 				.getBlock() instanceof IProxyHoveringInformation;
 		}
 		//放置在地面的实现目镜信息接口的实体

@@ -1,0 +1,22 @@
+name: I have a suggestion!
+description: Suggest a new feature or an improvement.
+labels: [ "Type: Feature" ]
+body:
+  - type: textarea
+    attributes:
+      label: Description
+      description: >
+        What would you like to see added or changed?
+        Explain how it should behave and why it would be useful.
+        Add images, screenshots, or videos if they could be useful.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Alternatives
+      description: >
+        Any other way that could solve the same problem?
+        Leave this empty if you have nothing to add.
+  - type: markdown
+    attributes:
+      value: "Thank you for taking the time to share an idea and help improve this!"

@@ -24,10 +24,9 @@ jobs:
         with:
           distribution: temurin
           java-version: 25
-          cache: gradle
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v5
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Grant execute permission to gradlew
         run: chmod +x ./gradlew

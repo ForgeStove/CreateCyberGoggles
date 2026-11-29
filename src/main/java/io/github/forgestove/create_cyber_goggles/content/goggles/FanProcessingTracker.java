@@ -19,11 +19,14 @@ public class FanProcessingTracker {
 	public static void trackItem(TransportedItemStack item, FanProcessingType type, long gameTime) {
 		ItemState state = ITEMS.get(item);
 		if (state == null) {
-			ITEMS.put(item, new ItemState(type, gameTime, 1));
+			ITEMS.put(item, new ItemState(type, gameTime, 1, processingTime(item.stack)));
 			return;
 		}
 		if (state.lastTick != gameTime) state.rate = 0;
-		state.type = type;
+		if (state.type != type) {
+			state.type = type;
+			state.total = processingTime(item.stack);
+		}
 		state.rate++;
 		state.lastTick = gameTime;
 	}
@@ -36,11 +39,15 @@ public class FanProcessingTracker {
 		}
 		return state.type;
 	}
-	/** @return 按每 tick 实际处理次数折算后的剩余 tick；未被追踪时返回 {@code -1} */
 	public static float itemRemaining(TransportedItemStack item, Level level) {
 		ItemState state = ITEMS.get(item);
 		if (state == null || state.type == null || level.getGameTime() - state.lastTick > 2) return -1;
 		return item.processingTime / (float) Math.max(1, state.rate);
+	}
+	public static float itemTotal(TransportedItemStack item, Level level) {
+		ItemState state = ITEMS.get(item);
+		if (state == null || state.type == null || level.getGameTime() - state.lastTick > 2) return -1;
+		return state.total;
 	}
 	public static void tickEntities(Level level, AirCurrent airCurrent, List<Entity> entities) {
 		if (airCurrent.direction == null || airCurrent.maxDistance <= 0) return;
@@ -59,7 +66,8 @@ public class FanProcessingTracker {
 			int id = itemEntity.getId();
 			EntityState state = ENTITIES.get(id);
 			if (state == null || state.type != type) {
-				ENTITIES.put(id, new EntityState(type, processingTime(stack) - 1, gameTime, 1));
+				int total = processingTime(stack);
+				ENTITIES.put(id, new EntityState(type, total - 1, total, gameTime, 1));
 				continue;
 			}
 			if (state.lastTick != gameTime) state.rate = 0;
@@ -77,33 +85,41 @@ public class FanProcessingTracker {
 		if (state == null || level.getGameTime() - state.lastTick > 2) return null;
 		return state.type;
 	}
-	/** @return 按每 tick 实际处理次数折算后的剩余 tick；未被追踪或已过期时返回 {@code -1} */
 	public static float entityRemaining(int entityId, Level level) {
 		EntityState state = ENTITIES.get(entityId);
 		if (state == null || level.getGameTime() - state.lastTick > 2) return -1;
 		return state.remaining / (float) Math.max(1, state.rate);
+	}
+	public static float entityTotal(int entityId, Level level) {
+		EntityState state = ENTITIES.get(entityId);
+		if (state == null || level.getGameTime() - state.lastTick > 2) return -1;
+		return state.total;
 	}
 	public static int processingTime(ItemStack stack) {
 		return AllConfigs.server().kinetics.fanProcessingTime.get() * ((stack.getCount() - 1) / 16 + 1) + 1;
 	}
 	private static class ItemState {
 		private FanProcessingType type;
+		private int total;
 		private int rate;
 		private long lastTick;
-		private ItemState(FanProcessingType type, long lastTick, int rate) {
+		private ItemState(FanProcessingType type, long lastTick, int rate, int total) {
 			this.type = type;
 			this.lastTick = lastTick;
 			this.rate = rate;
+			this.total = total;
 		}
 	}
 	private static class EntityState {
 		private final FanProcessingType type;
+		private final int total;
 		private int remaining;
 		private int rate;
 		private long lastTick;
-		private EntityState(FanProcessingType type, int remaining, long lastTick, int rate) {
+		private EntityState(FanProcessingType type, int remaining, int total, long lastTick, int rate) {
 			this.type = type;
 			this.remaining = remaining;
+			this.total = total;
 			this.lastTick = lastTick;
 			this.rate = rate;
 		}

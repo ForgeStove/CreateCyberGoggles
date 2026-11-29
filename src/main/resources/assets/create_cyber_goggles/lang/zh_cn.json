@@ -404,6 +404,8 @@
 	"create_cyber_goggles.tooltip.direction.west": "西",
 	"create_cyber_goggles.tooltip.empty": "空",
 	"create_cyber_goggles.tooltip.expectedOutputs": "预计产出：",
+	"create_cyber_goggles.tooltip.fanProcessing.progress": "进度",
+	"create_cyber_goggles.tooltip.fanProcessing.remaining": "剩余时间",
 	"create_cyber_goggles.tooltip.fluidFlow.in": "输入",
 	"create_cyber_goggles.tooltip.fluidFlow.out": "输出",
 	"create_cyber_goggles.tooltip.fluidThroughput": "流体吞吐量：",

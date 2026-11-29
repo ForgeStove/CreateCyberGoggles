@@ -97,31 +97,37 @@ public class ItemTooltip {
 		if (!CCG.config.tooltip.fanProcessing) return;
 		Level level = ClientUtil.mc.level;
 		if (level == null) return;
-		Component line = null;
+		FanProcessingType type = null;
+		float remaining = -1;
+		float total = -1;
 		if (ClientUtil.getBlockEntity() instanceof BeltBlockEntity belt) {
 			BeltInventory inventory = belt.getInventory();
 			if (inventory != null) {
 				TransportedItemStack item = inventory.getStackAtOffset(belt.index);
-				if (item != null && item.stack == stack) line = fanProcessingLine(item, level);
+				if (item != null && item.stack == stack) {
+					type = FanProcessingTracker.itemType(item, level);
+					remaining = FanProcessingTracker.itemRemaining(item, level);
+					total = FanProcessingTracker.itemTotal(item, level);
+				}
 			}
 		} else if (ClientUtil.getBlockEntity() instanceof DepotBlockEntity depot) {
 			DepotBehaviour behaviour = depot.getBehaviour(DepotBehaviour.TYPE);
 			if (behaviour != null) {
 				TransportedItemStack item = ((DepotBehaviourAccessor) behaviour).getHeldItem();
-				if (item != null && item.stack == stack) line = fanProcessingLine(item, level);
+				if (item != null && item.stack == stack) {
+					type = FanProcessingTracker.itemType(item, level);
+					remaining = FanProcessingTracker.itemRemaining(item, level);
+					total = FanProcessingTracker.itemTotal(item, level);
+				}
 			}
 		} else if (ClientUtil.getEntity() instanceof ItemEntity itemEntity && itemEntity.getItem() == stack) {
 			int id = itemEntity.getId();
-			FanProcessingType type = FanProcessingTracker.entityType(id, level);
-			float remaining = FanProcessingTracker.entityRemaining(id, level);
-			if (type != null && remaining > 0) line = GoggleTooltipUtil.fanProcessingLine(type, remaining);
+			type = FanProcessingTracker.entityType(id, level);
+			remaining = FanProcessingTracker.entityRemaining(id, level);
+			total = FanProcessingTracker.entityTotal(id, level);
 		}
-		if (line != null) tooltip.add(Math.min(1, tooltip.size()), line);
-	}
-	private static @Nullable Component fanProcessingLine(TransportedItemStack item, Level level) {
-		FanProcessingType type = FanProcessingTracker.itemType(item, level);
-		float remaining = FanProcessingTracker.itemRemaining(item, level);
-		return type == null || remaining <= 0 ? null : GoggleTooltipUtil.fanProcessingLine(type, remaining);
+		if (type == null || remaining <= 0) return;
+		tooltip.addAll(Math.min(1, tooltip.size()), GoggleTooltipUtil.fanProcessingLines(type, remaining, total));
 	}
 	private static void goggles(@NotNull ItemStack stack, List<Component> tooltip) {
 		if (!CCG.config.tooltip.goggles) return;

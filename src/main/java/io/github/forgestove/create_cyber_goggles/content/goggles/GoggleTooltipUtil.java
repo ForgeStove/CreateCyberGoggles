@@ -52,6 +52,7 @@ import io.github.forgestove.create_cyber_goggles.mixin.accessor.RotationPropagat
 import net.createmod.catnip.lang.LangBuilder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Direction;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
@@ -94,8 +95,10 @@ public class GoggleTooltipUtil {
 					.style(tooltip.isEmpty() ? ChatFormatting.RESET : ChatFormatting.GRAY)
 					.forGoggles(tooltip);
 				CCGCreateLang.number(stressAtBase * Math.abs(speed))
-					.add(su).style(ChatFormatting.AQUA)
-					.space().add(CCGCreateLang.translate("gui.goggles.at_current_speed").style(ChatFormatting.DARK_GRAY))
+					.add(su)
+					.style(ChatFormatting.AQUA)
+					.space()
+					.add(CCGCreateLang.translate("gui.goggles.at_current_speed").style(ChatFormatting.DARK_GRAY))
 					.forGoggles(tooltip, 1);
 			}
 		}
@@ -108,7 +111,8 @@ public class GoggleTooltipUtil {
 		CCGCreateLang.translate("gui.stressometer.title").style(ChatFormatting.GRAY).forGoggles(tooltip);
 		if (speed == 0) {
 			CCGCreateLang.text(TooltipHelper.makeProgressBar(3, 0))
-				.add(CCGCreateLang.translate("gui.stressometer.no_rotation")).style(ChatFormatting.DARK_GRAY)
+				.add(CCGCreateLang.translate("gui.stressometer.no_rotation"))
+				.style(ChatFormatting.DARK_GRAY)
 				.forGoggles(tooltip);
 			return true;
 		}
@@ -143,8 +147,10 @@ public class GoggleTooltipUtil {
 			float generatedSpeed = be.getGeneratedSpeed();
 			if (speed != generatedSpeed) stressBase *= generatedSpeed / speed;
 			CCGCreateLang.number(Math.abs(stressBase * speed))
-				.add(CCGCreateLang.translate("generic.unit.stress")).style(ChatFormatting.AQUA)
-				.space().add(CCGCreateLang.translate("gui.goggles.at_current_speed").style(ChatFormatting.DARK_GRAY))
+				.add(CCGCreateLang.translate("generic.unit.stress"))
+				.style(ChatFormatting.AQUA)
+				.space()
+				.add(CCGCreateLang.translate("gui.goggles.at_current_speed").style(ChatFormatting.DARK_GRAY))
 				.forGoggles(tooltip, 1);
 		}
 	}
@@ -261,23 +267,25 @@ public class GoggleTooltipUtil {
 			.seconds(ChatFormatting.DARK_GRAY)
 			.forGoggles(tooltip, 1);
 	}
-	public static Component fanProcessingLine(FanProcessingType type, float remaining) {
-		return CCGLang.of()
-			.add(fanTypeName(type))
-			.space()
-			.text(String.format("%.2f", remaining / 20f), ChatFormatting.GOLD)
-			.space()
-			.seconds(ChatFormatting.GRAY)
-			.component();
+	public static List<Component> fanProcessingLines(FanProcessingType type, float remaining, float total) {
+		int remainingTicks = Math.max(0, Math.round(remaining));
+		int totalTicks = Math.max(remainingTicks, Math.round(total));
+		int elapsedTicks = totalTicks - remainingTicks;
+		List<Component> lines = new ArrayList<>(3);
+		lines.add(fanTypeName(type));
+		CCGLang.of().translate("tooltip.fanProcessing.progress", ChatFormatting.GRAY)
+			.space().fraction(elapsedTicks, totalTicks).addTo(lines);
+		CCGLang.of().translate("tooltip.fanProcessing.remaining", ChatFormatting.GRAY)
+			.space().text(String.format("%.2f", remaining / 20f), ChatFormatting.GOLD)
+			.seconds(ChatFormatting.GRAY).addTo(lines);
+		return lines;
 	}
 	private static Component fanTypeName(FanProcessingType type) {
 		ResourceLocation id = CreateBuiltInRegistries.FAN_PROCESSING_TYPE.getKey(type);
 		if (id == null) return Component.literal("?");
-		return switch (id.getPath()) {
-			case "blasting", "haunting", "smoking" -> CCGCreateLang.translateDirect("recipe.fan_" + id.getPath());
-			case "splashing" -> CCGCreateLang.translateDirect("recipe.fan_washing");
-			default -> Component.literal(id.toString());
-		};
+		String recipe = "splashing".equals(id.getPath()) ? "washing" : id.getPath();
+		String key = id.getNamespace() + ".recipe.fan_" + recipe;
+		return Language.getInstance().has(key) ? Component.translatable(key) : Component.literal(id.toString());
 	}
 	public static boolean pulse(List<Component> tooltip, BrassDiodeBlockEntity be) {
 		if (!CCG.config.goggles.enhancedInfo) return false;
@@ -376,8 +384,11 @@ public class GoggleTooltipUtil {
 				ItemStack stack = result.getStack();
 				float chance = result.getChance();
 				MutableComponent label = CCGLang.of()
-					.itemName(stack).text(" x", ChatFormatting.DARK_GRAY)
-					.number(chance * 100).style(ChatFormatting.AQUA).text("%", ChatFormatting.DARK_GRAY)
+					.itemName(stack)
+					.text(" x", ChatFormatting.DARK_GRAY)
+					.number(chance * 100)
+					.style(ChatFormatting.AQUA)
+					.text("%", ChatFormatting.DARK_GRAY)
 					.component();
 				CCGLang.of().itemEntry(stack.copyWithCount(inputCount * stack.getCount()), label).forGoggles(tooltip);
 			}), () -> CCGLang.of().itemName(ItemStack.EMPTY).forGoggles(tooltip, 2)
@@ -433,7 +444,9 @@ public class GoggleTooltipUtil {
 			ItemStack stack = result.getStack();
 			float chance = result.getChance();
 			MutableComponent line = CCGLang.of()
-				.itemName(stack).text(" x", ChatFormatting.DARK_GRAY).number(inputCount * stack.getCount() * chance, ChatFormatting.GOLD)
+				.itemName(stack)
+				.text(" x", ChatFormatting.DARK_GRAY)
+				.number(inputCount * stack.getCount() * chance, ChatFormatting.GOLD)
 				.component();
 			CCGLang.of().itemEntry(stack.copyWithCount(1), line).forGoggles(tooltip);
 		});

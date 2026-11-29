@@ -404,6 +404,8 @@
 	"create_cyber_goggles.tooltip.direction.west": "West",
 	"create_cyber_goggles.tooltip.empty": "Empty",
 	"create_cyber_goggles.tooltip.expectedOutputs": "Expected Outputs:",
+	"create_cyber_goggles.tooltip.fanProcessing.progress": "Progress",
+	"create_cyber_goggles.tooltip.fanProcessing.remaining": "Remaining",
 	"create_cyber_goggles.tooltip.fluidFlow.in": "In",
 	"create_cyber_goggles.tooltip.fluidFlow.out": "Out",
 	"create_cyber_goggles.tooltip.fluidThroughput": "Fluid Throughput:",

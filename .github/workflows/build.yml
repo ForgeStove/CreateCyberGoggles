@@ -3,20 +3,14 @@ name: Build
 on:
   push:
     paths-ignore:
-      - .github/**
-      - .idea/**
-      - .gitignore
-      - CHANGELOG.md
-      - README.md
-      - README.zh-CN.md
+      - ".*"
+      - ".*/**"
+      - "*.md"
   pull_request:
     paths-ignore:
-      - .github/**
-      - .idea/**
-      - .gitignore
-      - CHANGELOG.md
-      - README.md
-      - README.zh-CN.md
+      - ".*"
+      - ".*/**"
+      - "*.md"
   workflow_dispatch:
 
 permissions:

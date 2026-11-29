@@ -75,13 +75,11 @@ public class ArmInteractionPointHandlerMixin {
 			Vec3 target = Vec3.atCenterOf(point.getPos());
 			boolean close = removeLimit || point.getPos().closerThan(pos, ArmBlockEntity.getRange());
 			if (!close) allClose = false;
-			ClientUtil.outliner.showLine("MechanicalArmPlacementPreview" + i, source, target)
-				.lineWidth(1 / 8f)
+			ClientUtil.outliner.showLine("MechanicalArmPlacementPreview" + i, source, target).lineWidth(1 / 16F)
 				.colored(close ? 0x9ede73 : 0xff7171);
 		}
 		if (ClientUtil.mc.level.getBlockState(pos).canBeReplaced())
-			ClientUtil.outliner.chaseAABB("MechanicalArmPos", new AABB(pos).contract(0, 1, 0).deflate(0.125, 0, 0.125))
-				.lineWidth(1 / 16f)
+			ClientUtil.outliner.chaseAABB("MechanicalArmPos", new AABB(pos).contract(0, 1, 0).deflate(0.125, 0, 0.125)).lineWidth(1 / 16F)
 				.colored(allClose ? 0x9ede73 : 0xff7171);
 		if (removeLimit) return;
 		Couple<List<BlockPos>> hints = ccg$getRangeHints(pos.getY());

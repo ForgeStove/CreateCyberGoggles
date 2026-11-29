@@ -116,7 +116,7 @@ public class ReplenishScreen extends AbstractSimiScreen implements ScissorArea {
 			? count / 1000000 + "m"
 			: count >= 10000
 				? count / 1000 + "k"
-				: count >= 1000 ? (count * 10 / 1000) / 10f + "k" : count >= 100 ? count + "" : " " + count;
+				: count >= 1000 ? (count * 10 / 1000) / 10F + "k" : count >= 100 ? count + "" : " " + count;
 		if (count >= BigItemStack.INF) text = "+";
 		if (text.isBlank()) return;
 		AllGuiTextures numbers = AllGuiTextures.NUMBERS;
@@ -457,7 +457,7 @@ public class ReplenishScreen extends AbstractSimiScreen implements ScissorArea {
 				PoseStack pose = gui.pose();
 				pose.pushPose();
 				pose.translate(cellX + 9, iconY + 9, 0);
-				pose.scale(1.075f, 1.075f, 1);
+				pose.scale(1.075F, 1.075F, 1);
 				pose.translate(-(cellX + 9), -(iconY + 9), 0);
 				gui.renderItem(n.target(), cellX, iconY);
 				pose.popPose();
@@ -494,7 +494,7 @@ public class ReplenishScreen extends AbstractSimiScreen implements ScissorArea {
 				PoseStack pose = gui.pose();
 				pose.pushPose();
 				pose.translate(ix + 8, iy + 8, 0);
-				pose.scale(1.075f, 1.075f, 1);
+				pose.scale(1.075F, 1.075F, 1);
 				pose.translate(-(ix + 8), -(iy + 8), 0);
 				gui.renderItem(stack, ix, iy);
 				pose.popPose();
@@ -693,7 +693,7 @@ public class ReplenishScreen extends AbstractSimiScreen implements ScissorArea {
 				if (mouseX < iconX || mouseX >= iconX + 8 || mouseY < iconY || mouseY >= iconY + 8) continue;
 				int gi = r.gi();
 				if (!hiddenGroups.remove(gi)) hiddenGroups.add(gi);
-				ClientUtil.mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.ITEM_FRAME_ROTATE_ITEM, 1.5f));
+				ClientUtil.mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.ITEM_FRAME_ROTATE_ITEM, 1.5F));
 				rebuildLayout();
 				scrollPane.setScroll(scrollPane.scroll());
 				return true;

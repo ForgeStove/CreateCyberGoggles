@@ -18,7 +18,7 @@ out vec4 fragColor;
 
 const int bit_depth = 32;
 const float contrast = 1.2;
-const float offset = 0.18f;
+const float offset = 0.18F;
 
 vec2 getVirtualSize() {
     if (Pixelate < 0.5) return InSize;
@@ -66,7 +66,7 @@ vec4 paletted_dither(vec2 pixel_uv, vec3 screen_col, sampler2D palette) {
 }
 
 vec4 outline_color(vec2 pixel_uv) {
-    float outline_fading = 1.04f;
+    float outline_fading = 1.04F;
     vec2 pixel_texel = 1.0 / getVirtualSize();
     vec4 center = texture(DiffuseDepthSampler, pixel_uv);
     vec4 left = texture(DiffuseDepthSampler, pixel_uv - vec2(pixel_texel.x, 0.0));

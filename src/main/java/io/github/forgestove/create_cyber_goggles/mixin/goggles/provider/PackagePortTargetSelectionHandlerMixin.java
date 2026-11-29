@@ -29,7 +29,7 @@ public abstract class PackagePortTargetSelectionHandlerMixin {
 	private static void animateConnection(Minecraft mc, Vec3 source, Vec3 target, Color color, CallbackInfo ci) {
 		if (!CCG.config.outliner.betterLine) return;
 		ci.cancel();
-		ClientUtil.outliner.showLine("PackagePortConnectionAnimated", source, target).lineWidth(1 / 8f).colored(color);
+		ClientUtil.outliner.showLine("PackagePortConnectionAnimated", source, target).lineWidth(1 / 8F).colored(color);
 	}
 	@Inject(method = "tick", at = @At("TAIL"))
 	private static void ccg$renderPlacementRangeHints(CallbackInfo ci) {

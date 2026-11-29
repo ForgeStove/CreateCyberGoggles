@@ -36,7 +36,7 @@ public abstract class SchematicannonBlockEntityMixin
 		if (currentTarget == null) return;
 		ClientUtil.outliner.chaseAABB("SchematiCannonTargetBox" + this, ClientUtil.getBounds(currentTarget))
 			.withFaceTextures(AllSpecialTextures.HIGHLIGHT_CHECKERED, AllSpecialTextures.HIGHLIGHT_CHECKERED)
-			.lineWidth(1 / 16f)
+			.lineWidth(1 / 16F)
 			.colored(CCG.config.outliner.outColor);
 	}
 }

@@ -29,11 +29,10 @@ public abstract class EjectorBlockEntityMixin implements ItemRenderable, Outline
 		EjectorBlockEntity ebe = thiz();
 		BlockPos targetPos = ebe.getTargetPosition();
 		BlockPos blockPos = ebe.getBlockPos();
-		ClientUtil.outliner.showAABB("EjectorTargetBox" + this, ClientUtil.getBounds(targetPos))
-			.lineWidth(1 / 16f)
+		ClientUtil.outliner.showAABB("EjectorTargetBox" + this, ClientUtil.getBounds(targetPos)).lineWidth(1 / 16F)
 			.colored(CCG.config.outliner.outColor);
 		int color = cannotLaunch() ? 0xFFFF7171 : 0xFF9EDE73;
-		ClientUtil.outliner.showAABB("EjectorFromBox" + this, new AABB(0, 0, 0, 1, 0, 1).move(blockPos)).lineWidth(1 / 16f).colored(color);
+		ClientUtil.outliner.showAABB("EjectorFromBox" + this, new AABB(0, 0, 0, 1, 0, 1).move(blockPos)).lineWidth(1 / 16F).colored(color);
 		int xDiff = targetPos.getX() - blockPos.getX();
 		int yDiff = targetPos.getY() - blockPos.getY();
 		int zDiff = targetPos.getZ() - blockPos.getZ();

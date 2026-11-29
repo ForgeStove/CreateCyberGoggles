@@ -34,9 +34,9 @@ public abstract class ArmBlockEntityMixin implements ItemRenderable, OutlineRend
 				int color = point.getMode().getColor();
 				ClientUtil.outliner.showAABB("ArmIOBox" + point, level.getBlockState(pos).getShape(level, pos).bounds().move(pos))
 					.withFaceTextures(AllSpecialTextures.CHECKERED, AllSpecialTextures.HIGHLIGHT_CHECKERED)
-					.lineWidth(1 / 16f)
+					.lineWidth(1 / 16F)
 					.colored(color);
-				ClientUtil.outliner.showLine("ArmIOLine" + point, center, point.getPos().getCenter()).lineWidth(1 / 8f).colored(color);
+				ClientUtil.outliner.showLine("ArmIOLine" + point, center, point.getPos().getCenter()).lineWidth(1 / 16F).colored(color);
 			}
 		});
 	}

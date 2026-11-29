@@ -99,13 +99,13 @@ public class ForceOverlayRenderer {
 				VertexConsumer consumer = bufferSource.getBuffer(fillType);
 				float r, g, b;
 				if (hasData) {
-					r = 0.75f;
-					g = 0.75f;
-					b = 0.75f;
+					r = 0.75F;
+					g = 0.75F;
+					b = 0.75F;
 				} else {
-					r = 1.0f;
-					g = 1.0f;
-					b = 1.0f;
+					r = 1.0F;
+					g = 1.0F;
+					b = 1.0F;
 				}
 				quadCube(poseStack, consumer, COM_HALF * scale, r, g, b);
 				bufferSource.endBatch(fillType);
@@ -184,9 +184,9 @@ public class ForceOverlayRenderer {
 			ForceGroup group = ForceGroups.REGISTRY.get(key);
 			if (group == null) return;
 			int color = group.color();
-			float r = (float) (color >> 16 & 0xFF) / 255.0f;
-			float g = (float) (color >> 8 & 0xFF) / 255.0f;
-			float b = (float) (color & 0xFF) / 255.0f;
+			float r = (float) (color >> 16 & 0xFF) / 255.0F;
+			float g = (float) (color >> 8 & 0xFF) / 255.0F;
+			float b = (float) (color & 0xFF) / 255.0F;
 			for (Cluster cluster : value) {
 				ArrowDraw arrow = buildArrow(
 					cluster.pos(),
@@ -261,7 +261,7 @@ public class ForceOverlayRenderer {
 			poseStack.translate(world.x, world.y, world.z);
 			poseStack.mulPose(cameraRot);
 			poseStack.scale(textScaleF, -textScaleF, textScaleF);
-			drawLabelBg(poseStack.last(), fillConsumer, l.width / 2f);
+			drawLabelBg(poseStack.last(), fillConsumer, l.width / 2F);
 			poseStack.popPose();
 		}
 		bufferSource.endBatch(CCGRenderTypes.OVERLAY_FILL);
@@ -529,8 +529,8 @@ public class ForceOverlayRenderer {
 		Matrix4f m = pose.pose();
 		float x = -halfW;
 		float width = 2 * halfW;
-		var y = 1f;
-		var height = 9f;
+		var y = 1F;
+		var height = 9F;
 		// 颜色参照 GUI：BG=0xC6C6C6, DARK=0x555555
 		int fillRgb = 0x101010, fillA = 0xB0;
 		int bdrRgb = 0x505050, bdrA = 0xE0;
@@ -562,13 +562,13 @@ public class ForceOverlayRenderer {
 		float g,
 		float b
 	) {
-		consumer.addVertex(pose, (float) x1, (float) y1, (float) z1).setColor(r, g, b, 1.0f);
-		consumer.addVertex(pose, (float) x2, (float) y2, (float) z2).setColor(r, g, b, 1.0f);
-		consumer.addVertex(pose, (float) x3, (float) y3, (float) z3).setColor(r, g, b, 1.0f);
+		consumer.addVertex(pose, (float) x1, (float) y1, (float) z1).setColor(r, g, b, 1.0F);
+		consumer.addVertex(pose, (float) x2, (float) y2, (float) z2).setColor(r, g, b, 1.0F);
+		consumer.addVertex(pose, (float) x3, (float) y3, (float) z3).setColor(r, g, b, 1.0F);
 	}
 	/** 绘制单个同色矩形（用于面板边框）。 */
 	private static void coloredQuad(Matrix4f m, VertexConsumer consumer, float x1, float y1, float x2, float y2, int rgb, int alpha) {
-		float r = (rgb >> 16 & 0xFF) / 255f, g = (rgb >> 8 & 0xFF) / 255f, b = (rgb & 0xFF) / 255f, a = alpha / 255f;
+		float r = (rgb >> 16 & 0xFF) / 255F, g = (rgb >> 8 & 0xFF) / 255F, b = (rgb & 0xFF) / 255F, a = alpha / 255F;
 		consumer.addVertex(m, x1, y1, 0).setColor(r, g, b, a);
 		consumer.addVertex(m, x2, y1, 0).setColor(r, g, b, a);
 		consumer.addVertex(m, x2, y2, 0).setColor(r, g, b, a);

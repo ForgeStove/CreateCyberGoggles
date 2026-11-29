@@ -12,7 +12,7 @@ public class AmountUtil {
 	public static String formatItemCount(int count) {
 		if (count >= 1_000_000) return count / 1_000_000 + "m";
 		if (count >= 10_000) return count / 1_000 + "k";
-		if (count >= 1_000) return (count * 10 / 1000) / 10f + "k";
+		if (count >= 1_000) return (count * 10 / 1000) / 10F + "k";
 		return String.valueOf(count);
 	}
 	public static String formatFluidAmount(int amountMb) {

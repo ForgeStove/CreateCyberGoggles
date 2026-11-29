@@ -39,7 +39,7 @@ public abstract class NozzleBlockEntityMixin
 		float range = this.range / 2F;
 		ClientUtil.outliner.chaseAABB("NozzleAirBox" + this, new AABB(center, center).inflate(range))
 			.withFaceTextures(AllSpecialTextures.CHECKERED, AllSpecialTextures.HIGHLIGHT_CHECKERED)
-			.lineWidth(1 / 16f)
+			.lineWidth(1 / 16F)
 			.colored(color);
 		int numberOfFlowBoxes = Outliner.getNumberOfFlowBoxes(this.range);
 		long now = System.currentTimeMillis();
@@ -50,7 +50,7 @@ public abstract class NozzleBlockEntityMixin
 			AABB flowBound = new AABB(center, center).inflate(radius);
 			ClientUtil.outliner.chaseAABB(id, flowBound)
 				.withFaceTextures(AllSpecialTextures.CHECKERED, AllSpecialTextures.HIGHLIGHT_CHECKERED)
-				.lineWidth(1 / 16f)
+				.lineWidth(1 / 16F)
 				.colored(color);
 		}
 	}

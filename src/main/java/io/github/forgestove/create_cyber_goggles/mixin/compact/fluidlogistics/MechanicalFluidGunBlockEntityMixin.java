@@ -24,9 +24,9 @@ public abstract class MechanicalFluidGunBlockEntityMixin implements OutlineRende
 			if (level == null) return;
 			ClientUtil.outliner.showAABB("FluidGunIOBox" + pos, level.getBlockState(pos).getShape(level, pos).bounds().move(pos))
 				.withFaceTextures(AllSpecialTextures.CHECKERED, AllSpecialTextures.HIGHLIGHT_CHECKERED)
-				.lineWidth(1 / 16f)
+				.lineWidth(1 / 16F)
 				.colored(color);
-			ClientUtil.outliner.showLine("FluidGunIOLine" + pos, center, pos.getCenter()).lineWidth(1 / 8f).colored(color);
+			ClientUtil.outliner.showLine("FluidGunIOLine" + pos, center, pos.getCenter()).lineWidth(1 / 16F).colored(color);
 		});
 	}
 }

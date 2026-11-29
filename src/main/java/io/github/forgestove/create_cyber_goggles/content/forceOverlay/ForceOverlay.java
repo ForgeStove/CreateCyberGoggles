@@ -92,7 +92,7 @@ public class ForceOverlay {
 	private static UUID raycastTargetSubLevel(LocalPlayer player) {
 		int chunks = CCG.config.aeronautics.forceOverlay.targetingChunks;
 		double maxDist = chunks * 16.0;
-		HitResult hit = player.pick(maxDist, 1.0f, false);
+		HitResult hit = player.pick(maxDist, 1.0F, false);
 		if (hit.getType() != Type.BLOCK) return null;
 		var blockHit = (BlockHitResult) hit;
 		ClientSubLevel containing = Sable.HELPER.getContainingClient(blockHit.getLocation());

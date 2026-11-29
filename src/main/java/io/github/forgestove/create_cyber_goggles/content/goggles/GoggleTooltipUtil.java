@@ -276,7 +276,8 @@ public class GoggleTooltipUtil {
 		CCGLang.of().translate("tooltip.fanProcessing.progress", ChatFormatting.GRAY)
 			.space().fraction(elapsedTicks, totalTicks).addTo(lines);
 		CCGLang.of().translate("tooltip.fanProcessing.remaining", ChatFormatting.GRAY)
-			.space().text(String.format("%.2f", remaining / 20f), ChatFormatting.GOLD)
+			.space()
+			.text(String.format("%.2f", remaining / 20F), ChatFormatting.GOLD)
 			.seconds(ChatFormatting.GRAY).addTo(lines);
 		return lines;
 	}
@@ -368,7 +369,7 @@ public class GoggleTooltipUtil {
 		float processingSpeed = Mth.clamp(
 			be.crushingspeed * 4 / (
 				!be.inventory.appliedRecipe ? (float) Math.log(inputCount) / (float) Math.log(2) : 1
-			), .25f, 20
+			), .25F, 20
 		);
 		var leftTick = (int) (be.inventory.remainingTime / processingSpeed);
 		if (leftTick == 0) return false;

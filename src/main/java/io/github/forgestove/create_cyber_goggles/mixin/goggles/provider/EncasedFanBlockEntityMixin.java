@@ -36,7 +36,7 @@ public abstract class EncasedFanBlockEntityMixin extends KineticBlockEntity
 		AABB bounds = airCurrent.bounds;
 		ClientUtil.outliner.showAABB("FanAirBox" + this, bounds)
 			.withFaceTextures(AllSpecialTextures.CHECKERED, AllSpecialTextures.HIGHLIGHT_CHECKERED)
-			.lineWidth(1 / 16f)
+			.lineWidth(1 / 16F)
 			.colored(color);
 		int numberOfFlowBoxes = Outliner.getNumberOfFlowBoxes(airCurrent.maxDistance);
 		Direction direction = airCurrent.direction;
@@ -66,7 +66,7 @@ public abstract class EncasedFanBlockEntityMixin extends KineticBlockEntity
 			};
 			ClientUtil.outliner.chaseAABB(id, flowBound)
 				.withFaceTextures(AllSpecialTextures.CHECKERED, AllSpecialTextures.HIGHLIGHT_CHECKERED)
-				.lineWidth(1 / 16f)
+				.lineWidth(1 / 16F)
 				.colored(color);
 		}
 	}

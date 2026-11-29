@@ -59,11 +59,11 @@ public class DraftingViewHandler {
 		view.setSampler("DiffuseDepthSampler", main.getDepthTextureId());
 		view.setSampler("Palette", palette);
 		view.setSampler("Dither", dither);
-		view.safeGetUniform("LineColor").set(lineColor.x, lineColor.y, lineColor.z, 1.0f);
-		view.safeGetUniform("LineShadowColor").set(lineShadow.x, lineShadow.y, lineShadow.z, 1.0f);
+		view.safeGetUniform("LineColor").set(lineColor.x, lineColor.y, lineColor.z, 1.0F);
+		view.safeGetUniform("LineShadowColor").set(lineShadow.x, lineShadow.y, lineShadow.z, 1.0F);
 		view.safeGetUniform("InSize").set((float) window.getWidth(), (float) window.getHeight());
 		view.safeGetUniform("PaletteOffset").set(paletteOffset);
-		view.safeGetUniform("Pixelate").set(pixelate ? 1.0f : 0.0f);
+		view.safeGetUniform("Pixelate").set(pixelate ? 1.0F : 0.0F);
 		view.safeGetUniform("PixelScale").set(pixelScale);
 		RenderSystem.setShader(() -> view);
 		drawFullscreenTriangle();
@@ -77,14 +77,14 @@ public class DraftingViewHandler {
 		RenderSystem.depthMask(true);
 	}
 	private static Vector3f unpackColor(int argb) {
-		return new Vector3f((float) (argb >> 16 & 0xFF) / 255.0f, (float) (argb >> 8 & 0xFF) / 255.0f, (float) (argb & 0xFF) / 255.0f);
+		return new Vector3f((float) (argb >> 16 & 0xFF) / 255.0F, (float) (argb >> 8 & 0xFF) / 255.0F, (float) (argb & 0xFF) / 255.0F);
 	}
 	private static void drawFullscreenTriangle() {
 		Tesselator tess = Tesselator.getInstance();
 		BufferBuilder bb = tess.begin(Mode.TRIANGLES, DefaultVertexFormat.POSITION);
-		bb.addVertex(-1.0f, -1.0f, 0.0f);
-		bb.addVertex(3.0f, -1.0f, 0.0f);
-		bb.addVertex(-1.0f, 3.0f, 0.0f);
+		bb.addVertex(-1.0F, -1.0F, 0.0F);
+		bb.addVertex(3.0F, -1.0F, 0.0F);
+		bb.addVertex(-1.0F, 3.0F, 0.0F);
 		MeshData mesh = bb.buildOrThrow();
 		BufferUploader.drawWithShader(mesh);
 	}

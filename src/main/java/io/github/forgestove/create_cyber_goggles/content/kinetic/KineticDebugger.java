@@ -43,7 +43,7 @@ public class KineticDebugger {
 		if (!(state.getBlock() instanceof IRotate iRotate)) return;
 		Vec3 vec = Vec3.atLowerCornerOf(Direction.get(AxisDirection.POSITIVE, iRotate.getRotationAxis(state)).getNormal());
 		Vec3 center = VecHelper.getCenterOf(kbe.getBlockPos());
-		ClientUtil.outliner.showLine("RotationAxis", center.add(vec), center.subtract(vec)).lineWidth(1 / 8f);
+		ClientUtil.outliner.showLine("RotationAxis", center.add(vec), center.subtract(vec)).lineWidth(1 / 8F);
 	}
 	/**
 	 * 更新并缓存当前选中动力方块实体的动力来源链路。
@@ -97,7 +97,7 @@ public class KineticDebugger {
 	 * @return RGB 颜色值
 	 */
 	public static int getRainbowColor(int depth, long time) {
-		return Color.HSBtoRGB(1.0f - (depth * 0.05f - (time % 50L) / 50f) % 1.0f, 0.8f, 1.0f);
+		return Color.HSBtoRGB(1.0F - (depth * 0.05F - (time % 50L) / 50F) % 1.0F, 0.8F, 1.0F);
 	}
 	/**
 	 * 判断包围盒是否在视锥体内。
@@ -123,7 +123,7 @@ public class KineticDebugger {
 	public static void renderOutline(@NotNull KineticBlockEntity kbe, int depth, int rgb) {
 		if (kbe.getTheoreticalSpeed() == 0) return;
 		BlockPos blockPos = kbe.getBlockPos();
-		ClientUtil.outliner.chaseAABB("KineticOutline" + depth, ClientUtil.getBounds(blockPos)).lineWidth(1 / 16f).colored(rgb);
+		ClientUtil.outliner.chaseAABB("KineticOutline" + depth, ClientUtil.getBounds(blockPos)).lineWidth(1 / 16F).colored(rgb);
 	}
 	/**
 	 * 判断线段是否在视锥体内。
@@ -148,8 +148,7 @@ public class KineticDebugger {
 		BlockPos start = kbe.getBlockPos();
 		BlockPos end = kbe.source;
 		if (start.distManhattan(end) == 1) return;
-		ClientUtil.outliner.showLine("KineticLine" + depth, VecHelper.getCenterOf(start), VecHelper.getCenterOf(end))
-			.lineWidth(1 / 8f)
+		ClientUtil.outliner.showLine("KineticLine" + depth, VecHelper.getCenterOf(start), VecHelper.getCenterOf(end)).lineWidth(1 / 8F)
 			.colored(rgb);
 	}
 }

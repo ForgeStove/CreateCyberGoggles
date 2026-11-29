@@ -143,7 +143,7 @@ public class FluidFlowSimulator {
 		if (sourceHandler == null) return null;
 		if (!visiting.add(source)) return null;
 		try {
-			var speed = (int) Math.max(1, connection.getPressure().get(true) / 2f);
+			var speed = (int) Math.max(1, connection.getPressure().get(true) / 2F);
 			int supply = supply(level, source, sourceHandler, flow.fluid, speed, visiting);
 			if (supply <= 0) return null;
 			FluidStack transfer = FluidHelper.copyStackWithAmount(flow.fluid, supply);

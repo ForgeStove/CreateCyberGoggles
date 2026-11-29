@@ -52,7 +52,7 @@ public abstract class BacktankBlockEntityMixin extends KineticBlockEntity
 		float abs = Math.abs(getSpeed());
 		int increment = Mth.clamp(((int) abs - 100) / 20, 1, 5);
 		airLevel = Math.min(max, airLevel + increment);
-		airLevelTimer = Mth.clamp((int) (128f - abs / 5f) - 108, 0, 20);
+		airLevelTimer = Mth.clamp((int) (128F - abs / 5F) - 108, 0, 20);
 		ccg$leftTick = (max - airLevel) / increment * Math.max(1, airLevelTimer);
 	}
 	@ModifyVariable(method = "read", at = @At("STORE"), name = "prev")

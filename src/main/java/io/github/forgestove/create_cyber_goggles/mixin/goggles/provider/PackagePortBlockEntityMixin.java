@@ -27,10 +27,8 @@ public abstract class PackagePortBlockEntityMixin implements OutlineRenderable, 
 		if (be instanceof ChainConveyorBlockEntity && exactTarget.closerThan(bePos.getCenter(), 1))
 			exactTarget = exactTarget.add(0, -0.25, 0);
 		var color = 0x9EDE73;
-		ClientUtil.outliner.showLine("PackagePortConnection" + this, source, exactTarget).lineWidth(1 / 8f).colored(color);
-		ClientUtil.outliner.showAABB("ChainPointSelected" + this, new AABB(exactTarget, exactTarget))
-			.colored(color)
-			.lineWidth(1 / 5f)
+		ClientUtil.outliner.showLine("PackagePortConnection" + this, source, exactTarget).lineWidth(1 / 8F).colored(color);
+		ClientUtil.outliner.showAABB("ChainPointSelected" + this, new AABB(exactTarget, exactTarget)).colored(color).lineWidth(1 / 5F)
 			.disableLineNormals();
 	}
 }

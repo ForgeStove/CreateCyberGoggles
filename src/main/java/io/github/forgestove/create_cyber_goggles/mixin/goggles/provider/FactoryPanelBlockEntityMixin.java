@@ -62,7 +62,7 @@ public abstract class FactoryPanelBlockEntityMixin implements OutlineRenderable,
 			AABB box = entry.getKey();
 			ClientUtil.outliner.showAABB("FactoryPanelIOBox" + box.getCenter(), box)
 				.withFaceTextures(AllSpecialTextures.CHECKERED, AllSpecialTextures.HIGHLIGHT_CHECKERED)
-				.lineWidth(1 / 16f)
+				.lineWidth(1 / 16F)
 				.colored(color);
 		});
 	}

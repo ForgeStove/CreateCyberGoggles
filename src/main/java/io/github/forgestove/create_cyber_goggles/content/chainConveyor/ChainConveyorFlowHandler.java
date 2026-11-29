@@ -50,7 +50,7 @@ public class ChainConveyorFlowHandler {
 			double offset = i * period + phase;
 			if (offset + segLen > length) continue;
 			Vec3 segStart = start.add(dir.scale(offset));
-			ClientUtil.outliner.showLine(id + i, segStart, segStart.add(dir.scale(segLen))).lineWidth(1 / 8f).colored(color);
+			ClientUtil.outliner.showLine(id + i, segStart, segStart.add(dir.scale(segLen))).lineWidth(1 / 8F).colored(color);
 		}
 	}
 }

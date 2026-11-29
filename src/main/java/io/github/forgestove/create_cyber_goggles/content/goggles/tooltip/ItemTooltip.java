@@ -81,11 +81,11 @@ public class ItemTooltip {
 		}));
 	}
 	public static void itemTooltip(@NotNull ItemTooltipEvent event) {
+		if (!CCG.config.tooltip.extraItemTooltip) return;
 		if (ClientUtil.shouldSuppressInfo()) return;
 		ItemStack stack = event.getItemStack();
 		List<Component> tooltip = event.getToolTip();
 		fanProcessing(stack, tooltip);
-		if (!CCG.config.tooltip.extraItemTooltip) return;
 		goggles(stack, tooltip);
 		backtank(stack, tooltip);
 		divingBoots(stack, tooltip);

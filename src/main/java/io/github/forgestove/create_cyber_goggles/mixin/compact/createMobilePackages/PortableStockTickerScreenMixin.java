@@ -53,7 +53,7 @@ public abstract class PortableStockTickerScreenMixin extends AbstractSimiContain
 			CCG$LOGGER.info("AutoReplenish opened with {} groups", groups.size());
 			ClientUtil.mc.setScreen(new ReplenishScreen(thiz(), this, groups));
 		});
-		btn.setToolTip(CCGLang.translateDirect("gui.auto_replenish.title"));
+		btn.setToolTip(CCGLang.translateDirect("gui.autoReplenish.title"));
 		addRenderableWidget(btn);
 	}
 	@Unique

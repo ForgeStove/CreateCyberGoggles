@@ -173,7 +173,7 @@ public class ReplenishScreen extends AbstractSimiScreen implements ScissorArea {
 		return Component.translatable(I18n.exists(key) ? key : path);
 	}
 	private static @NonNull MutableComponent autoReplenish(@Translatable(prefix = CCG.ID + ".gui.autoReplenish.") String path) {
-		return CCGLang.translateDirect(path);
+		return CCGLang.translateDirect("gui.autoReplenish." + path);
 	}
 	private void rebuildLayout() {
 		buildSendItems();
@@ -212,8 +212,7 @@ public class ReplenishScreen extends AbstractSimiScreen implements ScissorArea {
 				ClientUtil.mc.font,
 				windowXOffset + ReplenishLayout.ADDR_X + ReplenishLayout.ADDR_TEXT_IN,
 				windowYOffset + ReplenishLayout.BODY_TOP,
-				boxW,
-				10, true
+				boxW, 10, true
 			);
 			box.setTextColor(0xFF714A40);
 			box.setTextShadow(false);
@@ -315,7 +314,7 @@ public class ReplenishScreen extends AbstractSimiScreen implements ScissorArea {
 		scissorT = windowYOffset + ReplenishLayout.BODY_TOP;
 		scissorR = windowXOffset + ReplenishLayout.CONTENT_R;
 		scissorB = windowYOffset + ReplenishLayout.BODY_TOP + Math.max(1, viewH);
-		ui.beginFrame(gui, partialTick, mouseX, mouseY);
+		ui.beginFrame(gui, ClientUtil.mc.getTimer().getRealtimeDeltaTicks() / 20F, mouseX, mouseY);
 		scrollPane.render(ui, gui);
 	}
 	@Override

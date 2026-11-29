@@ -56,7 +56,7 @@ public abstract class TunablePortableTickerScreenMixin extends AbstractSimiConta
 			ccg$overlayOpening = true;
 			ClientUtil.mc.setScreen(new ReplenishScreen(thiz(), this, groups));
 		});
-		btn.setToolTip(CCGLang.translateDirect("gui.auto_replenish.title"));
+		btn.setToolTip(CCGLang.translateDirect("gui.autoReplenish.title"));
 		addRenderableWidget(btn);
 	}
 	@Unique

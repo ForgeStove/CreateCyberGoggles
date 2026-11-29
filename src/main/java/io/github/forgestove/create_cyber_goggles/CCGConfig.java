@@ -1,7 +1,8 @@
 package io.github.forgestove.create_cyber_goggles;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.TooltipFlagType;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.TooltipTheme;
-import io.github.forgestove.create_cyber_goggles.foundation.config.SoundReloadHandler;
+import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
+import io.github.forgestove.create_cyber_goggles.foundation.util.CommonUtil;
 import io.github.forgestove.flexconfig.api.annotation.Category;
 import io.github.forgestove.flexconfig.api.annotation.ColorValue;
 import io.github.forgestove.flexconfig.api.annotation.Condition;
@@ -11,6 +12,7 @@ import io.github.forgestove.flexconfig.api.annotation.FloatRange;
 import io.github.forgestove.flexconfig.api.annotation.IntRange;
 import io.github.forgestove.flexconfig.api.annotation.OnChange;
 import io.github.forgestove.flexconfig.api.annotation.WarnCheat;
+import io.github.forgestove.flexconfig.api.registration.ConfigChangeHandler;
 
 import java.awt.Point;
 import java.util.ArrayList;
@@ -221,6 +223,12 @@ public class CCGConfig {
 			public boolean optimizeRecipeProcessing = true;
 			public boolean redstoneRequesterJEIRequest = true;
 			public boolean showScrapContent = true;
+		}
+	}
+	public static class SoundReloadHandler implements ConfigChangeHandler {
+		@Override
+		public void onChange(Object oldValue, Object newValue) {
+			if (CommonUtil.isClient()) ClientUtil.mc.getSoundManager().reload();
 		}
 	}
 }

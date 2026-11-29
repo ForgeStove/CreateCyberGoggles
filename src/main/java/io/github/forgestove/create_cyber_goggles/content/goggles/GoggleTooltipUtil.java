@@ -35,6 +35,7 @@ import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.item.TooltipHelper;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.compat.jei.JeiTitles;
 import io.github.forgestove.create_cyber_goggles.compat.simulated.ExtraKineticsHelper;
 import io.github.forgestove.create_cyber_goggles.content.goggles.FanProcessingTracker.ProcessingInfo;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.data.BacktankTooltipData;
@@ -285,9 +286,23 @@ public class GoggleTooltipUtil {
 	private static Component fanTypeName(FanProcessingType type) {
 		ResourceLocation id = CreateBuiltInRegistries.FAN_PROCESSING_TYPE.getKey(type);
 		if (id == null) return Component.literal("?");
-		String recipe = "splashing".equals(id.getPath()) ? "washing" : id.getPath();
-		String key = id.getNamespace() + ".recipe.fan_" + recipe;
-		return Language.getInstance().has(key) ? Component.translatable(key) : Component.literal(id.toString());
+		String namespace = id.getNamespace();
+		String path = id.getPath();
+		Component title = fanJeiTitle(namespace, path);
+		if (title != null) return title;
+		if (namespace.equals("create") && path.equals("splashing")) path = "washing";
+		for (String key : List.of(namespace + ".recipe.fan_" + path, "recipe." + namespace + ".fan_" + path))
+			if (Language.getInstance().has(key)) return Component.translatable(key);
+		return Component.literal(path);
+	}
+	private static @Nullable Component fanJeiTitle(String namespace, String path) {
+		while (true) {
+			Component title = JeiTitles.get(namespace + ":" + path);
+			if (title != null) return title;
+			int cut = path.lastIndexOf('_');
+			if (cut <= 0) return null;
+			path = path.substring(0, cut);
+		}
 	}
 	public static boolean pulse(List<Component> tooltip, BrassDiodeBlockEntity be) {
 		if (!CCG.config.goggles.enhancedInfo) return false;

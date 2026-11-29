@@ -25,7 +25,6 @@ import net.minecraft.world.item.Item;
 import org.slf4j.Logger;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -39,7 +38,6 @@ import java.util.List;
 public abstract class PortableStockTickerScreenMixin extends AbstractSimiContainerScreen<PortableStockTickerMenu>
 	implements Self<PortableStockTickerScreen>, ReplenishTree {
 	@Unique private static final Logger CCG$LOGGER = LogUtils.getLogger();
-	@Shadow public List<BigGenericStack> itemsToOrder;
 	@Unique private boolean ccg$schematicPending;
 	public PortableStockTickerScreenMixin(PortableStockTickerMenu menu, Inventory playerInventory, Component title) {
 		super(menu, playerInventory, title);
@@ -86,8 +84,8 @@ public abstract class PortableStockTickerScreenMixin extends AbstractSimiContain
 		ccg$schematicPending = false;
 		List<BigItemStack> orders = ReplenishPlanner.schematicOrders(ReplenishPlanner.clipboardOf(ClientUtil.mc.player), summary);
 		if (orders.isEmpty()) return;
-		itemsToOrder.clear();
-		itemsToOrder.addAll(orders.stream().map(BigGenericStack::of).toList());
+		thiz().itemsToOrder.clear();
+		thiz().itemsToOrder.addAll(orders.stream().map(BigGenericStack::of).toList());
 		CCG$LOGGER.info("Schematic: filled {} order entries from clipboard", orders.size());
 	}
 }

@@ -13,6 +13,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 public class FanProcessingTracker {
 	private static final Map<TransportedItemStack, ItemState> ITEMS = new HashMap<>();
 	private static final Map<Integer, EntityState> ENTITIES = new HashMap<>();
@@ -39,15 +40,10 @@ public class FanProcessingTracker {
 		}
 		return state.type;
 	}
-	public static float itemRemaining(TransportedItemStack item, Level level) {
+	public static @Nullable ProcessingInfo itemInfo(TransportedItemStack item, Level level) {
 		ItemState state = ITEMS.get(item);
-		if (state == null || state.type == null || level.getGameTime() - state.lastTick > 2) return -1;
-		return item.processingTime / (float) Math.max(1, state.rate);
-	}
-	public static float itemTotal(TransportedItemStack item, Level level) {
-		ItemState state = ITEMS.get(item);
-		if (state == null || state.type == null || level.getGameTime() - state.lastTick > 2) return -1;
-		return state.total;
+		if (state == null || state.type == null || level.getGameTime() - state.lastTick > 2) return null;
+		return new ProcessingInfo(item.processingTime, state.total, Math.max(1, state.rate));
 	}
 	public static void tickEntities(Level level, AirCurrent airCurrent, List<Entity> entities) {
 		if (airCurrent.direction == null || airCurrent.maxDistance <= 0) return;
@@ -64,10 +60,11 @@ public class FanProcessingTracker {
 			FanProcessingType type = airCurrent.getTypeAt(offset);
 			if (type == null || !type.canProcess(stack, level)) continue;
 			int id = itemEntity.getId();
+			UUID uuid = itemEntity.getUUID();
 			EntityState state = ENTITIES.get(id);
-			if (state == null || state.type != type) {
+			if (state == null || !state.uuid.equals(uuid) || state.type != type) {
 				int total = processingTime(stack);
-				ENTITIES.put(id, new EntityState(type, total - 1, total, gameTime, 1));
+				ENTITIES.put(id, new EntityState(type, uuid, total - 1, total, gameTime, 1));
 				continue;
 			}
 			if (state.lastTick != gameTime) state.rate = 0;
@@ -85,19 +82,15 @@ public class FanProcessingTracker {
 		if (state == null || level.getGameTime() - state.lastTick > 2) return null;
 		return state.type;
 	}
-	public static float entityRemaining(int entityId, Level level) {
+	public static @Nullable ProcessingInfo entityInfo(int entityId, Level level) {
 		EntityState state = ENTITIES.get(entityId);
-		if (state == null || level.getGameTime() - state.lastTick > 2) return -1;
-		return state.remaining / (float) Math.max(1, state.rate);
-	}
-	public static float entityTotal(int entityId, Level level) {
-		EntityState state = ENTITIES.get(entityId);
-		if (state == null || level.getGameTime() - state.lastTick > 2) return -1;
-		return state.total;
+		if (state == null || level.getGameTime() - state.lastTick > 2) return null;
+		return new ProcessingInfo(state.remaining, state.total, Math.max(1, state.rate));
 	}
 	public static int processingTime(ItemStack stack) {
 		return AllConfigs.server().kinetics.fanProcessingTime.get() * ((stack.getCount() - 1) / 16 + 1) + 1;
 	}
+	public record ProcessingInfo(float remainingTicks, float totalTicks, int rate) {}
 	private static class ItemState {
 		private FanProcessingType type;
 		private int total;
@@ -112,12 +105,14 @@ public class FanProcessingTracker {
 	}
 	private static class EntityState {
 		private final FanProcessingType type;
+		private final UUID uuid;
 		private final int total;
 		private int remaining;
 		private int rate;
 		private long lastTick;
-		private EntityState(FanProcessingType type, int remaining, int total, long lastTick, int rate) {
+		private EntityState(FanProcessingType type, UUID uuid, int remaining, int total, long lastTick, int rate) {
 			this.type = type;
+			this.uuid = uuid;
 			this.remaining = remaining;
 			this.total = total;
 			this.lastTick = lastTick;

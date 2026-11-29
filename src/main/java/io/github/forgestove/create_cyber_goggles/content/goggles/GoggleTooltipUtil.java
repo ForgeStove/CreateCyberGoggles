@@ -36,6 +36,7 @@ import com.simibubi.create.foundation.item.TooltipHelper;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 import io.github.forgestove.create_cyber_goggles.CCG;
 import io.github.forgestove.create_cyber_goggles.compat.simulated.ExtraKineticsHelper;
+import io.github.forgestove.create_cyber_goggles.content.goggles.FanProcessingTracker.ProcessingInfo;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.data.BacktankTooltipData;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.data.BeltTooltipData;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.data.FluidTankDeltaData;
@@ -267,18 +268,18 @@ public class GoggleTooltipUtil {
 			.seconds(ChatFormatting.DARK_GRAY)
 			.forGoggles(tooltip, 1);
 	}
-	public static List<Component> fanProcessingLines(FanProcessingType type, float remaining, float total) {
-		int remainingTicks = Math.max(0, Math.round(remaining));
-		int totalTicks = Math.max(remainingTicks, Math.round(total));
+	public static List<Component> fanProcessingLines(FanProcessingType type, ProcessingInfo info) {
+		int remainingTicks = Math.max(0, Math.round(info.remainingTicks()));
+		int totalTicks = Math.max(remainingTicks, Math.round(info.totalTicks()));
 		int elapsedTicks = totalTicks - remainingTicks;
 		List<Component> lines = new ArrayList<>(3);
 		lines.add(fanTypeName(type));
-		CCGLang.of().translate("tooltip.fanProcessing.progress", ChatFormatting.GRAY)
-			.space().fraction(elapsedTicks, totalTicks).addTo(lines);
-		CCGLang.of().translate("tooltip.fanProcessing.remaining", ChatFormatting.GRAY)
-			.space()
-			.text(String.format("%.2f", remaining / 20F), ChatFormatting.GOLD)
-			.seconds(ChatFormatting.GRAY).addTo(lines);
+		CCGLang.of().translate("tooltip.progress", ChatFormatting.GRAY).fraction(elapsedTicks, totalTicks).addTo(lines);
+		CCGLang.of()
+			.translate("tooltip.leftTime", ChatFormatting.GRAY)
+			.text(String.format("%.2f", info.remainingTicks() / info.rate() / 20F), ChatFormatting.GOLD)
+			.seconds(ChatFormatting.GRAY)
+			.addTo(lines);
 		return lines;
 	}
 	private static Component fanTypeName(FanProcessingType type) {

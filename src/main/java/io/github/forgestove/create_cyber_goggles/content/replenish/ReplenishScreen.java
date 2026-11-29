@@ -1,4 +1,5 @@
 package io.github.forgestove.create_cyber_goggles.content.replenish;
+import com.demonwav.mcdev.annotations.Translatable;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.content.logistics.AddressEditBox;
@@ -6,10 +7,13 @@ import com.simibubi.create.content.logistics.BigItemStack;
 import com.simibubi.create.content.trains.schedule.DestinationSuggestions;
 import com.simibubi.create.foundation.gui.AllGuiTextures;
 import com.simibubi.create.foundation.gui.AllIcons;
+import io.github.forgestove.create_cyber_goggles.CCG;
 import io.github.forgestove.create_cyber_goggles.compat.jei.JeiTitles;
 import io.github.forgestove.create_cyber_goggles.content.replenish.ReplenishGroup.CandidateCard;
 import io.github.forgestove.create_cyber_goggles.content.replenish.ReplenishGroup.Node;
 import io.github.forgestove.create_cyber_goggles.content.replenish.ReplenishGroup.ReplenishEntry;
+import io.github.forgestove.create_cyber_goggles.content.replenish.ReplenishLayout.Row;
+import io.github.forgestove.create_cyber_goggles.content.replenish.ReplenishLayout.RowKind;
 import io.github.forgestove.create_cyber_goggles.foundation.gui.CCGAddressEditBox;
 import io.github.forgestove.create_cyber_goggles.foundation.gui.CCGGuiTextures;
 import io.github.forgestove.create_cyber_goggles.foundation.gui.ScissorArea;
@@ -30,6 +34,7 @@ import net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
@@ -37,6 +42,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
 import net.neoforged.neoforge.client.event.ScreenEvent.CharacterTyped.Pre;
 import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
@@ -98,16 +104,6 @@ public class ReplenishScreen extends AbstractSimiScreen implements ScissorArea {
 	private static Component groupName(ReplenishGroup group) {
 		return group == null ? Component.empty() : typeName(group.name());
 	}
-	@SuppressWarnings("SameParameterValue")
-	private static void drawBlueprint(GuiGraphics g, int x, int y, int cols, int rows) {
-		CCGGuiTextures.BLUEPRINT.render(
-			g,
-			x,
-			y,
-			cols * ReplenishLayout.CELL_W + ReplenishLayout.BP_PAD * 2,
-			rows * ReplenishLayout.NODE_H + ReplenishLayout.BP_PAD * 2
-		);
-	}
 	private static int outPer(Recipe<?> recipe) {
 		return ClientUtil.mc.level == null ? 1 : Math.max(1, recipe.getResultItem(ClientUtil.mc.level.registryAccess()).getCount());
 	}
@@ -120,7 +116,6 @@ public class ReplenishScreen extends AbstractSimiScreen implements ScissorArea {
 		if (count >= BigItemStack.INF) text = "+";
 		if (text.isBlank()) return;
 		AllGuiTextures numbers = AllGuiTextures.NUMBERS;
-		// 抬高 z 以盖住物品（物品画在 z=150）
 		PoseStack pose = gui.pose();
 		pose.pushPose();
 		pose.translate(0, 0, 200);
@@ -166,10 +161,8 @@ public class ReplenishScreen extends AbstractSimiScreen implements ScissorArea {
 	}
 	private static int contentW() {return contentR() - ReplenishLayout.CONTENT_L;}
 	private static int contentR() {return ReplenishLayout.CONTENT_R - ReplenishLayout.SCROLL_W - 4;}
-	/** 配方类型的本地化名：JEI 分类标题 → 命名空间.recipe.路径 → 路径。 */
 	private static Component typeName(String typeId) {
-		if (typeId == null || typeId.isBlank()) return CCGLang.translateDirect("gui.auto_replenish.uncraftable");
-		// 原版配方类型没有命名空间，需要补 minecraft: 才能匹配 JEI 分类 uid。
+		if (typeId == null || typeId.isBlank()) return autoReplenish("uncraftable");
 		String lookupKey = typeId.indexOf(':') < 0 ? "minecraft:" + typeId : typeId;
 		Component jeiTitle = JeiTitles.get(lookupKey);
 		if (jeiTitle != null) return jeiTitle;
@@ -178,6 +171,9 @@ public class ReplenishScreen extends AbstractSimiScreen implements ScissorArea {
 		String path = typeId.substring(idx + 1);
 		String key = typeId.substring(0, idx) + ".recipe." + path;
 		return Component.translatable(I18n.exists(key) ? key : path);
+	}
+	private static @NonNull MutableComponent autoReplenish(@Translatable(prefix = CCG.ID + ".gui.autoReplenish.") String path) {
+		return CCGLang.translateDirect(path);
 	}
 	private void rebuildLayout() {
 		buildSendItems();
@@ -217,8 +213,8 @@ public class ReplenishScreen extends AbstractSimiScreen implements ScissorArea {
 				windowXOffset + ReplenishLayout.ADDR_X + ReplenishLayout.ADDR_TEXT_IN,
 				windowYOffset + ReplenishLayout.BODY_TOP,
 				boxW,
-				10,
-				true);
+				10, true
+			);
 			box.setTextColor(0xFF714A40);
 			box.setTextShadow(false);
 			box.setValue(groupAddress.get(i));
@@ -312,7 +308,7 @@ public class ReplenishScreen extends AbstractSimiScreen implements ScissorArea {
 		pose.pushPose();
 		pose.translate(windowXOffset, windowYOffset, 0);
 		Font font = ClientUtil.mc.font;
-		Component title = CCGLang.translateDirect("gui.auto_replenish.title");
+		Component title = autoReplenish("title");
 		gui.drawString(font, title, (ReplenishLayout.PANEL_W - font.width(title)) / 2, 4, 0xFF4A3728, false);
 		pose.popPose();
 		scissorL = windowXOffset + ReplenishLayout.CONTENT_L;
@@ -350,14 +346,14 @@ public class ReplenishScreen extends AbstractSimiScreen implements ScissorArea {
 		pose.translate(windowXOffset, windowYOffset, 0);
 		Font font = ClientUtil.mc.font;
 		if (groups.isEmpty()) {
-			Component empty = CCGLang.translateDirect("gui.auto_replenish.empty");
+			Component empty = autoReplenish("empty");
 			gui.drawString(font, empty, (ReplenishLayout.PANEL_W - font.width(empty)) / 2, ReplenishLayout.BODY_TOP + 4, 0xFFC8B688,
 				false);
 		}
 		int viewBottom = ReplenishLayout.BODY_TOP + viewH;
 		var offset = (int) scroll;
 		var onScreen = new boolean[addrBoxes.size()];
-		for (ReplenishLayout.Row r : layout.rows()) {
+		for (Row r : layout.rows()) {
 			int top = r.y() - offset;
 			if (top + r.h() <= ReplenishLayout.BODY_TOP) continue;
 			if (top >= viewBottom) break;
@@ -416,28 +412,33 @@ public class ReplenishScreen extends AbstractSimiScreen implements ScissorArea {
 		ReplenishSender.sendAll(host, groups, groupAddress);
 		onClose();
 	}
-	private void drawGroup(GuiGraphics gui, Font font, ReplenishLayout.Row r, int top) {
+	private void drawGroup(GuiGraphics gui, Font font, Row r, int top) {
 		int gx = ReplenishLayout.CONTENT_L + ReplenishLayout.GROUP_INDENT;
 		(
 			hiddenGroups.contains(r.gi()) ? AllGuiTextures.STOCK_KEEPER_CATEGORY_HIDDEN : AllGuiTextures.STOCK_KEEPER_CATEGORY_SHOWN
 		).render(gui, gx, top + (ReplenishLayout.GROUP_H - 8) / 2);
-		// 阴影用深色右下偏移 1px 的双画法
 		Component name = groupName(groups.get(r.gi()));
 		int x = gx + 10, y = top + (ReplenishLayout.GROUP_H - 9) / 2 + 1;
 		gui.drawString(font, name, x + 1, y + 1, 0x4A2D31, false);
 		gui.drawString(font, name, x, y, 0xF8F8EC, false);
 	}
-	private void drawNode(GuiGraphics gui, ReplenishLayout.Row r, int top) {
-		boolean blocked = r.kind() == ReplenishLayout.RowKind.BLOCKED;
+	private void drawNode(GuiGraphics gui, Row r, int top) {
+		boolean blocked = r.kind() == RowKind.BLOCKED;
 		List<Node> nodes = blocked ? groups.get(r.gi()).blocked() : groups.get(r.gi()).nodes();
 		int gridTop = top;
 		if (blocked) {
-			drawSendLabel(gui, CCGLang.translateDirect("gui.auto_replenish.blocked"), top);
+			drawSendLabel(gui, autoReplenish("blocked"), top);
 			gridTop += ReplenishLayout.SEND_LABEL_H;
 		}
 		int colCount = Math.min(nodes.size(), ReplenishLayout.NODES_PER_ROW);
 		int rowCount = (nodes.size() + ReplenishLayout.NODES_PER_ROW - 1) / ReplenishLayout.NODES_PER_ROW;
-		drawBlueprint(gui, ReplenishLayout.CONTENT_L, gridTop, colCount, rowCount);
+		CCGGuiTextures.BLUEPRINT.render(
+			gui,
+			ReplenishLayout.CONTENT_L,
+			gridTop,
+			colCount * ReplenishLayout.CELL_W + ReplenishLayout.BP_PAD * 2,
+			rowCount * ReplenishLayout.NODE_H + ReplenishLayout.BP_PAD * 2
+		);
 		for (var i = 0; i < nodes.size(); i++) {
 			Node n = nodes.get(i);
 			// 无法合成时绘制目标产出
@@ -445,10 +446,7 @@ public class ReplenishScreen extends AbstractSimiScreen implements ScissorArea {
 			int totalOut = (craftTimes > 0 ? craftTimes : n.wantTimes()) * outPer(n.recipe());
 			int cellX =
 				ReplenishLayout.CONTENT_L + ReplenishLayout.BP_PAD + i % ReplenishLayout.NODES_PER_ROW * ReplenishLayout.CELL_W + 2;
-			int iconY = gridTop
-				+ ReplenishLayout.BP_PAD
-				+ i / ReplenishLayout.NODES_PER_ROW * ReplenishLayout.NODE_H
-				+ 2; // 16×16 图标在 20×20 格内居中
+			int iconY = gridTop + ReplenishLayout.BP_PAD + i / ReplenishLayout.NODES_PER_ROW * ReplenishLayout.NODE_H + 2;
 			boolean hov = hover.mouseX() >= windowXOffset + cellX
 				&& hover.mouseX() < windowXOffset + cellX + 18
 				&& hover.mouseY() >= windowYOffset + iconY
@@ -466,12 +464,12 @@ public class ReplenishScreen extends AbstractSimiScreen implements ScissorArea {
 			drawCount(gui, totalOut, cellX, iconY);
 		}
 	}
-	private void drawSend(GuiGraphics gui, ReplenishLayout.Row r, int top) {
-		drawSendLabel(gui, CCGLang.translateDirect("gui.auto_replenish.send_items"), top);
+	private void drawSend(GuiGraphics gui, Row r, int top) {
+		drawSendLabel(gui, autoReplenish("sendItems"), top);
 		drawItemBox(gui, sendItems.get(r.gi()), top + ReplenishLayout.SEND_LABEL_H);
 	}
-	private void drawMissing(GuiGraphics gui, ReplenishLayout.Row r, int top) {
-		drawSendLabel(gui, CCGLang.translateDirect("gui.auto_replenish.missing"), top);
+	private void drawMissing(GuiGraphics gui, Row r, int top) {
+		drawSendLabel(gui, autoReplenish("missing"), top);
 		drawItemBox(gui, groups.get(r.gi()).missing(), top + ReplenishLayout.SEND_LABEL_H);
 	}
 	private void drawItemBox(GuiGraphics gui, List<ItemStack> items, int blockTop) {
@@ -488,8 +486,10 @@ public class ReplenishScreen extends AbstractSimiScreen implements ScissorArea {
 			ItemStack stack = items.get(i);
 			int ix = x + i % ReplenishLayout.NODES_PER_ROW * ReplenishLayout.SEND_CELL_W;
 			int iy = blockTop + ReplenishLayout.SEND_ITEM_Y + i / ReplenishLayout.NODES_PER_ROW * ReplenishLayout.SEND_MID_H;
-			boolean hov = hover.mouseX() >= windowXOffset + ix && hover.mouseX() < windowXOffset + ix + ReplenishLayout.SEND_CELL_W
-				&& hover.mouseY() >= windowYOffset + iy && hover.mouseY() < windowYOffset + iy + ReplenishLayout.SEND_CELL_W;
+			boolean hov = hover.mouseX() >= windowXOffset + ix
+				&& hover.mouseX() < windowXOffset + ix + ReplenishLayout.SEND_CELL_W
+				&& hover.mouseY() >= windowYOffset + iy
+				&& hover.mouseY() < windowYOffset + iy + ReplenishLayout.SEND_CELL_W;
 			if (hov) {
 				PoseStack pose = gui.pose();
 				pose.pushPose();
@@ -503,13 +503,11 @@ public class ReplenishScreen extends AbstractSimiScreen implements ScissorArea {
 			drawCount(gui, stack.getCount(), ix, iy);
 		}
 	}
-	private void placeAddr(GuiGraphics gui, ReplenishLayout.Row r, int top) {
+	private void placeAddr(GuiGraphics gui, Row r, int top) {
 		CCGGuiTextures.ADDRESS.render(gui, 0, top + 2);
 		AddressEditBox box = addrBoxes.get(r.gi());
 		box.setX(windowXOffset + ReplenishLayout.ADDR_X + ReplenishLayout.ADDR_TEXT_IN);
-		// 补偿 EditBox 使用 8px 字高定位造成的偏差（实际 9px）。
 		box.setY(windowYOffset + top + (ReplenishLayout.ADDR_H - 10) / 2 + 2);
-		// 地址框在滚动内容里，下拉锚点需跟随 boxY
 		refreshSuggestionsAnchor(box);
 		if (box.getValue().isBlank() && !box.isFocused()) {
 			Font font = ClientUtil.mc.font;
@@ -520,13 +518,11 @@ public class ReplenishScreen extends AbstractSimiScreen implements ScissorArea {
 	private void refreshSuggestionsAnchor(AddressEditBox box) {
 		DestinationSuggestions suggestions = ((AddressEditBoxAccessor) box).getDestinationSuggestions();
 		if (suggestions == null) return;
-		// 列表自 yPos 向上排；顶出内容区时把 yPos 抬到框下方，列表改在框下显示。
 		var accessor = (DestinationSuggestionsAccessor) suggestions;
 		int rows = Math.min(SUGGESTION_MAX_ROWS, accessor.getCurrentSuggestions().size());
 		int listH = rows * SUGGESTION_ROW_H;
 		int anchor = box.getY() - listH < scissorT ? box.getY() + box.getHeight() + listH + 3 : box.getY();
 		int yOffset = SUGGESTION_ANCHOR_BASE_Y + anchor;
-		// 位置未变则不重建，否则 SuggestionsList 重建会把列表滚动位置重置为 0。
 		if (yOffset == accessor.getYOffset()) return;
 		accessor.setYOffset(yOffset);
 		if (box.isFocused()) suggestions.showSuggestions(false);
@@ -544,16 +540,14 @@ public class ReplenishScreen extends AbstractSimiScreen implements ScissorArea {
 		}
 		PoseStack pose = gui.pose();
 		pose.pushPose();
-		pose.translate(0, 0, 400); // 盖住物品(z=150)、数字(z=200)、配方卡(z=300)
+		pose.translate(0, 0, 400);
 		TooltipRenderUtil.renderTooltipBackground(gui, hover.popupX(), hover.popupY(), hover.popupW(), hover.popupH(), 0);
 		Recipe<?> current = hover.popup().recipe();
 		for (var i = 0; i < candidates.size(); i++) {
 			Recipe<?> recipe = candidates.get(i).holder().value();
 			int y = hover.popupY() + 3 + i * POPUP_ROW_H;
-			// 悬停行高亮，当前配方只用文字颜色区分。
 			if (i == hover.popupRow())
 				gui.fill(hover.popupX() + 3, y, hover.popupX() + hover.popupW() - 3, y + POPUP_ROW_H - 1, 0x40_FFFFFF);
-			// 当前配方金色，其余白色
 			gui.drawString(
 				font,
 				typeName(recipe.getType().toString()),
@@ -595,7 +589,6 @@ public class ReplenishScreen extends AbstractSimiScreen implements ScissorArea {
 			n.candidates().size() > 1
 		);
 	}
-	/** 配方卡：左侧原料清单，右侧箭头与产物，跟随鼠标并夹在屏幕内。 */
 	private void renderRecipeCard(
 		GuiGraphics gui,
 		int mouseX,
@@ -644,19 +637,11 @@ public class ReplenishScreen extends AbstractSimiScreen implements ScissorArea {
 		gui.renderItem(target, outX, midY - 8);
 		gui.drawString(font, outName, outX + 20, midY - 5, 0xFFFFFFFF, true);
 		drawCount(gui, totalOut, outX, midY - 8);
-		if (switchable) gui.drawString(
-			font,
-			CCGLang.translateDirect("gui.auto_replenish.switch_recipe"),
-			cardX + 4,
-			cardY + contentH,
-			0xFFAAAAAA,
-			false
-		);
+		if (switchable) gui.drawString(font, autoReplenish("switchRecipe"), cardX + 4, cardY + contentH, 0xFFAAAAAA, false);
 		pose.popPose();
 	}
 	@Override
 	public boolean mouseClicked(double mouseX, double mouseY, int button) {
-		// 点面板内应用，面板外或非左键关闭。
 		if (hover.popup() != null) {
 			List<CandidateCard> candidates = hover.popup().candidates();
 			if (button == 0
@@ -685,8 +670,8 @@ public class ReplenishScreen extends AbstractSimiScreen implements ScissorArea {
 		if (button == 0) {
 			var clamped = (int) scrollPane.scroll();
 			int iconX = windowXOffset + ReplenishLayout.CONTENT_L + ReplenishLayout.GROUP_INDENT;
-			for (ReplenishLayout.Row r : layout.rows()) {
-				if (r.kind() != ReplenishLayout.RowKind.GROUP) continue;
+			for (Row r : layout.rows()) {
+				if (r.kind() != RowKind.GROUP) continue;
 				int top = r.y() - clamped;
 				if (top < ReplenishLayout.BODY_TOP || top + ReplenishLayout.GROUP_H > ReplenishLayout.BODY_TOP + viewH) continue;
 				int iconY = windowYOffset + top + (ReplenishLayout.GROUP_H - 8) / 2;
@@ -719,15 +704,13 @@ public class ReplenishScreen extends AbstractSimiScreen implements ScissorArea {
 	}
 	@Override
 	public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-		// 下拉建议优先处理滚轮，需显式投递。
 		if (getFocused() instanceof AddressEditBox box && box.mouseScrolled(mouseX, mouseY, scrollX, scrollY)) return true;
 		if (super.mouseScrolled(mouseX, mouseY, scrollX, scrollY)) return true;
 		return scrollPane.mouseScrolled(ui, mouseX, mouseY, scrollY);
 	}
-	/** 根据新的配方选择重建整棵树并重开界面。 */
 	private void rebuildAll() {
 		var next = new ReplenishScreen(parent, host, host.ccg$buildGroups());
-		next.restoreScroll = (int) scrollPane.scroll(); // 继承当前滚动位置
+		next.restoreScroll = (int) scrollPane.scroll();
 		ClientUtil.mc.setScreen(next);
 	}
 	private void openRecipePopup(double mouseX, double mouseY) {

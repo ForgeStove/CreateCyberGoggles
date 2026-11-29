@@ -21,6 +21,7 @@ import io.github.forgestove.create_cyber_goggles.api.AutoTooltipRenderer;
 import io.github.forgestove.create_cyber_goggles.api.TooltipRenderer;
 import io.github.forgestove.create_cyber_goggles.compat.simulated.NavigationDistanceHelper;
 import io.github.forgestove.create_cyber_goggles.content.goggles.FanProcessingTracker;
+import io.github.forgestove.create_cyber_goggles.content.goggles.FanProcessingTracker.ProcessingInfo;
 import io.github.forgestove.create_cyber_goggles.content.goggles.GoggleTooltipUtil;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.TooltipComponentUtil.MarkerSplit;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientFluidEntryTooltipComponent;
@@ -98,16 +99,14 @@ public class ItemTooltip {
 		Level level = ClientUtil.mc.level;
 		if (level == null) return;
 		FanProcessingType type = null;
-		float remaining = -1;
-		float total = -1;
+		ProcessingInfo info = null;
 		if (ClientUtil.getBlockEntity() instanceof BeltBlockEntity belt) {
 			BeltInventory inventory = belt.getInventory();
 			if (inventory != null) {
 				TransportedItemStack item = inventory.getStackAtOffset(belt.index);
 				if (item != null && item.stack == stack) {
 					type = FanProcessingTracker.itemType(item, level);
-					remaining = FanProcessingTracker.itemRemaining(item, level);
-					total = FanProcessingTracker.itemTotal(item, level);
+					info = FanProcessingTracker.itemInfo(item, level);
 				}
 			}
 		} else if (ClientUtil.getBlockEntity() instanceof DepotBlockEntity depot) {
@@ -116,18 +115,16 @@ public class ItemTooltip {
 				TransportedItemStack item = ((DepotBehaviourAccessor) behaviour).getHeldItem();
 				if (item != null && item.stack == stack) {
 					type = FanProcessingTracker.itemType(item, level);
-					remaining = FanProcessingTracker.itemRemaining(item, level);
-					total = FanProcessingTracker.itemTotal(item, level);
+					info = FanProcessingTracker.itemInfo(item, level);
 				}
 			}
 		} else if (ClientUtil.getEntity() instanceof ItemEntity itemEntity && itemEntity.getItem() == stack) {
 			int id = itemEntity.getId();
 			type = FanProcessingTracker.entityType(id, level);
-			remaining = FanProcessingTracker.entityRemaining(id, level);
-			total = FanProcessingTracker.entityTotal(id, level);
+			info = FanProcessingTracker.entityInfo(id, level);
 		}
-		if (type == null || remaining <= 0) return;
-		tooltip.addAll(Math.min(1, tooltip.size()), GoggleTooltipUtil.fanProcessingLines(type, remaining, total));
+		if (type == null || info == null || info.remainingTicks() <= 0) return;
+		tooltip.addAll(Math.min(1, tooltip.size()), GoggleTooltipUtil.fanProcessingLines(type, info));
 	}
 	private static void goggles(@NotNull ItemStack stack, List<Component> tooltip) {
 		if (!CCG.config.tooltip.goggles) return;

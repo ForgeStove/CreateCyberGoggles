@@ -1,4 +1,6 @@
 package io.github.forgestove.create_cyber_goggles.content.schematic;
+import com.demonwav.mcdev.annotations.Translatable;
+import io.github.forgestove.create_cyber_goggles.CCG;
 import io.github.forgestove.create_cyber_goggles.foundation.lang.CCGLang;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
@@ -8,15 +10,14 @@ import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.client.event.ClientTickEvent.Post;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Locale;
 import java.util.concurrent.atomic.AtomicReference;
 public enum ImageActionProgress {
-	EXPORTED(1F, Type.FINAL, SchematicLang.LIGHT_GREEN),
-	EXPORT_FAILED(1F, Type.FAIL, SchematicLang.ERROR_PRIMARY),
-	RENDER_FAILED(1F, Type.FAIL, SchematicLang.ERROR_PRIMARY),
-	EXPORTING(0.8F),
-	RENDERING(0.4F),
-	BAKING(0F),
+	EXPORTED("exported", 1F, Type.FINAL, SchematicLang.LIGHT_GREEN),
+	EXPORT_FAILED("exportFailed", 1F, Type.FAIL, SchematicLang.ERROR_PRIMARY),
+	RENDER_FAILED("renderFailed", 1F, Type.FAIL, SchematicLang.ERROR_PRIMARY),
+	EXPORTING("exporting", 0.8F),
+	RENDERING("rendering", 0.4F),
+	BAKING("baking", 0F),
 	INACTIVE(0F);
 	private static final int BAR_SEGMENTS = 10;
 	private static final long LINGER_MILLIS = 1500L;
@@ -27,13 +28,24 @@ public enum ImageActionProgress {
 	public final Type type;
 	public final String messageKey;
 	ImageActionProgress(float fraction) {
-		this(fraction, Type.INTERMEDIATE, SchematicLang.LIGHT_BLUE);
+		messageKey = "";
+		this.fraction = Math.clamp(fraction, 0F, 1F);
+		barColor = SchematicLang.LIGHT_BLUE;
+		type = Type.INTERMEDIATE;
 	}
-	ImageActionProgress(float fraction, Type type, int barColor) {
+	ImageActionProgress(@Translatable(prefix = CCG.ID + ".message.actionProgress.", foldMethod = true) String messageKey, float fraction) {
+		this(messageKey, fraction, Type.INTERMEDIATE, SchematicLang.LIGHT_BLUE);
+	}
+	ImageActionProgress(
+		@Translatable(prefix = CCG.ID + ".message.actionProgress.", foldMethod = true) String messageKey,
+		float fraction,
+		Type type,
+		int barColor
+	) {
+		this.messageKey = messageKey;
 		this.fraction = Math.clamp(fraction, 0F, 1F);
 		this.barColor = barColor;
 		this.type = type;
-		messageKey = "message.action_progress." + name().toLowerCase(Locale.ENGLISH);
 	}
 	public static void start(@NotNull String fileName) {
 		PROGRESS_STATE.set(new ProgressState(BAKING, fileName));

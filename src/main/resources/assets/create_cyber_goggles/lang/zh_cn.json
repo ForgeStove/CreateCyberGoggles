@@ -360,6 +360,7 @@
 	"create_cyber_goggles.hud.forceOverlay.forceValue": "%s N",
 	"create_cyber_goggles.hud.forceOverlay.mass": "质量",
 	"create_cyber_goggles.hud.forceOverlay.massValue": "%s kpg",
+	"create_cyber_goggles.hud.forceOverlay.unnamed": "未命名结构",
 	"create_cyber_goggles.key.clickPenetrate": "穿透移动结构交互",
 	"create_cyber_goggles.key.clipboardPageScroll": "剪贴板滚轮翻页",
 	"create_cyber_goggles.key.correctionSublevel": "回正物理结构",

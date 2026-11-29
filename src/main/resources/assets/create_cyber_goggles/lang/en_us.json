@@ -360,6 +360,7 @@
 	"create_cyber_goggles.hud.forceOverlay.forceValue": "%s N",
 	"create_cyber_goggles.hud.forceOverlay.mass": "Mass",
 	"create_cyber_goggles.hud.forceOverlay.massValue": "%s kpg",
+	"create_cyber_goggles.hud.forceOverlay.unnamed": "Unnamed Structure",
 	"create_cyber_goggles.key.clickPenetrate": "Interact Through Contraptions",
 	"create_cyber_goggles.key.clipboardPageScroll": "Scroll Clipboard Page",
 	"create_cyber_goggles.key.correctionSublevel": "Correction Sublevel",

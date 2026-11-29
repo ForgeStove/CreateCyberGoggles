@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Objects;
 /**
  * HUD 提示框，显示当前目标子层级的总质量和每个力组的净力大小。
  */
@@ -33,13 +34,14 @@ public class ForceTooltipOverlay {
 	// 缓存：仅在簇数据引用或质量变化时重建行，避免每帧分配
 	private static @Nullable Map<ResourceLocation, List<Cluster>> linesSource;
 	private static double linesMass = Double.NaN;
+	private static @Nullable String linesName;
 	private static List<Component> linesCache = List.of();
 	public static void register(@NotNull RegisterGuiLayersEvent event) {
 		event.registerAbove(VanillaGuiLayers.HOTBAR, Mods.ccg.rl("force_tooltip"), ForceTooltipOverlay::render);
 	}
 	private static void render(GuiGraphics gui, DeltaTracker deltaTracker) {
 		if (!CCG.config.aeronautics.forceOverlay.hudPanelEnabled) return;
-		if (ClientUtil.shouldSuppressInfo()) return;
+		if (ClientUtil.shouldSuppressInfo() || ClientUtil.isInGUI()) return;
 		if (ClientUtil.mc.options.hideGui) return;
 		if (!ForceOverlay.hasData()) return;
 		List<Component> lines = buildLines();
@@ -49,8 +51,12 @@ public class ForceTooltipOverlay {
 	private static List<Component> buildLines() {
 		Map<ResourceLocation, List<Cluster>> clusters = ForceOverlay.smoothedClusters();
 		double mass = ForceOverlay.currentMass();
-		if (clusters == linesSource && mass == linesMass) return linesCache;
+		String name = ForceOverlay.currentTargetName();
+		if (clusters == linesSource && mass == linesMass && Objects.equals(name, linesName)) return linesCache;
 		List<Component> lines = new ArrayList<>();
+		lines.add(name == null || name.isBlank()
+			? CCGLang.translateDirect("hud.forceOverlay.unnamed").withStyle(ChatFormatting.GRAY)
+			: Component.literal(name).withStyle(ChatFormatting.WHITE));
 		lines.add(labeledLine(
 			CCGLang.translateDirect("hud.forceOverlay.mass"),
 			0xCCCCCC,
@@ -70,6 +76,7 @@ public class ForceTooltipOverlay {
 		}
 		linesSource = clusters;
 		linesMass = mass;
+		linesName = name;
 		linesCache = lines;
 		return lines;
 	}
@@ -80,7 +87,7 @@ public class ForceTooltipOverlay {
 		int lineHeight = 9 + 1;
 		var maxLine = 0;
 		for (Component line : lines) maxLine = Math.max(maxLine, font.width(line));
-		int textHeight = lines.size() * lineHeight - 1;
+		int textHeight = lines.size() * lineHeight - 2;
 		int textX = gui.guiWidth() - 4 - 3 - 1 - maxLine + offsetX;
 		int innerX1 = textX - 3;
 		int innerX2 = textX + maxLine + 3;

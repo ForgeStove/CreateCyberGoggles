@@ -3,7 +3,9 @@ import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.api.physics.force.ForceGroup;
 import dev.ryanhcode.sable.api.physics.force.ForceGroups;
 import dev.ryanhcode.sable.api.physics.force.QueuedForceGroup.PointForce;
+import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.sublevel.ClientSubLevel;
+import dev.ryanhcode.sable.sublevel.SubLevel;
 import dev.simulated_team.simulated.network.packets.contraption_diagram.RequestDiagramDataPacket;
 import io.github.forgestove.create_cyber_goggles.CCG;
 import io.github.forgestove.create_cyber_goggles.CCGConfig.Aeronautics;
@@ -34,9 +36,11 @@ import java.util.UUID;
 public class ForceOverlay {
 	private static @Nullable UUID targetSubLevelId;
 	private static @Nullable Map<ResourceLocation, List<Cluster>> smoothedClusters;
+	private static @Nullable Map<ResourceLocation, List<Cluster>> targetClusters;
 	private static double lastMass;
 	private static long lastHeartbeatTick = Long.MIN_VALUE;
 	private static long localTick;
+	private static long lastInterpolationNanos;
 	private static boolean hadData;
 	public static void tick(Post ignoredEvent) {
 		localTick++;
@@ -56,7 +60,9 @@ public class ForceOverlay {
 		if (!newTarget.equals(targetSubLevelId)) {
 			targetSubLevelId = newTarget;
 			smoothedClusters = null;
+			targetClusters = null;
 			lastMass = 0;
+			lastInterpolationNanos = 0;
 			hadData = false;
 			lastHeartbeatTick = localTick - forceOverlay.heartbeatIntervalTicks;
 		}
@@ -70,20 +76,23 @@ public class ForceOverlay {
 			Map<ForceGroup, List<PointForce>> rawForces = ForceDataCache.getLatestForces();
 			if (rawForces != null) {
 				lastMass = ForceDataCache.getLatestMass();
-				recomputeSmoothedClusters(rawForces);
+				targetClusters = clusterAll(rawForces);
 				hadData = true;
 			}
 		}
 		// 如果未及时收到心跳响应，则使旧数据过期
 		if (hadData && localTick - lastHeartbeatTick > 30) {
 			smoothedClusters = null;
+			targetClusters = null;
 			hadData = false;
 		}
 	}
 	private static void clear() {
 		targetSubLevelId = null;
 		smoothedClusters = null;
+		targetClusters = null;
 		lastMass = 0;
+		lastInterpolationNanos = 0;
 		hadData = false;
 		lastHeartbeatTick = -10;
 		ForceDataCache.clear();
@@ -98,34 +107,65 @@ public class ForceOverlay {
 		ClientSubLevel containing = Sable.HELPER.getContainingClient(blockHit.getLocation());
 		return containing != null ? containing.getUniqueId() : null;
 	}
-	private static void recomputeSmoothedClusters(
+	private static Map<ResourceLocation, List<Cluster>> clusterAll(
 		Map<ForceGroup, List<PointForce>> rawForces
 	) {
 		double angleThreshold = CCG.config.aeronautics.forceOverlay.clusterAngleRadians;
 		int maxClusters = CCG.config.aeronautics.forceOverlay.maxClustersPerGroup;
-		double alpha = CCG.config.aeronautics.forceOverlay.smoothingFactor;
 		Map<ResourceLocation, List<Cluster>> next = new Object2ObjectOpenHashMap<>();
 		for (Entry<ForceGroup, List<PointForce>> e : rawForces.entrySet()) {
 			ResourceLocation key = ForceGroups.REGISTRY.getKey(e.getKey());
 			if (key == null) continue;
 			List<PointForce> forces = e.getValue();
 			if (forces.isEmpty()) continue;
-			// 始终进行聚类——即使是单个力也能从位置混合中受益
-			List<Cluster> rawClusters = ForceClusterer.cluster(forces, angleThreshold, maxClusters);
-			if (rawClusters.isEmpty()) continue;
-			// 与之前的聚类进行混合（指数移动平均）
-			List<Cluster> prev = smoothedClusters != null ? smoothedClusters.getOrDefault(key, List.of()) : List.of();
-			if (prev.isEmpty()) next.put(key, rawClusters);
-			else next.put(key, blendClusters(rawClusters, prev, alpha));
+			List<Cluster> clusters = ForceClusterer.cluster(forces, angleThreshold, maxClusters);
+			if (!clusters.isEmpty()) next.put(key, clusters);
 		}
-		smoothedClusters = next;
+		return next;
+	}
+	private static Map<ResourceLocation, List<Cluster>> blendAll(
+		Map<ResourceLocation, List<Cluster>> current,
+		Map<ResourceLocation, List<Cluster>> target,
+		double alpha
+	) {
+		Map<ResourceLocation, List<Cluster>> next = new Object2ObjectOpenHashMap<>();
+		for (Entry<ResourceLocation, List<Cluster>> e : target.entrySet()) {
+			List<Cluster> prev = current.get(e.getKey());
+			next.put(e.getKey(), prev == null || prev.isEmpty() ? e.getValue() : blendClusters(e.getValue(), prev, alpha));
+		}
+		return next;
+	}
+	/** 渲染前每帧调用；按真实经过时间插值，而不是跟着 20 tick 的节拍跳。 */
+	public static void interpolate() {
+		if (targetClusters == null) {
+			lastInterpolationNanos = 0;
+			return;
+		}
+		long now = System.nanoTime();
+		if (smoothedClusters == null || smoothedClusters == targetClusters) {
+			smoothedClusters = targetClusters;
+			lastInterpolationNanos = now;
+			return;
+		}
+		if (lastInterpolationNanos == 0) {
+			lastInterpolationNanos = now;
+			return;
+		}
+		double dt = (now - lastInterpolationNanos) / 1.0E9;
+		lastInterpolationNanos = now;
+		if (dt <= 0) return;
+		if (dt > 0.1) dt = 0.1;
+		double factor = Math.clamp(CCG.config.aeronautics.forceOverlay.smoothingFactor, 0.0, 1.0);
+		if (factor <= 0) return;
+		double alpha = factor >= 1 ? 1 : 1 - Math.pow(1 - factor, dt * 20.0);
+		smoothedClusters = blendAll(smoothedClusters, targetClusters, alpha);
 	}
 	private static List<Cluster> blendClusters(List<Cluster> raw, List<Cluster> prev, double alpha) {
 		var used = new boolean[prev.size()];
 		List<Cluster> out = new ArrayList<>(raw.size());
 		for (Cluster n : raw) {
 			int bestIdx = -1;
-			var bestScore = 0.5; // 匹配的最小余弦相似度
+			var bestScore = -2.0; // 不设最小相似度，保证能匹配到旧簇，避免直接出现
 			for (var i = 0; i < prev.size(); i++) {
 				if (used[i]) continue;
 				Cluster p = prev.get(i);
@@ -152,6 +192,15 @@ public class ForceOverlay {
 	@Nullable
 	public static UUID currentTarget() {
 		return targetSubLevelId;
+	}
+	public static @Nullable String currentTargetName() {
+		UUID id = targetSubLevelId;
+		ClientLevel level = ClientUtil.mc.level;
+		if (id == null || level == null) return null;
+		SubLevelContainer container = SubLevelContainer.getContainer(level);
+		if (container == null) return null;
+		SubLevel subLevel = container.getSubLevel(id);
+		return subLevel == null ? null : subLevel.getName();
 	}
 	public static double currentMass() {
 		return lastMass;

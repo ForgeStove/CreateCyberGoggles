@@ -1,5 +1,4 @@
-- Fix particle rendering
-- Fix EMI compatibility
-- Improve the filter preview
-- Improve logging
-- Improve outline rendering for Encased Fans and Nozzles
+- Add fan processing tracker
+- Add tooltip for redstone inductor
+- Fix some localization issues
+- Optimize force overlay

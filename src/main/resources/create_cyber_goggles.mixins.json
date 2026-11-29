@@ -39,6 +39,7 @@
 		"compact.simulated.PhysicsStaffClientHandlerMixin",
 		"compact.simulated.ZiplineClientManagerMixin",
 		"compact.simulated.provider.PortableEngineBlockEntityMixin",
+		"compact.simulated.provider.RedstoneInductorBlockEntityMixin",
 		"compact.simulated.provider.SpringBlockEntityMixin",
 		"compact.sophisticatedcore.StorageScreenBaseMixin",
 		"goggles.AirCurrentMixin",

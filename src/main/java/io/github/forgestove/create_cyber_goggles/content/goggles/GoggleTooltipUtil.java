@@ -7,6 +7,7 @@ import com.simibubi.create.content.equipment.armor.BacktankUtil;
 import com.simibubi.create.content.fluids.FluidTransportBehaviour;
 import com.simibubi.create.content.fluids.PipeConnection;
 import com.simibubi.create.content.fluids.PipeConnection.Flow;
+import com.simibubi.create.content.fluids.hosePulley.HosePulleyBlockEntity;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import com.simibubi.create.content.kinetics.base.GeneratingKineticBlockEntity;
 import com.simibubi.create.content.kinetics.base.IRotate;
@@ -26,12 +27,14 @@ import com.simibubi.create.content.logistics.depot.DepotBehaviour;
 import com.simibubi.create.content.logistics.depot.DepotBlockEntity;
 import com.simibubi.create.content.logistics.depot.DepotItemHandler;
 import com.simibubi.create.content.logistics.redstoneRequester.RedstoneRequesterBlockEntity;
+import com.simibubi.create.content.processing.basin.BasinBlockEntity;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlockEntity;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlockEntity.FuelType;
 import com.simibubi.create.content.redstone.diodes.BrassDiodeBlockEntity;
 import com.simibubi.create.content.schematics.cannon.SchematicannonBlockEntity;
 import com.simibubi.create.content.schematics.cannon.SchematicannonBlockEntity.State;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
+import com.simibubi.create.foundation.blockEntity.behaviour.fluid.SmartFluidTankBehaviour;
 import com.simibubi.create.foundation.item.TooltipHelper;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 import io.github.forgestove.create_cyber_goggles.CCG;
@@ -39,8 +42,10 @@ import io.github.forgestove.create_cyber_goggles.compat.jei.JeiTitles;
 import io.github.forgestove.create_cyber_goggles.compat.simulated.ExtraKineticsHelper;
 import io.github.forgestove.create_cyber_goggles.content.goggles.FanProcessingTracker.ProcessingInfo;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.data.BacktankTooltipData;
+import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.data.BasinTooltipData;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.data.BeltTooltipData;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.data.FluidTankDeltaData;
+import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.data.HosePulleyTooltipData;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.data.NozzleTooltipData;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.data.PulseTooltipData;
 import io.github.forgestove.create_cyber_goggles.foundation.events.CCGKey;
@@ -66,6 +71,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.wrapper.RecipeWrapper;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -76,19 +83,17 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 public class GoggleTooltipUtil {
-	public static boolean kinetic(List<Component> tooltip, @NotNull KineticBlockEntity be, float stress, float capacity) {
+	public static boolean kinetic(List<Component> tooltip, @NotNull KineticBlockEntity be) {
 		Direction face = hoveredFace(be);
 		KineticBlockEntity extra = face == null ? null : extraKinetics(be, face);
 		KineticBlockEntity shown = extra == null ? be : extra;
 		float speed = shown.getTheoreticalSpeed();
 		if (extra == null && face != null && isShaftFace(be, face)) speed *= RotationPropagatorAccessor.callGetAxisModifier(be, face);
 		if (CCG.config.goggles.hideStaticKineticInfo && speed == 0) return false;
-		if (extra != null) {
-			if (extra instanceof GeneratingKineticBlockEntity generating) generatingKinetic(tooltip, generating);
-			var accessor = (KineticBlockEntityAccessor) extra;
-			stress = accessor.getStress();
-			capacity = accessor.getCapacity();
-		}
+		if (extra instanceof GeneratingKineticBlockEntity generating) generatingKinetic(tooltip, generating);
+		var accessor = (KineticBlockEntityAccessor) shown;
+		float stress = accessor.getStress();
+		float capacity = accessor.getCapacity();
 		LangBuilder su = CCGCreateLang.translate("generic.unit.stress");
 		if (StressImpact.isEnabled()) {
 			float stressAtBase = shown.calculateStressApplied();
@@ -339,21 +344,47 @@ public class GoggleTooltipUtil {
 		CCGLang.of().itemList(stacks, stacks.size() > 9 ? 9 : 3).forGoggles(tooltip);
 		return true;
 	}
-	public static boolean basin(
-		List<Component> tooltip,
-		@NotNull List<ItemStack> inputItems,
-		List<ItemStack> outputItems,
-		@NotNull List<FluidStack> inputFluids,
-		List<FluidStack> outputFluids,
-		List<Integer> inputCapacities,
-		List<Integer> outputCapacities
-	) {
+	public static boolean basin(List<Component> tooltip, BasinBlockEntity be) {
+		var data = (BasinTooltipData) be;
+		List<ItemStack> inputItems = collectItems(be.getInputInventory());
+		List<ItemStack> outputItems = collectItems(be.getOutputInventory());
+		var inputCapacities = new ArrayList<Integer>();
+		var outputCapacities = new ArrayList<Integer>();
+		List<FluidStack> inputFluids = collectFluids(data.ccg$getInputTank(), inputCapacities);
+		List<FluidStack> outputFluids = collectFluids(data.ccg$getOutputTank(), outputCapacities);
 		if (inputItems.isEmpty() && outputItems.isEmpty() && inputFluids.isEmpty() && outputFluids.isEmpty()) return false;
 		CCGCreateLang.translate("gui.goggles.basin_contents").forGoggles(tooltip);
 		addItems(tooltip, inputItems, CCGLang.of().translate("tooltip.inputItems", ChatFormatting.GRAY));
 		addFluids(tooltip, inputFluids, inputCapacities, CCGLang.of().translate("tooltip.inputFluids", ChatFormatting.GRAY));
 		addItems(tooltip, outputItems, CCGLang.of().translate("tooltip.outputItems", ChatFormatting.GRAY));
 		addFluids(tooltip, outputFluids, outputCapacities, CCGLang.of().translate("tooltip.outputFluids", ChatFormatting.GRAY));
+		return true;
+	}
+	private static List<ItemStack> collectItems(IItemHandler inventory) {
+		var items = new ArrayList<ItemStack>();
+		for (var slot = 0; slot < inventory.getSlots(); slot++) {
+			ItemStack stack = inventory.getStackInSlot(slot);
+			if (stack.isEmpty()) continue;
+			items.add(stack.copy());
+		}
+		return items;
+	}
+	private static List<FluidStack> collectFluids(@Nullable SmartFluidTankBehaviour tank, List<Integer> capacities) {
+		var fluids = new ArrayList<FluidStack>();
+		if (tank == null) return fluids;
+		IFluidHandler handler = tank.getCapability();
+		if (handler == null) return fluids;
+		for (var i = 0; i < handler.getTanks(); i++) {
+			FluidStack fluid = handler.getFluidInTank(i);
+			if (fluid.isEmpty()) continue;
+			fluids.add(fluid.copy());
+			capacities.add(handler.getTankCapacity(i));
+		}
+		return fluids;
+	}
+	public static boolean hosePulley(List<Component> tooltip, HosePulleyBlockEntity be) {
+		var data = (HosePulleyTooltipData) be;
+		CCGLang.of().fluidEntry(data.ccg$getTankFluid(), data.ccg$getTankCapacity()).forGoggles(tooltip);
 		return true;
 	}
 	private static void addItems(List<Component> tooltip, @NotNull List<ItemStack> items, CCGLangBuilder header) {

@@ -15,6 +15,7 @@ public enum Mods {
 	aeronautics,
 	ccg(CCG.ID),
 	create,
+	create_enchantment_industry,
 	extra_gauges,
 	fluidlogistics,
 	flywheel,

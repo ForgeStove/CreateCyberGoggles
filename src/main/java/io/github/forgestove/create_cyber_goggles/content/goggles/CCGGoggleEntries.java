@@ -1,27 +1,33 @@
 package io.github.forgestove.create_cyber_goggles.content.goggles;
 import com.simibubi.create.content.equipment.armor.BacktankBlockEntity;
+import com.simibubi.create.content.fluids.hosePulley.HosePulleyBlockEntity;
 import com.simibubi.create.content.fluids.pipes.FluidPipeBlockEntity;
 import com.simibubi.create.content.fluids.pipes.SmartFluidPipeBlockEntity;
 import com.simibubi.create.content.fluids.pipes.StraightPipeBlockEntity;
 import com.simibubi.create.content.fluids.pipes.valve.FluidValveBlockEntity;
 import com.simibubi.create.content.fluids.pump.PumpBlockEntity;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
+import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.kinetics.belt.BeltBlockEntity;
 import com.simibubi.create.content.kinetics.crusher.CrushingWheelControllerBlockEntity;
+import com.simibubi.create.content.kinetics.deployer.DeployerBlockEntity;
 import com.simibubi.create.content.kinetics.fan.EncasedFanBlockEntity;
 import com.simibubi.create.content.kinetics.fan.NozzleBlockEntity;
 import com.simibubi.create.content.kinetics.millstone.MillstoneBlockEntity;
 import com.simibubi.create.content.logistics.depot.DepotBlockEntity;
 import com.simibubi.create.content.logistics.redstoneRequester.RedstoneRequesterBlockEntity;
+import com.simibubi.create.content.processing.basin.BasinBlockEntity;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlockEntity;
 import com.simibubi.create.content.redstone.diodes.BrassDiodeBlockEntity;
 import com.simibubi.create.content.schematics.cannon.SchematicannonBlockEntity;
 import io.github.forgestove.create_cyber_goggles.api.GoggleTooltip;
+import io.github.forgestove.create_cyber_goggles.compat.enchantmentIndustry.CEIGoggleEntries;
 import io.github.forgestove.create_cyber_goggles.foundation.util.Mods;
 public class CCGGoggleEntries {
 	public static void register() {
 		GoggleTooltip.register(BlazeBurnerBlockEntity.class, Mods.ccg.rl("burner"), GoggleTooltipUtil::burner);
-		GoggleTooltip.register(RedstoneRequesterBlockEntity.class, Mods.ccg.rl("redstone_requester"), GoggleTooltipUtil::redstoneRequester);
+		GoggleTooltip.register(RedstoneRequesterBlockEntity.class, Mods.ccg.rl("redstone_requester"),
+			GoggleTooltipUtil::redstoneRequester);
 		GoggleTooltip.register(NozzleBlockEntity.class, Mods.ccg.rl("nozzle"), GoggleTooltipUtil::nozzle);
 		GoggleTooltip.register(BrassDiodeBlockEntity.class, Mods.ccg.rl("pulse"), GoggleTooltipUtil::pulse);
 		GoggleTooltip.register(
@@ -50,5 +56,16 @@ public class CCGGoggleEntries {
 			FluidTankBlockEntity.class, GoggleTooltip.NATIVE, Mods.ccg.rl("fluid_tank"),
 			GoggleTooltipUtil::fluidTank
 		);
+		GoggleTooltip.register(BasinBlockEntity.class, Mods.ccg.rl("basin"), GoggleTooltipUtil::basin);
+		GoggleTooltip.registerNative(HosePulleyBlockEntity.class);
+		GoggleTooltip.registerAfter(
+			HosePulleyBlockEntity.class,
+			GoggleTooltip.NATIVE,
+			Mods.ccg.rl("hose_pulley"),
+			GoggleTooltipUtil::hosePulley
+		);
+		GoggleTooltip.registerNative(DeployerBlockEntity.class);
+		GoggleTooltip.register(KineticBlockEntity.class, Mods.ccg.rl("kinetic"), GoggleTooltipUtil::kinetic);
+		Mods.create_enchantment_industry.executeIfInstalled(CEIGoggleEntries::register);
 	}
 }

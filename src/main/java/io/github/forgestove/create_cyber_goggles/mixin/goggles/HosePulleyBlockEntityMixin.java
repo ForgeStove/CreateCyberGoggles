@@ -1,28 +1,31 @@
 package io.github.forgestove.create_cyber_goggles.mixin.goggles;
-import com.llamalad7.mixinextras.sugar.Local;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.simibubi.create.content.fluids.hosePulley.HosePulleyBlockEntity;
 import com.simibubi.create.foundation.fluid.SmartFluidTank;
-import io.github.forgestove.create_cyber_goggles.foundation.lang.CCGLang;
+import io.github.forgestove.create_cyber_goggles.api.GoggleTooltip;
+import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.data.HosePulleyTooltipData;
+import io.github.forgestove.create_cyber_goggles.foundation.util.Self;
 import net.minecraft.network.chat.Component;
+import net.neoforged.neoforge.fluids.FluidStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.List;
 @Mixin(HosePulleyBlockEntity.class)
-public abstract class HosePulleyBlockEntityMixin {
+public abstract class HosePulleyBlockEntityMixin implements HosePulleyTooltipData, Self<HosePulleyBlockEntity> {
 	@Shadow private boolean infinite;
 	@Shadow private SmartFluidTank internalTank;
-	@Inject(method = "addToGoggleTooltip", at = @At("RETURN"), cancellable = true)
-	public void addToGoggleTooltip(
-		List<Component> tooltip,
-		boolean isPlayerSneaking,
-		CallbackInfoReturnable<Boolean> cir,
-		@Local(name = "addToGoggleTooltip") boolean addToGoggleTooltip
-	) {
-		CCGLang.of().fluidEntry(internalTank.getFluid(), internalTank.getCapacity()).forGoggles(tooltip);
-		cir.setReturnValue(addToGoggleTooltip || infinite);
+	@WrapMethod(method = "addToGoggleTooltip")
+	private boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking, Operation<Boolean> original) {
+		return GoggleTooltip.dispatch(tooltip, thiz(), isPlayerSneaking, () -> original.call(tooltip, isPlayerSneaking) || infinite);
+	}
+	@Override
+	public FluidStack ccg$getTankFluid() {
+		return internalTank.getFluid();
+	}
+	@Override
+	public int ccg$getTankCapacity() {
+		return internalTank.getCapacity();
 	}
 }

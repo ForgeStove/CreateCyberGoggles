@@ -173,8 +173,7 @@ public abstract class GoggleOverlayRendererMixin {
 			if (ClientUtil.mc.level == null) return false;
 			BlockPos blockPos = bhr.getBlockPos();
 			return ClientUtil.mc.level.getBlockEntity(blockPos) instanceof IHaveCustomOverlayIcon || ClientUtil.mc.level.getBlockState(
-					blockPos)
-				.getBlock() instanceof IProxyHoveringInformation;
+				blockPos).getBlock() instanceof IProxyHoveringInformation;
 		}
 		//放置在地面的实现目镜信息接口的实体
 		return hit instanceof EntityHitResult ehr && ehr.getEntity() instanceof IHaveCustomOverlayIcon;

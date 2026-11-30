@@ -49,8 +49,7 @@ public abstract class FactoryPanelConnectionHandlerMixin {
 		validRelocationTarget = new FactoryPanelPosition(pos, targetSlot);
 		Outliner.getInstance()
 			.showAABB("target", FactoryPanelConnectionHandler.getBB(targetState, validRelocationTarget))
-			.colored(0xeeeeee)
-			.disableLineNormals().lineWidth(1 / 16F);
+			.colored(0xeeeeee).disableLineNormals().lineWidth(1 / 16F);
 		ci.cancel();
 	}
 	@WrapMethod(
@@ -77,8 +76,7 @@ public abstract class FactoryPanelConnectionHandlerMixin {
 		FactoryPanelPosition target = validRelocationTarget;
 		HitResult hitResult = ClientUtil.mc.hitResult;
 		boolean engaged = CCG.config.goggles.betterFactoryGauge
-			&& wasRelocating
-			&& from != null && target != null && ClientUtil.mc.player != null && !ClientUtil.mc.player.isShiftKeyDown();
+			&& wasRelocating && from != null && target != null && ClientUtil.mc.player != null && !ClientUtil.mc.player.isShiftKeyDown();
 		if (!engaged) return original.call();
 		// 方向不同 + 目标已有仪表 + 目标槽空 → 直 moveTo 会因 return③ 空转，改走中转绕行，避免误转目标仪表
 		if (FactoryPanelUtil.shouldDetour(from, target)) {

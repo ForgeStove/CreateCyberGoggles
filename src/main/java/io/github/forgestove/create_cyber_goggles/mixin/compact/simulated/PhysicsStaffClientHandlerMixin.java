@@ -27,8 +27,7 @@ public abstract class PhysicsStaffClientHandlerMixin {
 		Vector3dc localAnchor = dragSession.dragLocalAnchor();
 		dragSession = new ClientDragSession(
 			subLevel,
-			localAnchor,
-			new Quaterniond(), clampDistance(ClientUtil.mc.player.getEyePosition()
+			localAnchor, new Quaterniond(), clampDistance(ClientUtil.mc.player.getEyePosition()
 				.distanceTo(subLevel.logicalPose().transformPosition(JOMLConversion.toMojang(localAnchor))))
 		);
 	}

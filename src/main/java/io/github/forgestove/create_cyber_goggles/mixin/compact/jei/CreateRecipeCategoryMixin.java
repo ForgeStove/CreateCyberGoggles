@@ -76,7 +76,9 @@ public abstract class CreateRecipeCategoryMixin<T extends Recipe<?>> implements 
 		}
 		ItemStack selected = recipe.resultPool.get((int) state[0] + 1).getStack();
 		tooltip.addAll(selected.getTooltipLines(
-			TooltipContext.EMPTY, ClientUtil.mc.player, ClientUtil.mc.options.advancedItemTooltips ? Default.ADVANCED : Default.NORMAL
+			TooltipContext.EMPTY,
+			ClientUtil.mc.player,
+			ClientUtil.mc.options.advancedItemTooltips ? Default.ADVANCED : Default.NORMAL
 		));
 		cir.setReturnValue(tooltip);
 	}

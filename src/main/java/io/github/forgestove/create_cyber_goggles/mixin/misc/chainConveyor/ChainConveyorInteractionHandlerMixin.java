@@ -26,9 +26,8 @@ public abstract class ChainConveyorInteractionHandlerMixin {
 			return;
 		}
 		ItemStack mainHandItem = ClientUtil.mc.player.getMainHandItem();
-		if (ClientUtil.getBlock(ChainConveyorBlock.class) == null || !ClientUtil.mc.player.isShiftKeyDown()
-			&& !mainHandItem.getItem().equals(Items.CHAIN)
-			&& !AllBlocks.CHAIN_CONVEYOR.isIn(mainHandItem)) cir.setReturnValue(true);
+		if (ClientUtil.getBlock(ChainConveyorBlock.class) == null || !ClientUtil.mc.player.isShiftKeyDown() && !mainHandItem.getItem()
+			.equals(Items.CHAIN) && !AllBlocks.CHAIN_CONVEYOR.isIn(mainHandItem)) cir.setReturnValue(true);
 	}
 	@WrapOperation(
 		method = "onUse",

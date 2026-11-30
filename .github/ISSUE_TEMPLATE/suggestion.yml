@@ -1,6 +1,6 @@
 name: I have a suggestion!
 description: Suggest a new feature or an improvement.
-labels: [ "Type: Feature" ]
+labels: [ "Type: Suggestion" ]
 body:
   - type: textarea
     attributes:

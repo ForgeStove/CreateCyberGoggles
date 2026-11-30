@@ -41,16 +41,18 @@ import java.util.List;
 import java.util.Map;
 @Mixin(GoggleOverlayRenderer.class)
 public abstract class GoggleOverlayRendererMixin {
-	@Unique private static final int ccg$FADE_TICKS = 24;
+	@Unique private static final float ccg$FADE_TICKS = 24;
 	@Unique private static HitResult ccg$lastHitResult;
-	@Unique private static int ccg$fadeTicks;
-	/** 本帧是否用旧目标顶替了 hitResult。与 {@link #ccg$fadeTicks} 区分：倒计时在"正看向有信息的目标"时也会被压满 */
+	@Unique private static float ccg$fadeTicks;
 	@Unique private static boolean ccg$fading;
+	@Unique private static boolean ccg$rendered;
+	@Unique private static boolean ccg$renderedLast;
 	@Unique private static int ccg$Offset;
 	@Inject(method = "renderOverlay", at = @At("HEAD"), cancellable = true)
 	private static void renderOverlay(CallbackInfo ci) {
-		OverlayManager.clearFrame(); // 帧开始清空已占用区域
-		// 计算 Goggle 让开偏移：需在世界场景同样生效，故先算再判断是否禁用（此前世界场景提前 return 导致 ccg$Offset 恒 0）
+		ccg$renderedLast = ccg$rendered;
+		ccg$rendered = false;
+		OverlayManager.clearFrame();
 		Window window = ClientUtil.mc.getWindow();
 		int goggleY = window.getGuiScaledHeight() / 2 + AllConfigs.client().overlayOffsetY.get();
 		ccg$Offset = OverlayManager.prevUpperBottom > 0 ? Math.max(0, OverlayManager.prevUpperBottom + 22 - goggleY) : 0;
@@ -147,22 +149,17 @@ public abstract class GoggleOverlayRendererMixin {
 	)
 	private static HitResult keepHitDuringFadeOut(HitResult original) {
 		if (!CCG.config.goggles.enableFadeOut) return original;
-		if (ccg$hasInfo(original)) { // 当前目标有覆盖层信息：记住它，供失焦后继续渲染
+		if (!ccg$renderedLast) ccg$fadeTicks = 0;
+		if (ccg$hasInfo(original)) {
 			ccg$lastHitResult = original;
-			ccg$fadeTicks = ccg$FADE_TICKS;
 			ccg$fading = false;
-			return original; // 淡入仍交给 Create 的 hoverTicks 驱动
+			return original;
 		}
 		if (ccg$lastHitResult != null && ccg$fadeTicks > 0) {
-			if (!ccg$fading) // 刚失焦：从当前淡化进度接续，避免淡出开始时突跳到全不透明
-				ccg$fadeTicks = Math.min(ccg$fadeTicks, GoggleOverlayRenderer.hoverTicks);
-			else ccg$fadeTicks = Math.max(0, ccg$fadeTicks - 3);
-			if (ccg$fadeTicks > 0) {
-				ccg$fading = true;
-				return ccg$lastHitResult;
-			}
-			GoggleOverlayRenderer.hoverTicks = 0; // 淡出结束，交回真实目标并从 0 重新淡入
+			ccg$fading = true;
+			return ccg$lastHitResult;
 		}
+		if (ccg$lastHitResult != null) GoggleOverlayRenderer.hoverTicks = 0;
 		ccg$lastHitResult = null;
 		ccg$fading = false;
 		return original;
@@ -175,17 +172,12 @@ public abstract class GoggleOverlayRendererMixin {
 			return ClientUtil.mc.level.getBlockEntity(blockPos) instanceof IHaveCustomOverlayIcon || ClientUtil.mc.level.getBlockState(
 				blockPos).getBlock() instanceof IProxyHoveringInformation;
 		}
-		//放置在地面的实现目镜信息接口的实体
 		return hit instanceof EntityHitResult ehr && ehr.getEntity() instanceof IHaveCustomOverlayIcon;
 	}
 	@ModifyExpressionValue(method = "renderOverlay", at = @At(value = "INVOKE", target = "Ljava/util/List;isEmpty()Z", ordinal = 1))
 	private static boolean suppressEmptyCheckDuringFadeOut(boolean original) {
 		return !CCG.config.goggles.enableFadeOut ? original : original && !ccg$isFadingOut();
 	}
-	/**
-	 * 淡出状态自持：不能用 Create 的 {@code hoverTicks} 判断（会被第三方注入扰动，普通方块上也会 +1），
-	 * 也不能只看倒计时是否被压满（正看向有信息的目标时同样是满的）
-	 */
 	@Unique
 	private static boolean ccg$isFadingOut() {
 		return CCG.config.goggles.enableFadeOut && ccg$fading;
@@ -193,12 +185,10 @@ public abstract class GoggleOverlayRendererMixin {
 	@WrapOperation(method = "renderOverlay", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;clamp(FFF)F"))
 	private static float wrapFadeClamp(float value, float min, float max, Operation<Float> original) {
 		if (!CCG.config.goggles.enableFadeOut) return original.call(value, min, max);
-		if (ccg$isFadingOut()) {
-			// 淡出期间 Create 看到的仍是旧目标，它的 hoverTicks 会一直涨，淡化值改由我们的倒计时直接给出
-			GoggleOverlayRenderer.hoverTicks = ccg$fadeTicks;
-			return Mth.clamp(ccg$fadeTicks / (float) ccg$FADE_TICKS, min, max);
-		}
-		if (GoggleOverlayRenderer.hoverTicks > ccg$FADE_TICKS) GoggleOverlayRenderer.hoverTicks = ccg$FADE_TICKS;
-		return original.call(value, min, max);
+		float deltaTicks = ClientUtil.getRealtimeDeltaTicks();
+		ccg$fadeTicks = ccg$fading ? Math.max(0, ccg$fadeTicks - deltaTicks * 9) : Math.min(ccg$FADE_TICKS,
+			ccg$fadeTicks + deltaTicks * 3);
+		ccg$rendered = true;
+		return Mth.clamp(ccg$fadeTicks / ccg$FADE_TICKS, min, max);
 	}
 }

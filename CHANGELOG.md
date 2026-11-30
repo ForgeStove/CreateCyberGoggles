@@ -1,4 +1,4 @@
-- Add fan processing tracker
-- Add tooltip for redstone inductor
-- Fix some localization issues
-- Optimize force overlay
+- Fix #117
+- New Crowdin translations by GitHub Action
+- Unified registry architecture
+- Fix fade-in and fade-out animations for time calculations

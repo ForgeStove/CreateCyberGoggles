@@ -57,6 +57,6 @@ public abstract class BacktankBlockEntityMixin extends KineticBlockEntity
 	}
 	@ModifyVariable(method = "read", at = @At("STORE"), name = "prev")
 	private int modifyPrev(int prev) {
-		return ccg$prevAirLevel;
+		return CCG.config.goggles.enhancedInfo ? ccg$prevAirLevel : prev;
 	}
 }

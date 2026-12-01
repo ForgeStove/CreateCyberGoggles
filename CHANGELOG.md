@@ -1,4 +1,1 @@
-- Fix #117
-- New Crowdin translations by GitHub Action
-- Unified registry architecture
-- Fix fade-in and fade-out animations for time calculations
+- Update icon, credited by YaTangDragon, 追逐怪物

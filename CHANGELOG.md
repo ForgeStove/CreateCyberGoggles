@@ -1,1 +1,1 @@
-- Update icon, credited by YaTangDragon, 追逐怪物
+- Optimize leftClickFastDismantle

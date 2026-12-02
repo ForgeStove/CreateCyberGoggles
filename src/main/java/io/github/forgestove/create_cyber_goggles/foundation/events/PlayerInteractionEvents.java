@@ -33,26 +33,61 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ClientTickEvent.Pre;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.LeftClickBlock;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 public class PlayerInteractionEvents {
-	private static long lastDismantleTime, dismantleDelay = 10;
+	private static final int DISMANTLE_COOLDOWN_START_TICKS = 5;
+	private static final int DISMANTLE_COOLDOWN_MIN_TICKS = 1;
+	private static final int DISMANTLE_RAMP_TICKS = 10;
+	private static final double DISMANTLE_DISTANCE = 1.0;
+	private static final long PENDING_REMOVAL_TIMEOUT_MS = 1000;
+	private static final Map<BlockPos, Long> pendingRemovals = new HashMap<>();
+	private static int attackHoldTicks;
+	private static int dismantleCooldown;
+	private static double dismantleDistanceCredit;
+	private static Vec3 lastPlayerPos;
 	private static long lastTick;
 	private static boolean isShiftKeyDown;
 	public static void tick(Pre ignoredEvent) {
-		wrench();
+		prunePendingRemovals();
+		if (dismantleCooldown > 0) dismantleCooldown--;
+		trackDismantleInput();
 		encasedCogWheel();
 		enacesdPipe();
 		chassis();
 		tableCloth();
 		ItemSwapUtil.tick();
 	}
-	private static void wrench() {
-		if (dismantleDelay < 10) dismantleDelay++;
+	private static void prunePendingRemovals() {
+		if (pendingRemovals.isEmpty()) return;
+		Level level = ClientUtil.mc.level;
+		if (level == null) {
+			pendingRemovals.clear();
+			return;
+		}
+		long now = System.currentTimeMillis();
+		pendingRemovals.entrySet()
+			.removeIf(entry -> now - entry.getValue() > PENDING_REMOVAL_TIMEOUT_MS || level.getBlockState(entry.getKey()).isAir());
+	}
+	private static void trackDismantleInput() {
+		LocalPlayer player = ClientUtil.mc.player;
+		if (player == null || !ClientUtil.mc.options.keyAttack.isDown()) {
+			attackHoldTicks = 0;
+			lastPlayerPos = null;
+			dismantleDistanceCredit = 0;
+			return;
+		}
+		attackHoldTicks++;
+		Vec3 pos = player.position();
+		if (lastPlayerPos != null) dismantleDistanceCredit += pos.distanceTo(lastPlayerPos);
+		lastPlayerPos = pos;
 	}
 	private static void encasedCogWheel() {
 		if (!CCG.config.misc.wrench.betterEncasedCogwheel) return;
@@ -105,9 +140,6 @@ public class PlayerInteractionEvents {
 	}
 	private static void wrench(LeftClickBlock event) {
 		if (!CCG.config.misc.wrench.leftClickFastDismantle) return;
-		if (dismantleDelay > 0) dismantleDelay--;
-		boolean canDismantle = System.currentTimeMillis() - lastDismantleTime > dismantleDelay * 20;
-		if (!canDismantle) return;
 		LeftClickBlock.Action action = event.getAction();
 		if (!(action == LeftClickBlock.Action.START || action == LeftClickBlock.Action.CLIENT_HOLD)) return;
 		LocalPlayer player = ClientUtil.mc.player;
@@ -122,13 +154,20 @@ public class PlayerInteractionEvents {
 		if (!(block instanceof IWrenchable || AllBlockTags.WRENCH_PICKUP.matches(state))) return;
 		BlockHitResult result = ClientUtil.getBlockHitResult();
 		if (result == null) return;
+		event.setCanceled(true);
+		if (pendingRemovals.containsKey(pos)) return;
+		if (!MouseInputEvents.consumeClick() && dismantleCooldown > 0 && dismantleDistanceCredit < DISMANTLE_DISTANCE) return;
+		boolean sneaking = player.isShiftKeyDown();
 		ClientUtil.sendAction(Action.PRESS_SHIFT_KEY);
 		isShiftKeyDown = true;
 		ClientUtil.mc.gameMode.useItemOn(player, handWithWrench, result);
-		ClientUtil.sendAction(Action.RELEASE_SHIFT_KEY);
 		isShiftKeyDown = false;
-		lastDismantleTime = System.currentTimeMillis();
-		event.setCanceled(true);
+		ClientUtil.sendAction(sneaking ? Action.PRESS_SHIFT_KEY : Action.RELEASE_SHIFT_KEY);
+		if (dismantleDistanceCredit >= DISMANTLE_DISTANCE) dismantleDistanceCredit -= DISMANTLE_DISTANCE;
+		else dismantleDistanceCredit = 0;
+		dismantleCooldown = Math.max(DISMANTLE_COOLDOWN_MIN_TICKS,
+			DISMANTLE_COOLDOWN_START_TICKS - attackHoldTicks / DISMANTLE_RAMP_TICKS);
+		pendingRemovals.put(pos.immutable(), System.currentTimeMillis());
 	}
 	public static void rightClick(RightClickBlock event) {
 		if (CommonUtil.isServer()) return;
@@ -142,7 +181,9 @@ public class PlayerInteractionEvents {
 		BlockPos pos = event.getPos();
 		BlockState state = event.getLevel().getBlockState(pos);
 		if (!(state.getBlock() instanceof EncasedPipeBlock)
-			|| event.getHand() != InteractionHand.MAIN_HAND || ClientUtil.mc.player == null || ClientUtil.hasItemInHand()) return;
+			|| event.getHand() != InteractionHand.MAIN_HAND
+			|| ClientUtil.mc.player == null
+			|| ClientUtil.hasItemInHand()) return;
 		Direction clickedFace = event.getHitVec().getDirection();
 		if (CCGKey.interactOpposite.isDown()) clickedFace = clickedFace.getOpposite();
 		BooleanProperty booleanProperty = EncasedPipeBlock.FACING_TO_PROPERTY_MAP.get(clickedFace);
@@ -154,7 +195,9 @@ public class PlayerInteractionEvents {
 		BlockPos pos = event.getPos();
 		BlockState state = event.getLevel().getBlockState(pos);
 		if (!(state.getBlock() instanceof EncasedCogwheelBlock)
-			|| event.getHand() != InteractionHand.MAIN_HAND || ClientUtil.mc.player == null || ClientUtil.hasItemInHand()) return;
+			|| event.getHand() != InteractionHand.MAIN_HAND
+			|| ClientUtil.mc.player == null
+			|| ClientUtil.hasItemInHand()) return;
 		Direction clickedFace = event.getHitVec().getDirection();
 		if (CCGKey.interactOpposite.isDown()) clickedFace = clickedFace.getOpposite();
 		Axis axis = state.getValue(RotatedPillarBlock.AXIS);

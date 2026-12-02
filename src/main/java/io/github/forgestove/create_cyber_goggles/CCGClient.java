@@ -26,6 +26,7 @@ import io.github.forgestove.create_cyber_goggles.foundation.events.CCGKey;
 import io.github.forgestove.create_cyber_goggles.foundation.events.ConfigResourcePackEvents;
 import io.github.forgestove.create_cyber_goggles.foundation.events.ContraptionRotationEvents;
 import io.github.forgestove.create_cyber_goggles.foundation.events.KeyInputEvents;
+import io.github.forgestove.create_cyber_goggles.foundation.events.MouseInputEvents;
 import io.github.forgestove.create_cyber_goggles.foundation.events.PlayerInteractionEvents;
 import io.github.forgestove.create_cyber_goggles.foundation.util.CatnipConfigLocalization;
 import io.github.forgestove.create_cyber_goggles.foundation.util.Mods;
@@ -56,6 +57,8 @@ public class CCGClient {
 		IEventBus game = NeoForge.EVENT_BUS;
 		game.addListener(KeyInputEvents::key);
 		game.addListener(KeyInputEvents::mouseScroll);
+		game.addListener(MouseInputEvents::tick);
+		game.addListener(MouseInputEvents::mouseButton);
 		game.addListener(PlayerInteractionEvents::leftClick);
 		game.addListener(PlayerInteractionEvents::rightClick);
 		game.addListener(PlayerInteractionEvents::tick);

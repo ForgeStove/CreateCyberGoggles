@@ -14,88 +14,75 @@ import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.EnumMap;
-import java.util.LinkedHashMap;
-import java.util.Map;
-import java.util.Map.Entry;
+import java.util.function.Supplier;
 public class ItemSwapUtil {
-	/** -2 = 快捷栏选择, -1 = 创造模式销毁, >=0 = 背包交换原点 */
-	public static final int HOTBAR_SELECT = -2;
-	public static final int LOCAL_SPAWN = -3;
-	private static final EnumMap<CCGKey, Boolean> wasDown = new EnumMap<>(CCGKey.class);
-	public static boolean swapped;
-	public static int swappedOriginSlot = -1;
-	public static int swappedHandSlot = -1;
+	private static final EnumMap<ItemBehavior, Boolean> wasDown = new EnumMap<>(ItemBehavior.class);
 	public static ItemStack preSwapMainHand = ItemStack.EMPTY;
+	private static SwapOrigin swapOrigin = SwapOrigin.NONE;
+	private static int swapOriginSlot;
+	private static int swappedHandSlot;
 	public static void tick() {
 		if (ClientUtil.mc.screen != null) return;
 		LocalPlayer player = ClientUtil.mc.player;
 		if (player == null) return;
 		Inventory inventory = player.getInventory();
-		CCGKey pressedKey = null;
+		ItemBehavior pressed = null;
 		var anyHotkeyHeld = false;
-		for (Entry<CCGKey, ItemStack> entry : getHotkeyItems().entrySet()) {
-			CCGKey key = entry.getKey();
-			boolean isDown = key.isDown();
+		for (ItemBehavior behavior : ItemBehavior.values()) {
+			if (!behavior.isAvailable()) continue;
+			boolean isDown = behavior.key.isDown();
 			if (isDown) anyHotkeyHeld = true;
-			Boolean prevDown = wasDown.getOrDefault(key, false);
-			wasDown.put(key, isDown);
-			if (isDown && !prevDown) pressedKey = key;
+			Boolean prevDown = wasDown.getOrDefault(behavior, false);
+			wasDown.put(behavior, isDown);
+			if (isDown && !prevDown) pressed = behavior;
 		}
-		if (pressedKey != null) {
-			if (swapped) releaseSwap(inventory);
-			pressSwap(getHotkeyItems().get(pressedKey), player.isCreative(), inventory);
-		} else if (swapped && !anyHotkeyHeld) releaseSwap(inventory);
-	}
-	private static Map<CCGKey, ItemStack> getHotkeyItems() {
-		LinkedHashMap<CCGKey, ItemStack> items = getDefaultItems();
-		var result = new LinkedHashMap<CCGKey, ItemStack>();
-		for (Entry<CCGKey, ItemStack> entry : items.entrySet()) {
-			CCGKey key = entry.getKey();
-			ItemStack stack = entry.getValue();
-			if (key != null && !stack.isEmpty()) result.put(key, stack);
-		}
-		return result;
+		if (pressed != null) {
+			if (swapOrigin != SwapOrigin.NONE) releaseSwap(inventory);
+			pressSwap(pressed, player.isCreative(), inventory);
+		} else if (swapOrigin != SwapOrigin.NONE && !anyHotkeyHeld) releaseSwap(inventory);
 	}
 	private static void releaseSwap(Inventory inventory) {
-		if (swappedOriginSlot == HOTBAR_SELECT) {
-			// 快捷栏选择 —— 通过数据包恢复（完全同步）
-			inventory.selected = swappedHandSlot;
-			if (ClientUtil.mc.player != null) ClientUtil.mc.player.connection.send(new ServerboundSetCarriedItemPacket(swappedHandSlot));
-		} else if (swappedOriginSlot >= 0) {
-			// 背包交换 —— 通过容器点击数据包换回（完全同步）
-			LocalPlayer player = ClientUtil.mc.player;
-			if (player != null) {
-				AbstractContainerMenu container = player.containerMenu;
-				ItemStack currentMainHand = inventory.getItem(swappedHandSlot);
-				var changedSlots = new Int2ObjectOpenHashMap<ItemStack>();
-				changedSlots.put(swappedOriginSlot, currentMainHand);
-				changedSlots.put(36 + swappedHandSlot, preSwapMainHand);
-				player.connection.send(new ServerboundContainerClickPacket(
-					container.containerId,
-					container.getStateId(),
-					swappedOriginSlot,
-					swappedHandSlot,
-					ClickType.SWAP,
-					ItemStack.EMPTY,
-					changedSlots
-				));
+		if (swapOrigin == SwapOrigin.NONE) return;
+		switch (swapOrigin) {
+			case HOTBAR -> {
+				inventory.selected = swappedHandSlot;
+				if (ClientUtil.mc.player != null)
+					ClientUtil.mc.player.connection.send(new ServerboundSetCarriedItemPacket(swappedHandSlot));
 			}
-			ItemStack currentMainHand = inventory.getItem(swappedHandSlot);
-			inventory.setItem(swappedHandSlot, preSwapMainHand);
-			inventory.setItem(swappedOriginSlot, currentMainHand);
-		} else if (swappedOriginSlot == LOCAL_SPAWN) // 本地生成 —— 恢复原始物品（仅客户端）
-			inventory.setItem(swappedHandSlot, preSwapMainHand);
-		else { // 创造模式 —— 本地与服务器同时恢复
-			inventory.setItem(swappedHandSlot, preSwapMainHand.copy());
-			if (ClientUtil.mc.gameMode != null) ClientUtil.mc.gameMode.handleCreativeModeItemAdd(preSwapMainHand, 36 + swappedHandSlot);
+			case INVENTORY -> {
+				LocalPlayer player = ClientUtil.mc.player;
+				if (player != null) {
+					AbstractContainerMenu container = player.containerMenu;
+					ItemStack currentMainHand = inventory.getItem(swappedHandSlot);
+					var changedSlots = new Int2ObjectOpenHashMap<ItemStack>();
+					changedSlots.put(swapOriginSlot, currentMainHand);
+					changedSlots.put(36 + swappedHandSlot, preSwapMainHand);
+					player.connection.send(new ServerboundContainerClickPacket(
+						container.containerId,
+						container.getStateId(),
+						swapOriginSlot,
+						swappedHandSlot,
+						ClickType.SWAP,
+						ItemStack.EMPTY,
+						changedSlots
+					));
+				}
+				ItemStack currentMainHand = inventory.getItem(swappedHandSlot);
+				inventory.setItem(swappedHandSlot, preSwapMainHand);
+				inventory.setItem(swapOriginSlot, currentMainHand);
+			}
+			case LOCAL_SPAWN -> inventory.setItem(swappedHandSlot, preSwapMainHand);
+			case CREATIVE -> {
+				inventory.setItem(swappedHandSlot, preSwapMainHand.copy());
+				if (ClientUtil.mc.gameMode != null) ClientUtil.mc.gameMode.handleCreativeModeItemAdd(preSwapMainHand,
+					36 + swappedHandSlot);
+			}
 		}
-		// 通过数据包恢复
-		swapped = false;
-		swappedOriginSlot = -1;
-		swappedHandSlot = -1;
+		swapOrigin = SwapOrigin.NONE;
 		preSwapMainHand = ItemStack.EMPTY;
 	}
-	private static void pressSwap(ItemStack target, boolean isCreative, Inventory inventory) {
+	private static void pressSwap(ItemBehavior behavior, boolean isCreative, Inventory inventory) {
+		ItemStack target = behavior.createStack();
 		int handSlot = inventory.selected;
 		ItemStack current = inventory.getItem(handSlot);
 		if (ItemStack.isSameItemSameComponents(current, target)) return;
@@ -103,17 +90,14 @@ public class ItemSwapUtil {
 		if (ItemStack.isSameItemSameComponents(offhand, target)) return;
 		preSwapMainHand = current;
 		swappedHandSlot = handSlot;
-		// 1) 快捷栏 —— 通过数据包选择
 		for (var i = 0; i < 9; i++) {
 			if (i == handSlot) continue;
 			if (!ItemStack.isSameItemSameComponents(inventory.getItem(i), target)) continue;
 			if (ClientUtil.mc.player != null) ClientUtil.mc.player.connection.send(new ServerboundSetCarriedItemPacket(i));
 			inventory.selected = i;
-			swappedOriginSlot = HOTBAR_SELECT;
-			swapped = true;
+			swapOrigin = SwapOrigin.HOTBAR;
 			return;
 		}
-		// 2) 主背包 —— 通过容器点击数据包交换
 		for (var i = 9; i < inventory.items.size(); i++) {
 			if (!ItemStack.isSameItemSameComponents(inventory.getItem(i), target)) continue;
 			LocalPlayer player = ClientUtil.mc.player;
@@ -135,24 +119,52 @@ public class ItemSwapUtil {
 			}
 			inventory.setItem(handSlot, inventory.getItem(i));
 			inventory.setItem(i, preSwapMainHand);
-			swappedOriginSlot = i;
-			swapped = true;
+			swapOriginSlot = i;
+			swapOrigin = SwapOrigin.INVENTORY;
 			return;
 		}
-		// 3) 背包中未找到
-		if (!isCreative || ClientUtil.mc.gameMode == null) return;
-		swapped = true;
-		inventory.setItem(handSlot, target.copy());
-		ClientUtil.mc.gameMode.handleCreativeModeItemAdd(target, 36 + handSlot);
+		if (isCreative && ClientUtil.mc.gameMode != null) {
+			swapOrigin = SwapOrigin.CREATIVE;
+			inventory.setItem(handSlot, target.copy());
+			ClientUtil.mc.gameMode.handleCreativeModeItemAdd(target, 36 + handSlot);
+		} else if (behavior.localSpawn) {
+			swapOrigin = SwapOrigin.LOCAL_SPAWN;
+			inventory.setItem(handSlot, target.copy());
+		}
 	}
-	private static LinkedHashMap<CCGKey, ItemStack> getDefaultItems() {
-		var items = new LinkedHashMap<CCGKey, ItemStack>();
-		items.put(CCGKey.useSchematic, AllItems.SCHEMATIC_AND_QUILL.asStack());
-		items.put(CCGKey.showSuperGlue, AllItems.SUPER_GLUE.asStack());
-		Mods.simulated.executeIfInstalled(() -> {
-			items.put(CCGKey.usePhysicsStaff, SimItems.PHYSICS_STAFF.asStack());
-			items.put(CCGKey.showHoneyGlue, SimItems.HONEY_GLUE.asStack());
-		});
-		return items;
+	public enum SwapOrigin {
+		NONE,
+		CREATIVE,
+		HOTBAR,
+		INVENTORY,
+		LOCAL_SPAWN
+	}
+	@SuppressWarnings("Convert2MethodRef")
+	public enum ItemBehavior {
+		// 用 lambda 而不是方法引用，方法引用在枚举初始化时就会解析物品类
+		USE_SCHEMATIC(CCGKey.useSchematic, true, () -> AllItems.SCHEMATIC_AND_QUILL.asStack()),
+		SHOW_SUPER_GLUE(CCGKey.showSuperGlue, true, () -> AllItems.SUPER_GLUE.asStack()),
+		USE_PHYSICS_STAFF(CCGKey.usePhysicsStaff, Mods.simulated, false, () -> SimItems.PHYSICS_STAFF.asStack()),
+		SHOW_HONEY_GLUE(CCGKey.showHoneyGlue, Mods.simulated, true, () -> SimItems.HONEY_GLUE.asStack());
+		private final CCGKey key;
+		private final Mods requiredMod;
+		// 生存模式下找不到该物品时，是否在本地临时生成，松键后还原
+		private final boolean localSpawn;
+		private final Supplier<ItemStack> stack;
+		ItemBehavior(CCGKey key, boolean localSpawn, Supplier<ItemStack> stack) {
+			this(key, null, localSpawn, stack);
+		}
+		ItemBehavior(CCGKey key, Mods requiredMod, boolean localSpawn, Supplier<ItemStack> stack) {
+			this.key = key;
+			this.requiredMod = requiredMod;
+			this.localSpawn = localSpawn;
+			this.stack = stack;
+		}
+		public boolean isAvailable() {
+			return requiredMod == null || requiredMod.isLoaded();
+		}
+		public ItemStack createStack() {
+			return stack.get();
+		}
 	}
 }

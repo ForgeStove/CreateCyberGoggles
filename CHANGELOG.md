@@ -1,1 +1,1 @@
-- Fix item swap
+- Add compact for JustEnoughCharacters

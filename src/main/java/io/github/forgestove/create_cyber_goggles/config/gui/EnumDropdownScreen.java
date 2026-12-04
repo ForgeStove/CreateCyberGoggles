@@ -14,7 +14,9 @@ import org.jspecify.annotations.NonNull;
 
 import java.awt.Rectangle;
 import java.util.Arrays;
-import java.util.function.*;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.function.Supplier;
 public final class EnumDropdownScreen extends Screen {
 	private static final int GAP = ConfigEntry.GAP, HEIGHT = ConfigEntry.HEIGHT, SCROLLBAR_WIDTH = HEIGHT / 4;
 	private final Enum<?>[] values;
@@ -57,11 +59,6 @@ public final class EnumDropdownScreen extends Screen {
 		width = parentScreen.width;
 		height = parentScreen.height;
 		if (smoothScrool != null) smoothScrool.sync();
-	}
-	@Override
-	public void resize(int width, int height) {
-		parentScreen.resize(width, height);
-		update(height);
 	}
 	@Override
 	public void extractRenderState(@NotNull GuiGraphicsExtractor gui, int mouseX, int mouseY, float delta) {
@@ -110,6 +107,11 @@ public final class EnumDropdownScreen extends Screen {
 		);
 	}
 	@Override
+	public void resize(int width, int height) {
+		parentScreen.resize(width, height);
+		update(height);
+	}
+	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean bl) {
 		var mouseX = event.x();
 		var mouseY = event.y();
@@ -139,15 +141,15 @@ public final class EnumDropdownScreen extends Screen {
 		return super.mouseClicked(event, bl);
 	}
 	@Override
+	public boolean mouseReleased(@NonNull MouseButtonEvent event) {
+		draggingScrollbar = false;
+		return super.mouseReleased(event);
+	}
+	@Override
 	public boolean mouseDragged(@NonNull MouseButtonEvent event, double dragX, double dragY) {
 		if (!draggingScrollbar) return super.mouseDragged(event, dragX, dragY);
 		updateScrollFromMouse(event.y());
 		return true;
-	}
-	@Override
-	public boolean mouseReleased(@NonNull MouseButtonEvent event) {
-		draggingScrollbar = false;
-		return super.mouseReleased(event);
 	}
 	@Override
 	public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double vertical) {

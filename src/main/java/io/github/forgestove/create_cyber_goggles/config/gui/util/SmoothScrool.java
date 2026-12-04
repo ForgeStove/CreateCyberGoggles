@@ -1,7 +1,8 @@
 package io.github.forgestove.create_cyber_goggles.config.gui.util;
 import net.minecraft.util.Mth;
 
-import java.util.function.*;
+import java.util.function.DoubleConsumer;
+import java.util.function.Supplier;
 public class SmoothScrool {
 	private final DoubleConsumer scrollSetter;
 	private final Supplier<Double> scrollGetter;

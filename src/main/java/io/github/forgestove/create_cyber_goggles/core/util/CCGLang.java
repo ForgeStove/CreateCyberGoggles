@@ -9,9 +9,11 @@ import io.github.forgestove.create_cyber_goggles.core.factory.ClientItemListTool
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
-import org.jetbrains.annotations.*;
+import org.jetbrains.annotations.Contract;
+import org.jetbrains.annotations.NotNull;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.stream.Collectors;
 @SuppressWarnings("unused")
 public class CCGLang {

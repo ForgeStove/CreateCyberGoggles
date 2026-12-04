@@ -2,11 +2,13 @@ package io.github.forgestove.create_cyber_goggles.mixin.provider;
 import com.zurrtum.create.content.kinetics.chainConveyor.ChainConveyorBlockEntity;
 import com.zurrtum.create.content.logistics.packagePort.PackagePortBlockEntity;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
-import io.github.forgestove.create_cyber_goggles.core.api.*;
+import io.github.forgestove.create_cyber_goggles.core.api.OutlineRenderable;
+import io.github.forgestove.create_cyber_goggles.core.api.Self;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.*;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 
 import static io.github.forgestove.create_cyber_goggles.core.util.CCGUtil.outliner;

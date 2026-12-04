@@ -1,11 +1,13 @@
 package io.github.forgestove.create_cyber_goggles.config.gui.entry;
-import io.github.forgestove.create_cyber_goggles.config.gui.*;
+import io.github.forgestove.create_cyber_goggles.config.gui.ConfigCategoryTab;
+import io.github.forgestove.create_cyber_goggles.config.gui.ConfigEditBox;
 import io.github.forgestove.create_cyber_goggles.config.tree.ValueConfigNode;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.function.*;
+import java.util.function.Function;
+import java.util.function.Predicate;
 public abstract class GenericValueConfigEntry<C, V> extends ValueConfigEntry<C, V> {
 	private final ConfigEditBox inputField;
 	private final Function<String, V> parser;
@@ -30,23 +32,6 @@ public abstract class GenericValueConfigEntry<C, V> extends ValueConfigEntry<C, 
 		return string.isEmpty() || string.equals("-");
 	}
 	@Override
-	public void refresh() {
-		var hasError = hasParseError || valueNode.validate(tab.getConfig()) != null;
-		if (!hasError) {
-			var valueStr = getValue().toString();
-			if (!isZero(inputField.getValue()) && !inputField.getValue().equals(valueStr)) {
-				updatingFromCode = true;
-				inputField.setValue(valueStr);
-				updatingFromCode = false;
-			}
-			inputField.setTextColor(EditBox.DEFAULT_TEXT_COLOR);
-		} else inputField.setTextColor(0xFF5555);
-		super.refresh();
-		if (!hasParseError) return;
-		resetButton.active = true;
-		undoButton.active = true;
-	}
-	@Override
 	public void resetToDefault() {
 		hasParseError = false;
 		valueNode.resetToDefault();
@@ -64,6 +49,27 @@ public abstract class GenericValueConfigEntry<C, V> extends ValueConfigEntry<C, 
 		updatingFromCode = false;
 		tab.getScreen().refresh();
 	}
+	@Override
+	public void refresh() {
+		var hasError = hasParseError || valueNode.validate(tab.getConfig()) != null;
+		if (!hasError) {
+			var valueStr = getValue().toString();
+			if (!isZero(inputField.getValue()) && !inputField.getValue().equals(valueStr)) {
+				updatingFromCode = true;
+				inputField.setValue(valueStr);
+				updatingFromCode = false;
+			}
+			inputField.setTextColor(EditBox.DEFAULT_TEXT_COLOR);
+		} else inputField.setTextColor(0xFF5555);
+		super.refresh();
+		if (!hasParseError) return;
+		resetButton.active = true;
+		undoButton.active = true;
+	}
+	@Override
+	public boolean hasError() {
+		return hasParseError || super.hasError();
+	}
 	private void onInputChange(String value) {
 		if (updatingFromCode) return;
 		if (!validator.test(value)) {
@@ -78,10 +84,6 @@ public abstract class GenericValueConfigEntry<C, V> extends ValueConfigEntry<C, 
 			hasParseError = true;
 		}
 		tab.getScreen().refresh();
-	}
-	@Override
-	public boolean hasError() {
-		return hasParseError || super.hasError();
 	}
 	@Override
 	public void extractContent(@NotNull GuiGraphicsExtractor gui, int mouseX, int mouseY, boolean hovered, float delta) {

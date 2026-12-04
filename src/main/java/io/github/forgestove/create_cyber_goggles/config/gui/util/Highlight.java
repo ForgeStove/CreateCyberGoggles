@@ -2,7 +2,8 @@ package io.github.forgestove.create_cyber_goggles.config.gui.util;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.Mth;
 
-import java.util.function.*;
+import java.util.function.IntSupplier;
+import java.util.function.IntUnaryOperator;
 public class Highlight {
 	private final IntSupplier indexSupplier;
 	private final IntUnaryOperator rowTopGetter;

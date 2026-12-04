@@ -1,6 +1,8 @@
 package io.github.forgestove.create_cyber_goggles.mixin.wrench;
-import com.llamalad7.mixinextras.injector.wrapoperation.*;
-import com.zurrtum.create.client.foundation.blockEntity.behaviour.*;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.ValueSettingsBehaviour;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.ValueSettingsInputHandler;
 import io.github.forgestove.create_cyber_goggles.CCG;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.ItemStack;

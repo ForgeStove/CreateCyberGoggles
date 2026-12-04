@@ -1,20 +1,28 @@
 package io.github.forgestove.create_cyber_goggles.mixin.goggles;
-import com.llamalad7.mixinextras.injector.wrapoperation.*;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.zurrtum.create.client.catnip.outliner.Outliner.OutlineEntry;
 import com.zurrtum.create.client.content.equipment.goggles.GoggleOverlayRenderer;
 import io.github.forgestove.create_cyber_goggles.CCG;
 import io.github.forgestove.create_cyber_goggles.core.event.TooltipOverlay;
 import io.github.forgestove.create_cyber_goggles.core.factory.ClientItemEntryTooltipComponent;
-import io.github.forgestove.create_cyber_goggles.core.util.*;
-import net.minecraft.client.gui.*;
+import io.github.forgestove.create_cyber_goggles.core.util.GoggleTooltipDedupUtil;
+import io.github.forgestove.create_cyber_goggles.core.util.TooltipComponentUtil;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.*;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import java.util.*;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
 
-import static io.github.forgestove.create_cyber_goggles.core.util.CCGUtil.*;
+import static io.github.forgestove.create_cyber_goggles.core.util.CCGUtil.isInGame;
+import static io.github.forgestove.create_cyber_goggles.core.util.CCGUtil.mc;
 @Mixin(GoggleOverlayRenderer.class)
 public abstract class GoggleOverlayRendererMixin {
 	@Inject(method = "renderOverlay", at = @At("HEAD"), cancellable = true)

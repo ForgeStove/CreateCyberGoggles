@@ -2,7 +2,8 @@ package io.github.forgestove.create_cyber_goggles.core.tooltip;
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.tooltip.KineticTooltipBehaviour;
 import com.zurrtum.create.content.kinetics.belt.BeltBlockEntity;
 import io.github.forgestove.create_cyber_goggles.CCG;
-import io.github.forgestove.create_cyber_goggles.core.util.*;
+import io.github.forgestove.create_cyber_goggles.core.util.GoggleTooltipUtil;
+import io.github.forgestove.create_cyber_goggles.core.util.Rate;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.NonNull;
 

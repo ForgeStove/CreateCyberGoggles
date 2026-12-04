@@ -3,7 +3,9 @@ import net.minecraft.world.inventory.PlayerEnderChestContainer;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 public final class EnderChestTooltipUtil {
 	private static volatile boolean opened;
 	private static volatile List<ItemStack> cachedItems = List.of();

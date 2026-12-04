@@ -1,19 +1,35 @@
 package io.github.forgestove.create_cyber_goggles.config.gui;
 import io.github.forgestove.create_cyber_goggles.config.Translation;
-import io.github.forgestove.create_cyber_goggles.config.gui.entry.*;
+import io.github.forgestove.create_cyber_goggles.config.gui.entry.BooleanValueConfigEntry;
+import io.github.forgestove.create_cyber_goggles.config.gui.entry.CategoryTitleConfigEntry;
+import io.github.forgestove.create_cyber_goggles.config.gui.entry.ColorValueConfigEntry;
+import io.github.forgestove.create_cyber_goggles.config.gui.entry.ConfigEntry;
+import io.github.forgestove.create_cyber_goggles.config.gui.entry.DoubleValueConfigEntry;
+import io.github.forgestove.create_cyber_goggles.config.gui.entry.EnumValueConfigEntry;
+import io.github.forgestove.create_cyber_goggles.config.gui.entry.FloatValueConfigEntry;
+import io.github.forgestove.create_cyber_goggles.config.gui.entry.IntegerValueConfigEntry;
+import io.github.forgestove.create_cyber_goggles.config.gui.entry.LongValueConfigEntry;
+import io.github.forgestove.create_cyber_goggles.config.gui.entry.StringValueConfigEntry;
+import io.github.forgestove.create_cyber_goggles.config.gui.entry.TextConfigEntry;
 import io.github.forgestove.create_cyber_goggles.config.gui.util.GuiUtil;
-import io.github.forgestove.create_cyber_goggles.config.tree.*;
+import io.github.forgestove.create_cyber_goggles.config.tree.CategoryConfigNode;
+import io.github.forgestove.create_cyber_goggles.config.tree.ValueConfigNode;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.components.*;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.TabButton;
 import net.minecraft.client.gui.components.tabs.Tab;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.network.chat.Component;
-import org.jetbrains.annotations.*;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
 
 import java.awt.Color;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.function.Consumer;
 public final class ConfigCategoryTab<C> implements Tab {
 	private final ConfigScreen<C> screen;
@@ -65,6 +81,10 @@ public final class ConfigCategoryTab<C> implements Tab {
 		return title;
 	}
 	@Override
+	public @NonNull Component getTabExtraNarration() {
+		return title;
+	}
+	@Override
 	public void visitChildren(Consumer<AbstractWidget> consumer) {
 		consumer.accept(list);
 	}
@@ -88,10 +108,6 @@ public final class ConfigCategoryTab<C> implements Tab {
 	@NotNull
 	public Minecraft getMinecraft() {
 		return Objects.requireNonNull(Minecraft.getInstance());
-	}
-	@Override
-	public @NonNull Component getTabExtraNarration() {
-		return title;
 	}
 	public ConfigScreen<C> getScreen() {
 		return screen;

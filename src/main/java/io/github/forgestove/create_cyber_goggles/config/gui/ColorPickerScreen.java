@@ -3,16 +3,20 @@ import com.mojang.blaze3d.platform.InputConstants;
 import io.github.forgestove.create_cyber_goggles.config.Translation;
 import io.github.forgestove.create_cyber_goggles.config.gui.entry.ConfigEntry;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.*;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.*;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.*;
+import net.minecraft.util.ARGB;
+import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
 
-import java.awt.*;
+import java.awt.Color;
+import java.awt.Point;
+import java.awt.Rectangle;
 import java.util.function.IntConsumer;
 import java.util.regex.Pattern;
 public final class ColorPickerScreen extends Screen {
@@ -69,33 +73,6 @@ public final class ColorPickerScreen extends Screen {
 	private Rectangle getAlphaBarArea() {
 		return new Rectangle(getAlphaBarX(), svPos.y, BAR_WIDTH, PICKER_SIZE);
 	}
-	@Override
-	protected void init() {
-		layoutPicker();
-		var buttonY = svPos.y + PICKER_SIZE + PADDING;
-		var okButton = Button.builder(
-			Component.translatable("gui.ok"), _ -> {
-				onColorSelected.accept(colorFromHSB());
-				minecraft.setScreen(parent);
-			}
-		).bounds(svPos.x, buttonY, BUTTON_WIDTH, SIZE).build();
-		var cancelButton = Button.builder(Component.translatable("gui.cancel"), _ -> minecraft.setScreen(parent))
-			.bounds(svPos.x + BUTTON_WIDTH + 2, buttonY, BUTTON_WIDTH, SIZE)
-			.build();
-		hexInput = createHexInput(buttonY);
-		var previewWidget = new ColorPreviewWidget(
-			hexInput.getX() + hexInput.getWidth() + 4,
-			buttonY,
-			SIZE,
-			SIZE,
-			hasAlpha,
-			this::colorFromHSB
-		);
-		addRenderableWidget(okButton);
-		addRenderableWidget(cancelButton);
-		addRenderableWidget(hexInput);
-		addRenderableWidget(previewWidget);
-	}
 	private void layoutPicker() {
 		var totalWidth = PICKER_SIZE + PADDING + BAR_WIDTH + (hasAlpha ? PADDING + BAR_WIDTH : 0);
 		var totalHeight = PICKER_SIZE + PADDING + 24;
@@ -143,11 +120,6 @@ public final class ColorPickerScreen extends Screen {
 		updatingFromInput = false;
 	}
 	@Override
-	public void extractBackground(@NonNull GuiGraphicsExtractor gui, int mouseX, int mouseY, float delta) {
-		if (parent != null) parent.extractRenderState(gui, 0, 0, delta);
-		super.extractBackground(gui, mouseX, mouseY, delta);
-	}
-	@Override
 	public void extractRenderState(GuiGraphicsExtractor gui, int mouseX, int mouseY, float delta) {
 		var totalWidth = PICKER_SIZE + PADDING + BAR_WIDTH + (hasAlpha ? PADDING + BAR_WIDTH : 0) + PADDING * 2 + 8;
 		var totalHeight = PICKER_SIZE + PADDING * 2 + 16 + 28;
@@ -162,6 +134,72 @@ public final class ColorPickerScreen extends Screen {
 		renderSelectors(gui, hueBarX);
 		// Keep widget rendering order controlled in this screen.
 		for (var child : children()) if (child instanceof AbstractWidget widget) widget.extractRenderState(gui, mouseX, mouseY, delta);
+	}
+	@Override
+	public boolean keyPressed(@NotNull KeyEvent event) {
+		var modifiers = event.modifiers();
+		var hasShift = (modifiers & 1) != 0;
+		var step = hasShift ? 0.05f : 0.01f;
+		var intStep = hasShift ? 16 : 1;
+		var window = minecraft.getWindow();
+		var up = InputConstants.isKeyDown(window, InputConstants.KEY_UP);
+		var down = InputConstants.isKeyDown(window, InputConstants.KEY_DOWN);
+		var left = InputConstants.isKeyDown(window, InputConstants.KEY_LEFT);
+		var right = InputConstants.isKeyDown(window, InputConstants.KEY_RIGHT);
+		var pageUp = InputConstants.isKeyDown(window, InputConstants.KEY_PAGEUP);
+		var pageDown = InputConstants.isKeyDown(window, InputConstants.KEY_PAGEDOWN);
+		var home = hasAlpha && InputConstants.isKeyDown(window, InputConstants.KEY_HOME);
+		var end = hasAlpha && InputConstants.isKeyDown(window, InputConstants.KEY_END);
+		var handled = up || down || left || right || pageUp || pageDown || home || end;
+		if (hexInput != null && hexInput.isFocused() && handled) return super.keyPressed(event);
+		if (!handled) return super.keyPressed(event);
+		if (up) brightness = Mth.clamp(brightness + step, 0f, 1f);
+		if (down) brightness = Mth.clamp(brightness - step, 0f, 1f);
+		if (left) saturation = Mth.clamp(saturation - step, 0f, 1f);
+		if (right) saturation = Mth.clamp(saturation + step, 0f, 1f);
+		if (pageUp) hue = Mth.clamp(hue - step, 0f, 1f);
+		if (pageDown) hue = Mth.clamp(hue + step, 0f, 1f);
+		if (home) alpha = Mth.clamp(alpha + intStep, 0, 255);
+		if (end) alpha = Mth.clamp(alpha - intStep, 0, 255);
+		updateHexInput();
+		return true;
+	}
+	@Override
+	protected void init() {
+		layoutPicker();
+		var buttonY = svPos.y + PICKER_SIZE + PADDING;
+		var okButton = Button.builder(
+			Component.translatable("gui.ok"), _ -> {
+				onColorSelected.accept(colorFromHSB());
+				minecraft.setScreen(parent);
+			}
+		).bounds(svPos.x, buttonY, BUTTON_WIDTH, SIZE).build();
+		var cancelButton = Button.builder(Component.translatable("gui.cancel"), _ -> minecraft.setScreen(parent))
+			.bounds(svPos.x + BUTTON_WIDTH + 2, buttonY, BUTTON_WIDTH, SIZE)
+			.build();
+		hexInput = createHexInput(buttonY);
+		var previewWidget = new ColorPreviewWidget(
+			hexInput.getX() + hexInput.getWidth() + 4,
+			buttonY,
+			SIZE,
+			SIZE,
+			hasAlpha,
+			this::colorFromHSB
+		);
+		addRenderableWidget(okButton);
+		addRenderableWidget(cancelButton);
+		addRenderableWidget(hexInput);
+		addRenderableWidget(previewWidget);
+	}
+	@Override
+	public void extractBackground(@NonNull GuiGraphicsExtractor gui, int mouseX, int mouseY, float delta) {
+		if (parent != null) parent.extractRenderState(gui, 0, 0, delta);
+		super.extractBackground(gui, mouseX, mouseY, delta);
+	}
+	@Override
+	public void resize(int width, int height) {
+		if (parent != null) parent.resize(width, height);
+		super.resize(width, height);
 	}
 	private void rebuildSBCache() {
 		if (sbPixels == null) sbPixels = new int[PICKER_SIZE * PICKER_SIZE];
@@ -257,25 +295,17 @@ public final class ColorPickerScreen extends Screen {
 		return handled;
 	}
 	@Override
+	public boolean mouseReleased(@NotNull MouseButtonEvent event) {
+		if (event.button() == 0) dragMode = DragMode.NONE;
+		return super.mouseReleased(event);
+	}
+	@Override
 	public boolean mouseDragged(@NotNull MouseButtonEvent event, double deltaX, double deltaY) {
 		if (event.button() == 0 && dragMode != DragMode.NONE) {
 			updateFromMouse((int) event.x(), (int) event.y());
 			return true;
 		}
 		return super.mouseDragged(event, deltaX, deltaY);
-	}
-	@Override
-	public boolean mouseReleased(@NotNull MouseButtonEvent event) {
-		if (event.button() == 0) dragMode = DragMode.NONE;
-		return super.mouseReleased(event);
-	}
-	private void updateFromMouse(int mouseX, int mouseY) {
-		if (dragMode == DragMode.SV) {
-			saturation = Mth.clamp((float) (mouseX - svPos.x) / (PICKER_SIZE - 1), 0f, 1f);
-			brightness = Mth.clamp(1f - (float) (mouseY - svPos.y) / (PICKER_SIZE - 1), 0f, 1f);
-		} else if (dragMode == DragMode.HUE) hue = Mth.clamp((float) (mouseY - svPos.y) / (PICKER_SIZE - 1), 0f, 1f);
-		else if (dragMode == DragMode.ALPHA) alpha = 255 - Mth.clamp((mouseY - svPos.y) * 255 / (PICKER_SIZE - 1), 0, 255);
-		updateHexInput();
 	}
 	@Override
 	public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
@@ -293,39 +323,13 @@ public final class ColorPickerScreen extends Screen {
 		}
 		return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
 	}
-	@Override
-	public boolean keyPressed(@NotNull KeyEvent event) {
-		var modifiers = event.modifiers();
-		var hasShift = (modifiers & 1) != 0;
-		var step = hasShift ? 0.05f : 0.01f;
-		var intStep = hasShift ? 16 : 1;
-		var window = minecraft.getWindow();
-		var up = InputConstants.isKeyDown(window, InputConstants.KEY_UP);
-		var down = InputConstants.isKeyDown(window, InputConstants.KEY_DOWN);
-		var left = InputConstants.isKeyDown(window, InputConstants.KEY_LEFT);
-		var right = InputConstants.isKeyDown(window, InputConstants.KEY_RIGHT);
-		var pageUp = InputConstants.isKeyDown(window, InputConstants.KEY_PAGEUP);
-		var pageDown = InputConstants.isKeyDown(window, InputConstants.KEY_PAGEDOWN);
-		var home = hasAlpha && InputConstants.isKeyDown(window, InputConstants.KEY_HOME);
-		var end = hasAlpha && InputConstants.isKeyDown(window, InputConstants.KEY_END);
-		var handled = up || down || left || right || pageUp || pageDown || home || end;
-		if (hexInput != null && hexInput.isFocused() && handled) return super.keyPressed(event);
-		if (!handled) return super.keyPressed(event);
-		if (up) brightness = Mth.clamp(brightness + step, 0f, 1f);
-		if (down) brightness = Mth.clamp(brightness - step, 0f, 1f);
-		if (left) saturation = Mth.clamp(saturation - step, 0f, 1f);
-		if (right) saturation = Mth.clamp(saturation + step, 0f, 1f);
-		if (pageUp) hue = Mth.clamp(hue - step, 0f, 1f);
-		if (pageDown) hue = Mth.clamp(hue + step, 0f, 1f);
-		if (home) alpha = Mth.clamp(alpha + intStep, 0, 255);
-		if (end) alpha = Mth.clamp(alpha - intStep, 0, 255);
+	private void updateFromMouse(int mouseX, int mouseY) {
+		if (dragMode == DragMode.SV) {
+			saturation = Mth.clamp((float) (mouseX - svPos.x) / (PICKER_SIZE - 1), 0f, 1f);
+			brightness = Mth.clamp(1f - (float) (mouseY - svPos.y) / (PICKER_SIZE - 1), 0f, 1f);
+		} else if (dragMode == DragMode.HUE) hue = Mth.clamp((float) (mouseY - svPos.y) / (PICKER_SIZE - 1), 0f, 1f);
+		else if (dragMode == DragMode.ALPHA) alpha = 255 - Mth.clamp((mouseY - svPos.y) * 255 / (PICKER_SIZE - 1), 0, 255);
 		updateHexInput();
-		return true;
-	}
-	@Override
-	public void resize(int width, int height) {
-		if (parent != null) parent.resize(width, height);
-		super.resize(width, height);
 	}
 	public enum DragMode {
 		/** 未拖拽 */

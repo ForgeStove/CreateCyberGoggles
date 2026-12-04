@@ -4,7 +4,8 @@ import io.github.forgestove.create_cyber_goggles.core.event.CCGKey;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.InteractionHand;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.*;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(ContraptionHandlerClient.class)
 public abstract class ContraptionHandlerClientMixin {

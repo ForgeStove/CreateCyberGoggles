@@ -1,9 +1,14 @@
 package io.github.forgestove.create_cyber_goggles.config.gui.entry;
 import io.github.forgestove.create_cyber_goggles.config.Translation;
-import io.github.forgestove.create_cyber_goggles.config.gui.*;
+import io.github.forgestove.create_cyber_goggles.config.gui.ColorPickerScreen;
+import io.github.forgestove.create_cyber_goggles.config.gui.ColorPreviewWidget;
+import io.github.forgestove.create_cyber_goggles.config.gui.ConfigCategoryTab;
+import io.github.forgestove.create_cyber_goggles.config.gui.ConfigEditBox;
 import io.github.forgestove.create_cyber_goggles.config.tree.ValueConfigNode;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.*;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.Tooltip;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.regex.Pattern;

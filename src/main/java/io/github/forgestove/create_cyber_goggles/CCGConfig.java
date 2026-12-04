@@ -1,6 +1,10 @@
 package io.github.forgestove.create_cyber_goggles;
-import io.github.forgestove.create_cyber_goggles.config.annotation.*;
-import io.github.forgestove.create_cyber_goggles.core.factory.*;
+import io.github.forgestove.create_cyber_goggles.config.annotation.Category;
+import io.github.forgestove.create_cyber_goggles.config.annotation.ColorValue;
+import io.github.forgestove.create_cyber_goggles.config.annotation.ConfigClass;
+import io.github.forgestove.create_cyber_goggles.config.annotation.IntRange;
+import io.github.forgestove.create_cyber_goggles.core.factory.TooltipFlagType;
+import io.github.forgestove.create_cyber_goggles.core.factory.TooltipTheme;
 @ConfigClass(CCG.ID)
 public class CCGConfig {
 	@Category public final Goggles goggles = new Goggles();

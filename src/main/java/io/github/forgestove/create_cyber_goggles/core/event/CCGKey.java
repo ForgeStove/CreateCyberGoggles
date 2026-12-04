@@ -7,10 +7,18 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
 
-import static com.mojang.blaze3d.platform.InputConstants.*;
+import static com.mojang.blaze3d.platform.InputConstants.KEY_LALT;
+import static com.mojang.blaze3d.platform.InputConstants.KEY_LCONTROL;
+import static com.mojang.blaze3d.platform.InputConstants.KEY_TAB;
+import static com.mojang.blaze3d.platform.InputConstants.Key;
+import static com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_MIDDLE;
+import static com.mojang.blaze3d.platform.InputConstants.Type;
+import static com.mojang.blaze3d.platform.InputConstants.UNKNOWN;
+import static com.mojang.blaze3d.platform.InputConstants.isKeyDown;
 import static io.github.forgestove.create_cyber_goggles.CCG.ID;
 import static io.github.forgestove.create_cyber_goggles.core.util.CCGUtil.mc;
-import static org.lwjgl.glfw.GLFW.*;
+import static org.lwjgl.glfw.GLFW.GLFW_PRESS;
+import static org.lwjgl.glfw.GLFW.glfwGetMouseButton;
 public enum CCGKey {
 	clickPenetrate(Type.KEYSYM, KEY_LCONTROL),
 	clipboardPageScroll(Type.KEYSYM, KEY_LCONTROL),

@@ -5,14 +5,18 @@ import io.github.forgestove.create_cyber_goggles.config.gui.util.GuiUtil;
 import io.github.forgestove.create_cyber_goggles.config.tree.ValueConfigNode;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.*;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
-import org.jetbrains.annotations.*;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
 public abstract class ValueConfigEntry<C, V> extends ConfigEntry {
 	public final Button resetButton;
 	public final Button undoButton;
@@ -59,17 +63,6 @@ public abstract class ValueConfigEntry<C, V> extends ConfigEntry {
 		valueNode.setEditingValue(value);
 		tab.getScreen().refresh();
 	}
-	public void refresh() {
-		resetButton.active = !valueNode.isDefaultValue(tab.getConfig());
-		undoButton.active = !valueNode.isActiveValue(tab.getConfig());
-		validationError = valueNode.validate(tab.getConfig());
-		hasChanged = !valueNode.isActiveValue(tab.getConfig());
-		tooltipWithError = getTooltipWithError();
-	}
-	@Override
-	public boolean hasError() {
-		return validationError != null;
-	}
 	@NotNull
 	@Override
 	public List<? extends GuiEventListener> children() {
@@ -80,9 +73,22 @@ public abstract class ValueConfigEntry<C, V> extends ConfigEntry {
 	public List<? extends NarratableEntry> narratables() {
 		return children;
 	}
+	@Override
 	@Nullable
 	public List<FormattedCharSequence> getTooltip() {
 		return hasError() ? tooltipWithError : tooltip;
+	}
+	@Override
+	public void refresh() {
+		resetButton.active = !valueNode.isDefaultValue(tab.getConfig());
+		undoButton.active = !valueNode.isActiveValue(tab.getConfig());
+		validationError = valueNode.validate(tab.getConfig());
+		hasChanged = !valueNode.isActiveValue(tab.getConfig());
+		tooltipWithError = getTooltipWithError();
+	}
+	@Override
+	public boolean hasError() {
+		return validationError != null;
 	}
 	public List<FormattedCharSequence> getTooltipWithError() {
 		if (!hasError()) return tooltip;

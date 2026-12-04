@@ -1,6 +1,7 @@
 package io.github.forgestove.create_cyber_goggles.config.gui;
 import io.github.forgestove.create_cyber_goggles.config.gui.entry.ConfigEntry;
-import io.github.forgestove.create_cyber_goggles.config.gui.util.*;
+import io.github.forgestove.create_cyber_goggles.config.gui.util.Highlight;
+import io.github.forgestove.create_cyber_goggles.config.gui.util.SmoothScrool;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
@@ -38,6 +39,10 @@ public final class ConfigEntryList extends ContainerObjectSelectionList<ConfigEn
 		gui.setTooltipForNextFrame(minecraft.font, tooltip, mouseX, mouseY);
 	}
 	@Override
+	public int getRowWidth() {
+		return width * 4 / 5;
+	}
+	@Override
 	public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double vertical) {
 		smoothScrool.onMouseScroll(vertical, defaultEntryHeight);
 		return true;
@@ -48,10 +53,6 @@ public final class ConfigEntryList extends ContainerObjectSelectionList<ConfigEn
 		// 同步拖拽后的滚动位置，防止 smoothScrool 在下帧覆盖掉
 		smoothScrool.sync();
 		return result;
-	}
-	@Override
-	public int getRowWidth() {
-		return width * 4 / 5;
 	}
 	public void refreshEntries() {
 		children().forEach(ConfigEntry::refresh);

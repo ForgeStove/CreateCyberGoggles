@@ -5,10 +5,14 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.*;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.MapItem;
 import net.minecraft.world.level.material.MapColor;
 
-import static io.github.forgestove.create_cyber_goggles.core.util.CCGUtil.*;
+import static io.github.forgestove.create_cyber_goggles.core.util.CCGUtil.getCCGRes;
+import static io.github.forgestove.create_cyber_goggles.core.util.CCGUtil.getMCRes;
+import static io.github.forgestove.create_cyber_goggles.core.util.CCGUtil.mc;
 public final class MapTooltipRenderer implements TooltipOverlayRenderer {
 	private static final int PADDING = 4;
 	private static final int MAP_SIZE = 128;

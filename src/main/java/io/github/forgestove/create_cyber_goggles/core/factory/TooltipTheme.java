@@ -1,6 +1,8 @@
 package io.github.forgestove.create_cyber_goggles.core.factory;
 import com.zurrtum.create.catnip.theme.Color;
-import org.jetbrains.annotations.*;
+import org.jetbrains.annotations.Contract;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 public enum TooltipTheme {
 	Default,
 	Vanilla(0xF0100010, 0x505000FF, 0x5028007F),

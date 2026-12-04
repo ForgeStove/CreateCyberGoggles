@@ -1,6 +1,7 @@
 package io.github.forgestove.create_cyber_goggles.core.gui;
 import io.github.forgestove.create_cyber_goggles.core.api.TooltipOverlayRenderer;
-import io.github.forgestove.create_cyber_goggles.core.util.*;
+import io.github.forgestove.create_cyber_goggles.core.util.NativeImageUtil;
+import io.github.forgestove.create_cyber_goggles.core.util.SlotUtil;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.component.DataComponents;
@@ -8,10 +9,13 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
-import org.jetbrains.annotations.*;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-import java.math.*;
-import java.util.*;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.List;
+import java.util.Set;
 
 import static io.github.forgestove.create_cyber_goggles.core.util.CCGUtil.mc;
 public abstract class AbstractItemGridRenderer implements TooltipOverlayRenderer {
@@ -95,8 +99,8 @@ public abstract class AbstractItemGridRenderer implements TooltipOverlayRenderer
 		var slotColor = ((int) (r * 255) & 0xFF) << 16 | ((int) (g * 255) & 0xFF) << 8 | (int) (b * 255) & 0xFF | 0xFF000000;
 		gui.blitSprite(RenderPipelines.GUI_TEXTURED, SlotUtil.SLOT, x, y, SlotUtil.SIZE, SlotUtil.SIZE, slotColor);
 	}
+	@Override
 	public abstract boolean supports(ItemStack stack);
-	public abstract @Nullable OverlayData buildItemGrid(ItemStack stack);
 	@Override
 	public int width(ItemStack stack) {
 		var data = getData(stack);
@@ -111,11 +115,6 @@ public abstract class AbstractItemGridRenderer implements TooltipOverlayRenderer
 		var rows = Math.max(1, Mth.ceil((float) data.items().size() / columns));
 		return rows * SlotUtil.SIZE + PAD * 2;
 	}
-	private @Nullable OverlayData getData(ItemStack stack) {
-		var data = buildItemGrid(stack);
-		if (data == null || data.items().isEmpty()) return null;
-		return data;
-	}
 	@Override
 	public void render(GuiGraphicsExtractor gui, ItemStack stack, int x, int y) {
 		var data = getData(stack);
@@ -126,6 +125,12 @@ public abstract class AbstractItemGridRenderer implements TooltipOverlayRenderer
 		var b = color.getBlue() / 255F;
 		var cols = resolveColumns(data);
 		renderItemGrid(gui, data.items, cols, x, y, r, g, b, data.zeroCountSlots);
+	}
+	public abstract @Nullable OverlayData buildItemGrid(ItemStack stack);
+	private @Nullable OverlayData getData(ItemStack stack) {
+		var data = buildItemGrid(stack);
+		if (data == null || data.items().isEmpty()) return null;
+		return data;
 	}
 	public record OverlayData(List<ItemStack> items, int columns, Set<Integer> zeroCountSlots) {
 		public OverlayData(List<ItemStack> items, int columns) {

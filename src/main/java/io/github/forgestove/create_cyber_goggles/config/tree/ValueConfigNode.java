@@ -1,9 +1,11 @@
 package io.github.forgestove.create_cyber_goggles.config.tree;
 import io.github.forgestove.create_cyber_goggles.config.annotation.ColorValue;
 import net.minecraft.network.chat.Component;
-import org.jetbrains.annotations.*;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-import java.util.*;
+import java.util.List;
+import java.util.Objects;
 public final class ValueConfigNode<C, V> implements ConfigNode<C> {
 	private String name;
 	private Component title;
@@ -40,6 +42,15 @@ public final class ValueConfigNode<C, V> implements ConfigNode<C> {
 	public void setEditingValue(V value) {
 		editingValue = value;
 	}
+	@NotNull
+	public Component getTitle() {
+		return title;
+	}
+	@Nullable
+	@Override
+	public Component getTooltip() {
+		return tooltip;
+	}
 	@Override
 	public void resetToDefault() {
 		setEditingValue(getDefaultValue());
@@ -47,6 +58,10 @@ public final class ValueConfigNode<C, V> implements ConfigNode<C> {
 	@Override
 	public void resetToActive(C config) {
 		setEditingValue(getActiveValue(config));
+	}
+	@Override
+	public boolean restartRequired(C config) {
+		return requiresRestart && !isActiveValue(config);
 	}
 	@Override
 	public boolean isDefaultValue(C config) {
@@ -60,25 +75,6 @@ public final class ValueConfigNode<C, V> implements ConfigNode<C> {
 	public @Nullable Component validate(C config) {
 		return validator == null ? null : validator.validate(getEditingValue(config));
 	}
-	@NotNull
-	public Component getTitle() {
-		return title;
-	}
-	@Nullable
-	@Override
-	public Component getTooltip() {
-		return tooltip;
-	}
-	@Override
-	public boolean restartRequired(C config) {
-		return requiresRestart && !isActiveValue(config);
-	}
-	public boolean isColorValue() {
-		return colorValue != null;
-	}
-	public boolean colorHasAlpha() {
-		return isColorValue() && colorValue.hasAlpha();
-	}
 	@Override
 	public void copy(C from, C to) {
 		setActiveValue(to, getActiveValue(from));
@@ -86,6 +82,12 @@ public final class ValueConfigNode<C, V> implements ConfigNode<C> {
 	@Override
 	public void writeEditingToConfig(C config) {
 		setActiveValue(config, getEditingValue(config));
+	}
+	public boolean isColorValue() {
+		return colorValue != null;
+	}
+	public boolean colorHasAlpha() {
+		return isColorValue() && colorValue.hasAlpha();
 	}
 	@FunctionalInterface
 	public interface ValueReader<S, V> {

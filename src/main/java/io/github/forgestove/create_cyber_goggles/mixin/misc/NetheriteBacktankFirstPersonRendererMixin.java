@@ -4,7 +4,8 @@ import io.github.forgestove.create_cyber_goggles.CCG;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.*;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(NetheriteBacktankFirstPersonRenderer.class)
 public abstract class NetheriteBacktankFirstPersonRendererMixin {

@@ -1,5 +1,6 @@
 package io.github.forgestove.create_cyber_goggles.mixin.misc;
-import com.zurrtum.create.client.content.logistics.factoryBoard.*;
+import com.zurrtum.create.client.content.logistics.factoryBoard.FactoryPanelConnectionHandler;
+import com.zurrtum.create.client.content.logistics.factoryBoard.FactoryPanelSetItemScreen;
 import com.zurrtum.create.client.foundation.gui.AllIcons;
 import com.zurrtum.create.client.foundation.gui.menu.AbstractSimiContainerScreen;
 import com.zurrtum.create.client.foundation.gui.widget.IconButton;
@@ -9,7 +10,8 @@ import io.github.forgestove.create_cyber_goggles.CCG;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.*;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import static io.github.forgestove.create_cyber_goggles.core.util.CCGUtil.mc;

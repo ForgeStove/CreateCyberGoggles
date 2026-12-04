@@ -2,9 +2,16 @@ name: Publish Mods
 
 on:
   workflow_dispatch:
-
-permissions:
-  contents: read
+    inputs:
+      task:
+        description: Gradle Task
+        required: true
+        type: choice
+        default: publishMods
+        options:
+          - publishMods
+          - publishModrinth
+          - publishCurseforge
 
 concurrency:
   group: publish-mods
@@ -12,35 +19,28 @@ concurrency:
 
 jobs:
   publish:
-    name: Run publishMods
+    name: Publish Mods
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
-
-      - name: Get Java Version
-        id: java_version
-        run: echo "version=$(grep '^javaVersion=' gradle.properties | cut -d'=' -f2)" >> $GITHUB_OUTPUT
+        uses: actions/checkout@v7
 
       - name: Setup Java
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: ${{ steps.java_version.outputs.version }}
-          cache: gradle
+          java-version: 25
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v5
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Grant execute permission to gradlew
         run: chmod +x ./gradlew
 
-      - name: Build Mod
-        run: ./gradlew build
-
-      - name: Publish via Gradle
+      - name: Run Gradle task
+        run: ./gradlew $GRADLE_TASK
         env:
-          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          GRADLE_TASK: ${{ inputs.task }}
           CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
-        run: ./gradlew --no-daemon publishMods
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}

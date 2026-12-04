@@ -1,20 +1,20 @@
 package io.github.forgestove.create_cyber_goggles.mixin.provider;
 import com.zurrtum.create.client.AllSpecialTextures;
 import com.zurrtum.create.client.content.logistics.factoryBoard.FactoryPanelConnectionHandler;
-import com.zurrtum.create.content.logistics.factoryBoard.*;
+import com.zurrtum.create.content.logistics.factoryBoard.FactoryPanelBlock;
+import com.zurrtum.create.content.logistics.factoryBoard.FactoryPanelBlockEntity;
 import io.github.forgestove.create_cyber_goggles.CCG;
-import io.github.forgestove.create_cyber_goggles.core.api.*;
+import io.github.forgestove.create_cyber_goggles.core.api.OutlineRenderable;
+import io.github.forgestove.create_cyber_goggles.core.api.Self;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import net.minecraft.world.phys.AABB;
 import org.spongepowered.asm.mixin.Mixin;
 
-import static io.github.forgestove.create_cyber_goggles.core.util.CCGUtil.*;
+import static io.github.forgestove.create_cyber_goggles.core.util.CCGUtil.blendColors;
+import static io.github.forgestove.create_cyber_goggles.core.util.CCGUtil.getBlockHitResult;
+import static io.github.forgestove.create_cyber_goggles.core.util.CCGUtil.outliner;
 @Mixin(FactoryPanelBlockEntity.class)
 public abstract class FactoryPanelBlockEntityMixin implements OutlineRenderable, Self<FactoryPanelBlockEntity> {
-	@Override
-	public int ccg$getRenderDelay() {
-		return 0;
-	}
 	@Override
 	public void ccg$render() {
 		var thiz = thiz();
@@ -48,5 +48,9 @@ public abstract class FactoryPanelBlockEntityMixin implements OutlineRenderable,
 				.lineWidth(1 / 16f)
 				.colored(color);
 		});
+	}
+	@Override
+	public int ccg$getRenderDelay() {
+		return 0;
 	}
 }

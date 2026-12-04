@@ -1,5 +1,6 @@
 package io.github.forgestove.create_cyber_goggles.mixin.goggles;
-import com.zurrtum.create.client.foundation.blockEntity.behaviour.tooltip.*;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.tooltip.DeployerTooltipBehaviour;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.tooltip.KineticTooltipBehaviour;
 import com.zurrtum.create.client.foundation.item.TooltipHelper;
 import com.zurrtum.create.content.kinetics.deployer.DeployerBlockEntity;
 import io.github.forgestove.create_cyber_goggles.CCG;
@@ -7,7 +8,8 @@ import io.github.forgestove.create_cyber_goggles.core.util.CCGLang;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.*;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.List;

@@ -2,7 +2,8 @@ package io.github.forgestove.create_cyber_goggles.mixin.goggles;
 import com.zurrtum.create.client.catnip.lang.LangNumberFormat;
 import io.github.forgestove.create_cyber_goggles.CCG;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.*;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.text.NumberFormat;

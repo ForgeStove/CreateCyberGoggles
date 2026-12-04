@@ -1,18 +1,22 @@
 package io.github.forgestove.create_cyber_goggles.mixin.misc;
 import com.zurrtum.create.Create;
 import com.zurrtum.create.client.content.schematics.client.ClientSchematicLoader;
-import com.zurrtum.create.foundation.utility.*;
+import com.zurrtum.create.foundation.utility.CreatePaths;
+import com.zurrtum.create.foundation.utility.FilesHelper;
 import io.github.forgestove.create_cyber_goggles.CCG;
 import io.github.forgestove.create_cyber_goggles.core.api.Self;
 import io.github.forgestove.create_cyber_goggles.core.util.SchematicFolderUtil;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.*;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.io.IOException;
-import java.nio.file.*;
+import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
 @Mixin(ClientSchematicLoader.class)
 public abstract class ClientSchematicLoaderMixin implements Self<ClientSchematicLoader> {
 	@ModifyArg(

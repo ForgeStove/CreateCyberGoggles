@@ -5,7 +5,8 @@ import com.zurrtum.create.foundation.blockEntity.behaviour.scrollValue.ServerScr
 import io.github.forgestove.create_cyber_goggles.core.util.GoggleTooltipUtil;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.NonNull;
-import org.spongepowered.asm.mixin.*;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 
 import java.util.List;
 @Mixin(BrassDiodeBlockEntity.class)

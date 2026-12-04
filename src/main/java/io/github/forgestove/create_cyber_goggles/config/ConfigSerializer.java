@@ -6,8 +6,10 @@ import io.github.forgestove.create_cyber_goggles.config.annotation.Category;
 
 import java.lang.reflect.Field;
 import java.nio.file.Path;
-import java.util.*;
-import java.util.function.*;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.function.Function;
+import java.util.function.Supplier;
 /**
  * 通用的TOML配置序列化工具，支持本地化注释。
  *

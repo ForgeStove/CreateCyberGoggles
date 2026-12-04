@@ -1,24 +1,39 @@
 package io.github.forgestove.create_cyber_goggles.core.event;
 import com.zurrtum.create.client.foundation.utility.CreateLang;
-import com.zurrtum.create.content.equipment.armor.*;
+import com.zurrtum.create.content.equipment.armor.BacktankItem;
+import com.zurrtum.create.content.equipment.armor.BacktankUtil;
+import com.zurrtum.create.content.equipment.armor.DivingBootsItem;
 import com.zurrtum.create.content.equipment.goggles.GogglesItem;
 import com.zurrtum.create.content.equipment.wrench.WrenchItem;
 import com.zurrtum.create.foundation.fluid.FluidHelper;
 import com.zurrtum.create.infrastructure.fluids.FluidStack;
 import io.github.forgestove.create_cyber_goggles.CCG;
 import io.github.forgestove.create_cyber_goggles.core.api.TooltipOverlayRenderer;
-import io.github.forgestove.create_cyber_goggles.core.gui.*;
+import io.github.forgestove.create_cyber_goggles.core.gui.ClipboardRenderer;
+import io.github.forgestove.create_cyber_goggles.core.gui.ContainerRenderer;
+import io.github.forgestove.create_cyber_goggles.core.gui.EnderChestRenderer;
+import io.github.forgestove.create_cyber_goggles.core.gui.LinkedControllerRenderer;
+import io.github.forgestove.create_cyber_goggles.core.gui.ListFilterRenderer;
+import io.github.forgestove.create_cyber_goggles.core.gui.MapTooltipRenderer;
+import io.github.forgestove.create_cyber_goggles.core.gui.PackageItemRenderer;
+import io.github.forgestove.create_cyber_goggles.core.gui.RedstoneRequesterRenderer;
+import io.github.forgestove.create_cyber_goggles.core.gui.TableClothRenderer;
+import io.github.forgestove.create_cyber_goggles.core.gui.ToolboxRenderer;
 import io.github.forgestove.create_cyber_goggles.core.util.CCGLang;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.*;
-import net.minecraft.client.gui.screens.inventory.tooltip.*;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
+import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item.TooltipContext;
-import net.minecraft.world.item.*;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
 
 import static io.github.forgestove.create_cyber_goggles.core.util.CCGUtil.mc;
 public final class ItemTooltip {

@@ -2,7 +2,8 @@ package io.github.forgestove.create_cyber_goggles.mixin.misc;
 import com.zurrtum.create.client.content.trains.TrainHUD;
 import io.github.forgestove.create_cyber_goggles.CCG;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.*;
+import org.spongepowered.asm.mixin.injection.Constant;
+import org.spongepowered.asm.mixin.injection.ModifyConstant;
 @Mixin(TrainHUD.class)
 public abstract class TrainHUDMixin {
 	@ModifyConstant(method = "onScroll", constant = @Constant(doubleValue = (double) (1 / 18F)))

@@ -1,5 +1,6 @@
 package io.github.forgestove.create_cyber_goggles.config.gui.entry;
-import io.github.forgestove.create_cyber_goggles.config.gui.*;
+import io.github.forgestove.create_cyber_goggles.config.gui.ConfigCategoryTab;
+import io.github.forgestove.create_cyber_goggles.config.gui.EnumDropdownScreen;
 import io.github.forgestove.create_cyber_goggles.config.tree.ValueConfigNode;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -15,7 +16,7 @@ public final class EnumValueConfigEntry<C> extends ValueConfigEntry<C, Enum<?>> 
 		children.add(dropdownButton);
 	}
 	private Component getDisplayComponent(Enum<?> value) {
-		return Component.translatable("%s.config.enum.%s.%s".formatted(tab.getScreen().root.modId, enumClassName, value.name()));
+		return Component.translatable("%s.config.enum.%s.%s".formatted(tab.getScreen().root.modId(), enumClassName, value.name()));
 	}
 	private void openDropdown(Button button) {
 		var mc = tab.getMinecraft();

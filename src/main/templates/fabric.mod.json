@@ -4,9 +4,7 @@
 	"version": "${modVersion}",
 	"name": "${modDisplayName}",
 	"description": "${modDescription}",
-	"authors": [
-		"${modAuthors}"
-	],
+	"authors": ["${modAuthors}"],
 	"contact": {
 		"homepage": "${modDisplayUrl}",
 		"issues": "${modIssueUrl}"
@@ -15,16 +13,10 @@
 	"icon": "icon.png",
 	"environment": "client",
 	"entrypoints": {
-		"client": [
-			"io.github.forgestove.create_cyber_goggles.CCG"
-		],
-		"modmenu": [
-			"io.github.forgestove.create_cyber_goggles.CCGModMenu"
-		]
+		"client": ["io.github.forgestove.create_cyber_goggles.CCG"],
+		"modmenu": ["io.github.forgestove.create_cyber_goggles.CCGModMenu"]
 	},
-	"mixins": [
-		"create_cyber_goggles.mixins.json"
-	],
+	"mixins": ["create_cyber_goggles.mixins.json"],
 	"depends": {
 		"fabric-api": "*",
 		"fabricloader": "*",

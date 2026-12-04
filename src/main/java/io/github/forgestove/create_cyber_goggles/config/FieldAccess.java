@@ -1,6 +1,8 @@
 package io.github.forgestove.create_cyber_goggles.config;
-import java.lang.invoke.*;
-import java.lang.reflect.*;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.VarHandle;
+import java.lang.reflect.Field;
+import java.lang.reflect.InaccessibleObjectException;
 public final class FieldAccess {
 	public static VarHandle varHandle(Field field) {
 		try {

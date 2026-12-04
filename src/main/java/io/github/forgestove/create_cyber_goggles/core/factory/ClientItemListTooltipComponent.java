@@ -1,7 +1,8 @@
 package io.github.forgestove.create_cyber_goggles.core.factory;
 import io.github.forgestove.create_cyber_goggles.core.gui.AbstractItemGridRenderer;
 import io.github.forgestove.create_cyber_goggles.core.util.SlotUtil;
-import net.minecraft.client.gui.*;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;

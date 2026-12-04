@@ -1,20 +1,26 @@
 package io.github.forgestove.create_cyber_goggles.config.tree;
 import com.google.common.collect.ImmutableList;
-import io.github.forgestove.create_cyber_goggles.config.*;
-import io.github.forgestove.create_cyber_goggles.config.annotation.*;
-import io.github.forgestove.create_cyber_goggles.config.tree.ValueConfigNode.*;
+import io.github.forgestove.create_cyber_goggles.config.FieldAccess;
+import io.github.forgestove.create_cyber_goggles.config.FieldValidators;
+import io.github.forgestove.create_cyber_goggles.config.Translation;
+import io.github.forgestove.create_cyber_goggles.config.annotation.Category;
+import io.github.forgestove.create_cyber_goggles.config.annotation.ColorValue;
+import io.github.forgestove.create_cyber_goggles.config.annotation.ConfigCondition;
+import io.github.forgestove.create_cyber_goggles.config.annotation.RequiresRestart;
+import io.github.forgestove.create_cyber_goggles.config.tree.ValueConfigNode.ValueReader;
+import io.github.forgestove.create_cyber_goggles.config.tree.ValueConfigNode.ValueWriter;
 import net.minecraft.network.chat.Component;
-import org.jetbrains.annotations.*;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.lang.reflect.Field;
-import java.util.*;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.Map;
 import java.util.Map.Entry;
-public final class RootConfigNode<C> implements ConfigNode<C> {
-	public final String modId;
-	private final ImmutableList<CategoryConfigNode<C>> categories;
+public record RootConfigNode<C>(String modId, ImmutableList<CategoryConfigNode<C>> categories) implements ConfigNode<C> {
 	private RootConfigNode(ImmutableList<CategoryConfigNode<C>> categories, String modId) {
-		this.categories = categories;
-		this.modId = modId;
+		this(modId, categories);
 	}
 	public static <C> RootConfigNode<C> create(C defaultConfig, String modId) {
 		return new Builder<>(defaultConfig, modId).build();
@@ -57,10 +63,6 @@ public final class RootConfigNode<C> implements ConfigNode<C> {
 		}
 		return error;
 	}
-	@NotNull
-	public ImmutableList<CategoryConfigNode<C>> getCategories() {
-		return categories;
-	}
 	@Override
 	public void copy(C from, C to) {
 		categories.forEach(node -> node.copy(from, to));
@@ -68,6 +70,11 @@ public final class RootConfigNode<C> implements ConfigNode<C> {
 	@Override
 	public void writeEditingToConfig(C config) {
 		categories.forEach(node -> node.writeEditingToConfig(config));
+	}
+	@Override
+	@NotNull
+	public ImmutableList<CategoryConfigNode<C>> categories() {
+		return categories;
 	}
 	private static class Builder<C> {
 		private final String modId;

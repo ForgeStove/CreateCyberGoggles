@@ -1,12 +1,34 @@
 package io.github.forgestove.create_cyber_goggles.mixin.goggles;
 import com.zurrtum.create.client.AllBlockEntityBehaviours;
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.tooltip.KineticTooltipBehaviour;
-import io.github.forgestove.create_cyber_goggles.core.tooltip.*;
+import io.github.forgestove.create_cyber_goggles.core.tooltip.BacktankTooltipBehavior;
+import io.github.forgestove.create_cyber_goggles.core.tooltip.BeltTooltipBehavior;
+import io.github.forgestove.create_cyber_goggles.core.tooltip.BlazeBurnerTooltipBehavior;
+import io.github.forgestove.create_cyber_goggles.core.tooltip.BrassDiodeTooltipBehavior;
+import io.github.forgestove.create_cyber_goggles.core.tooltip.CrushingWheelControllerTooltipBehavior;
+import io.github.forgestove.create_cyber_goggles.core.tooltip.DepotTooltipBehavior;
+import io.github.forgestove.create_cyber_goggles.core.tooltip.EncasedFanTooltipBehavior;
+import io.github.forgestove.create_cyber_goggles.core.tooltip.MillstoneTooltipBehavior;
+import io.github.forgestove.create_cyber_goggles.core.tooltip.NozzleTooltipBehavior;
+import io.github.forgestove.create_cyber_goggles.core.tooltip.SchematicannonTooltipBehavior;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.*;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import static com.zurrtum.create.AllBlockEntityTypes.*;
+import static com.zurrtum.create.AllBlockEntityTypes.BACKTANK;
+import static com.zurrtum.create.AllBlockEntityTypes.BELT;
+import static com.zurrtum.create.AllBlockEntityTypes.BRACKETED_KINETIC;
+import static com.zurrtum.create.AllBlockEntityTypes.CRUSHING_WHEEL_CONTROLLER;
+import static com.zurrtum.create.AllBlockEntityTypes.DEPOT;
+import static com.zurrtum.create.AllBlockEntityTypes.ENCASED_FAN;
+import static com.zurrtum.create.AllBlockEntityTypes.HEATER;
+import static com.zurrtum.create.AllBlockEntityTypes.MILLSTONE;
+import static com.zurrtum.create.AllBlockEntityTypes.NOZZLE;
+import static com.zurrtum.create.AllBlockEntityTypes.PULSE_EXTENDER;
+import static com.zurrtum.create.AllBlockEntityTypes.PULSE_REPEATER;
+import static com.zurrtum.create.AllBlockEntityTypes.PULSE_TIMER;
+import static com.zurrtum.create.AllBlockEntityTypes.SCHEMATICANNON;
 import static com.zurrtum.create.client.AllBlockEntityBehaviours.add;
 @Mixin(AllBlockEntityBehaviours.class)
 public abstract class AllBlockEntityBehavioursMixin {

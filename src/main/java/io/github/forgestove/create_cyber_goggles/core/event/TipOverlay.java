@@ -1,12 +1,14 @@
 package io.github.forgestove.create_cyber_goggles.core.event;
 import com.zurrtum.create.catnip.theme.Color;
-import net.minecraft.client.*;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.MutableComponent;
 
 import java.util.List;
 
-import static io.github.forgestove.create_cyber_goggles.core.util.CCGUtil.*;
+import static io.github.forgestove.create_cyber_goggles.core.util.CCGUtil.hasActivedValueBox;
+import static io.github.forgestove.create_cyber_goggles.core.util.CCGUtil.mc;
 public class TipOverlay {
 	public static List<MutableComponent> lastTip;
 	public static int hoverTicks;

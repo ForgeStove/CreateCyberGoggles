@@ -1,27 +1,39 @@
 package io.github.forgestove.create_cyber_goggles.core.event;
 import com.zurrtum.create.AllBlockTags;
-import com.zurrtum.create.content.contraptions.chassis.*;
-import com.zurrtum.create.content.equipment.wrench.*;
+import com.zurrtum.create.content.contraptions.chassis.AbstractChassisBlock;
+import com.zurrtum.create.content.contraptions.chassis.LinearChassisBlock;
+import com.zurrtum.create.content.equipment.wrench.IWrenchable;
+import com.zurrtum.create.content.equipment.wrench.WrenchItem;
 import com.zurrtum.create.content.fluids.pipes.EncasedPipeBlock;
 import com.zurrtum.create.content.kinetics.simpleRelays.encased.EncasedCogwheelBlock;
 import com.zurrtum.create.content.logistics.tableCloth.TableClothBlockEntity;
 import com.zurrtum.create.infrastructure.packet.c2s.RadialWrenchMenuSubmitPacket;
 import io.github.forgestove.create_cyber_goggles.CCG;
-import io.github.forgestove.create_cyber_goggles.core.util.*;
+import io.github.forgestove.create_cyber_goggles.core.util.CCGLang;
+import io.github.forgestove.create_cyber_goggles.core.util.TableClothUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Direction.AxisDirection;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.world.*;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
 
-import static io.github.forgestove.create_cyber_goggles.core.util.CCGUtil.*;
+import static io.github.forgestove.create_cyber_goggles.core.util.CCGUtil.getBlock;
+import static io.github.forgestove.create_cyber_goggles.core.util.CCGUtil.getBlockEntity;
+import static io.github.forgestove.create_cyber_goggles.core.util.CCGUtil.getBlockHitResult;
+import static io.github.forgestove.create_cyber_goggles.core.util.CCGUtil.hasActivedValueBox;
+import static io.github.forgestove.create_cyber_goggles.core.util.CCGUtil.hasItemInHand;
+import static io.github.forgestove.create_cyber_goggles.core.util.CCGUtil.mc;
+import static io.github.forgestove.create_cyber_goggles.core.util.CCGUtil.sendShift;
+import static io.github.forgestove.create_cyber_goggles.core.util.CCGUtil.sendToServer;
 public class PlayerInteract {
 	private static long lastDismantleTime, dismantleDelay = 10;
 	private static long lastTick;

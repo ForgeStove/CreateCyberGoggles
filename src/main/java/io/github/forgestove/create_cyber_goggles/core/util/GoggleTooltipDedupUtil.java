@@ -2,7 +2,9 @@ package io.github.forgestove.create_cyber_goggles.core.util;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 public final class GoggleTooltipDedupUtil {
 	public static @NotNull List<Component> dedupAdjacentLines(@NotNull List<Component> tooltip) {
 		if (tooltip.isEmpty()) return tooltip;

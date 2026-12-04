@@ -1,16 +1,24 @@
 package io.github.forgestove.create_cyber_goggles.config.gui;
 import io.github.forgestove.create_cyber_goggles.config.Translation;
 import io.github.forgestove.create_cyber_goggles.config.tree.RootConfigNode;
-import net.minecraft.client.gui.components.*;
-import net.minecraft.client.gui.components.tabs.*;
-import net.minecraft.client.gui.layouts.*;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.TabButton;
+import net.minecraft.client.gui.components.tabs.TabManager;
+import net.minecraft.client.gui.components.tabs.TabNavigationBar;
+import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
+import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
-import net.minecraft.client.gui.screens.*;
-import net.minecraft.client.input.*;
+import net.minecraft.client.gui.screens.ConfirmScreen;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.NonNull;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 
 import static io.github.forgestove.create_cyber_goggles.core.util.CCGUtil.mc;
@@ -39,12 +47,42 @@ public final class ConfigScreen<C> extends Screen {
 		tabs = List.of();
 		cacheKey = root.getTitle().getString();
 	}
+	private void initTabs(TabNavigationBar bar) {
+		var i = 0;
+		for (var child : bar.children())
+			if (child instanceof TabButton tabButton) {
+				tabs.get(i).setTabButton(tabButton);
+				++i;
+			}
+	}
+	@Override
+	public boolean keyPressed(@NonNull KeyEvent keyEvent) {
+		if (tabNavigationBar.keyPressed(keyEvent)) {
+			cacheCurrentTabIndex();
+			return true;
+		}
+		return super.keyPressed(keyEvent);
+	}
+	@Override
+	public void onClose() {
+		if (isActiveValue()) {
+			minecraft.setScreen(previous);
+			return;
+		}
+		minecraft.setScreen(new ConfirmScreen(
+			confirmed -> minecraft.setScreen(confirmed ? previous : this),
+			Translation.QUIT_CONFIRM_TITLE,
+			Translation.QUIT_CONFIRM_WARNING,
+			Translation.QUIT_CONFIRM_LABEL,
+			Translation.CANCEL_LABEL
+		));
+	}
 	@Override
 	protected void init() {
 		root.resetToActive(config);
 		var tabNavigationBarBuilder = TabNavigationBar.builder(tabManager, width);
 		tabs = new ArrayList<>();
-		for (var category : root.getCategories()) {
+		for (var category : root.categories()) {
 			var tab = new ConfigCategoryTab<>(this, category, config);
 			tabNavigationBarBuilder.addTabs(tab);
 			tabs.add(tab);
@@ -65,14 +103,6 @@ public final class ConfigScreen<C> extends Screen {
 		tabNavigationBar.selectTab(cachedTabIndex, false);
 		repositionElements();
 	}
-	private void initTabs(TabNavigationBar bar) {
-		var i = 0;
-		for (var child : bar.children())
-			if (child instanceof TabButton tabButton) {
-				tabs.get(i).setTabButton(tabButton);
-				++i;
-			}
-	}
 	@Override
 	protected void repositionElements() {
 		refresh();
@@ -84,14 +114,6 @@ public final class ConfigScreen<C> extends Screen {
 		tabManager.setTabArea(screenRectangle);
 		layout.setHeaderHeight(i);
 		layout.arrangeElements();
-	}
-	@Override
-	public boolean keyPressed(@NonNull KeyEvent keyEvent) {
-		if (tabNavigationBar.keyPressed(keyEvent)) {
-			cacheCurrentTabIndex();
-			return true;
-		}
-		return super.keyPressed(keyEvent);
 	}
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean bl) {
@@ -106,20 +128,6 @@ public final class ConfigScreen<C> extends Screen {
 			lastSelectedTabCache.put(cacheKey, i);
 			break;
 		}
-	}
-	@Override
-	public void onClose() {
-		if (isActiveValue()) {
-			minecraft.setScreen(previous);
-			return;
-		}
-		minecraft.setScreen(new ConfirmScreen(
-			confirmed -> minecraft.setScreen(confirmed ? previous : this),
-			Translation.QUIT_CONFIRM_TITLE,
-			Translation.QUIT_CONFIRM_WARNING,
-			Translation.QUIT_CONFIRM_LABEL,
-			Translation.CANCEL_LABEL
-		));
 	}
 	public void saveAndQuit() {
 		var restartRequired = root.restartRequired(config);

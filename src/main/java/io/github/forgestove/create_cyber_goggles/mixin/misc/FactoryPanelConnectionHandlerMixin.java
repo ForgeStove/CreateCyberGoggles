@@ -4,12 +4,17 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.zurrtum.create.client.catnip.outliner.Outliner;
 import com.zurrtum.create.client.content.logistics.factoryBoard.FactoryPanelConnectionHandler;
-import com.zurrtum.create.content.logistics.factoryBoard.*;
+import com.zurrtum.create.content.logistics.factoryBoard.FactoryPanelPosition;
+import com.zurrtum.create.content.logistics.factoryBoard.FactoryPanelSupportBehaviour;
+import com.zurrtum.create.content.logistics.factoryBoard.PanelSlot;
+import com.zurrtum.create.content.logistics.factoryBoard.ServerFactoryPanelBehaviour;
 import io.github.forgestove.create_cyber_goggles.CCG;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
-import org.spongepowered.asm.mixin.*;
-import org.spongepowered.asm.mixin.injection.*;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(FactoryPanelConnectionHandler.class)
 public abstract class FactoryPanelConnectionHandlerMixin {

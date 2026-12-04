@@ -6,7 +6,8 @@ import net.minecraft.client.gui.screens.Screen;
 import org.slf4j.Logger;
 
 import java.nio.file.Path;
-import java.util.function.*;
+import java.util.function.Function;
+import java.util.function.Supplier;
 /**
  * Generic configuration handler that manages config loading, saving, and GUI creation.
  *

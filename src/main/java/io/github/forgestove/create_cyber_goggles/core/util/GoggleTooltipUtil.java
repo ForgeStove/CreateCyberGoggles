@@ -1,11 +1,15 @@
 package io.github.forgestove.create_cyber_goggles.core.util;
-import com.zurrtum.create.*;
-import com.zurrtum.create.client.foundation.blockEntity.behaviour.tooltip.*;
+import com.zurrtum.create.AllBlocks;
+import com.zurrtum.create.AllRecipeTypes;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.tooltip.SpeedGaugeTooltipBehaviour;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.tooltip.StressGaugeTooltipBehaviour;
 import com.zurrtum.create.client.foundation.item.TooltipHelper;
 import com.zurrtum.create.client.foundation.utility.CreateLang;
-import com.zurrtum.create.content.equipment.armor.*;
-import com.zurrtum.create.content.kinetics.base.*;
+import com.zurrtum.create.content.equipment.armor.BacktankBlockEntity;
+import com.zurrtum.create.content.equipment.armor.BacktankUtil;
+import com.zurrtum.create.content.kinetics.base.GeneratingKineticBlockEntity;
 import com.zurrtum.create.content.kinetics.base.IRotate.StressImpact;
+import com.zurrtum.create.content.kinetics.base.KineticBlockEntity;
 import com.zurrtum.create.content.kinetics.crusher.CrushingWheelControllerBlockEntity;
 import com.zurrtum.create.content.kinetics.millstone.MillstoneBlockEntity;
 import com.zurrtum.create.content.logistics.BigItemStack;
@@ -18,17 +22,25 @@ import com.zurrtum.create.foundation.recipe.CreateSingleStackRollableRecipe;
 import com.zurrtum.create.infrastructure.config.AllConfigs;
 import com.zurrtum.create.infrastructure.fluids.FluidStack;
 import io.github.forgestove.create_cyber_goggles.CCG;
-import io.github.forgestove.create_cyber_goggles.core.event.*;
+import io.github.forgestove.create_cyber_goggles.core.event.CCGKey;
+import io.github.forgestove.create_cyber_goggles.core.event.Outliner;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.*;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
 
 import static io.github.forgestove.create_cyber_goggles.core.util.CCGUtil.mc;
-import static net.minecraft.ChatFormatting.*;
+import static net.minecraft.ChatFormatting.AQUA;
+import static net.minecraft.ChatFormatting.BLUE;
+import static net.minecraft.ChatFormatting.DARK_GRAY;
+import static net.minecraft.ChatFormatting.DARK_PURPLE;
+import static net.minecraft.ChatFormatting.GOLD;
+import static net.minecraft.ChatFormatting.GRAY;
 public final class GoggleTooltipUtil {
 	public static void kinetic(List<Component> tooltip, @NotNull KineticBlockEntity kbe, float stress, float capacity) {
 		var speed = kbe.getTheoreticalSpeed();

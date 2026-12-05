@@ -72,7 +72,7 @@ dependencies {
 	modImplementation("dev.engine-room.flywheel:flywheel-${p("loader")}-${p("mcVersion")}:${p("flywheelVersion")}")
 	modImplementation("com.tterrag.registrate:Registrate:${p("registrateVersion")}")
 	modImplementation("mezz.jei:jei-${p("mcVersion")}-${p("loader")}:${p("jeiVersion")}")
-	modImplementation("net.mezzdev.config:mezz_config-${p("mcVersion")}-config-api:${p("mezzConfigVersion")}")
+	modRuntimeOnly("net.mezzdev.config:mezz_config-${p("mcVersion")}-${p("loader")}:${p("mezzConfigVersion")}")
 	modCompileOnly("dev.emi:emi-${p("loader")}:${p("emiVersion")}+${p("mcVersion")}")
 	modRuntimeOnly("maven.modrinth:jade:${p("jadeVersion")}+${p("loader")}")
 	annotationProcessor("org.spongepowered:mixin:${p("mixinVersion")}:processor")

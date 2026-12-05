@@ -25,10 +25,14 @@ public class LibraryMixin {
 	public long requestMoreSources(long device, IntBuffer attributes, Operation<Long> original) {
 		int want = CCG.config.misc.soundPoolLimit;
 		if (want == VANILLA_SOURCES) return original.call(device, attributes);
-		int size = attributes.remaining();
-		IntBuffer extended = BufferUtils.createIntBuffer(size + 2);
-		for (var i = 0; i < size - 1; i++) extended.put(attributes.get(attributes.position() + i));
-		extended.put(ALC11.ALC_MONO_SOURCES).put(want).put(0).flip();
+		IntBuffer extended;
+		if (attributes == null) extended = BufferUtils.createIntBuffer(3).put(ALC11.ALC_MONO_SOURCES).put(want).put(0).flip();
+		else {
+			int size = attributes.remaining();
+			extended = BufferUtils.createIntBuffer(size + 2);
+			for (var i = 0; i < size - 1; i++) extended.put(attributes.get(attributes.position() + i));
+			extended.put(ALC11.ALC_MONO_SOURCES).put(want).put(0).flip();
+		}
 		long context = original.call(device, extended);
 		if (context != 0L) return context;
 		CCG$LOGGER.warn("Failed to allocate {} sound sources, falling back to vanilla", want);

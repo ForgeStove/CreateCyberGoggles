@@ -52,7 +52,7 @@ public class KineticParticle {
 			Vec3 pos = center.add(axisVec);
 			float initial = Mth.clamp(kb.getParticleInitialRadius() / 2, 0.2F, 0.3F);
 			float target = Mth.clamp(kb.getParticleTargetRadius() / 2, 0.4F, 0.5F);
-			var particleData = new RotationIndicatorParticleData(color, directionSpeed, initial, target, 10, axis.getName().charAt(0));
+			var particleData = new RotationIndicatorParticleData(color, directionSpeed, initial, target, 10, axis.name().charAt(0));
 			spawnParticles(particleData, pos);
 			hasRendered = true;
 		}
@@ -69,7 +69,7 @@ public class KineticParticle {
 			initial,
 			target,
 			10,
-			kb.getRotationAxis(state).getName().charAt(0)
+			kb.getRotationAxis(state).name().charAt(0)
 		);
 		spawnParticles(particleData, center);
 	}

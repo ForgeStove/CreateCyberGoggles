@@ -5,7 +5,8 @@ import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelScreen;
 import io.github.forgestove.create_cyber_goggles.CCG;
 import net.minecraft.world.item.Item;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.*;
+import org.spongepowered.asm.mixin.injection.Constant;
+import org.spongepowered.asm.mixin.injection.ModifyConstant;
 @Mixin(FactoryPanelScreen.class)
 public abstract class FactoryPanelScreenMixin {
 	@ModifyConstant(method = "mouseScrolled", constant = @Constant(intValue = 64))

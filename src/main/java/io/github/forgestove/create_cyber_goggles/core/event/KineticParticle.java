@@ -1,6 +1,8 @@
 package io.github.forgestove.create_cyber_goggles.core.event;
 import com.simibubi.create.content.kinetics.base.IRotate.SpeedLevel;
-import com.simibubi.create.content.kinetics.base.*;
+import com.simibubi.create.content.kinetics.base.KineticBlock;
+import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
+import com.simibubi.create.content.kinetics.base.RotationIndicatorParticleData;
 import com.simibubi.create.content.kinetics.belt.BeltBlock;
 import com.simibubi.create.content.kinetics.simpleRelays.encased.EncasedCogwheelBlock;
 import io.github.forgestove.create_cyber_goggles.CCG;
@@ -14,7 +16,9 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.TickEvent.ClientTickEvent;
 import org.jetbrains.annotations.NotNull;
 
-import static io.github.forgestove.create_cyber_goggles.core.util.CCGUtil.*;
+import static io.github.forgestove.create_cyber_goggles.core.util.CCGUtil.getBlockEntity;
+import static io.github.forgestove.create_cyber_goggles.core.util.CCGUtil.isInGUI;
+import static io.github.forgestove.create_cyber_goggles.core.util.CCGUtil.mc;
 public class KineticParticle {
 	public static void tick(ClientTickEvent ignoredEvent) {
 		if (!CCG.config.goggles.enableKineticEffect || mc.level == null || isInGUI()) return;

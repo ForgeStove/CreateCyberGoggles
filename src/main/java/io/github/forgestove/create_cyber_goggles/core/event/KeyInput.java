@@ -1,22 +1,40 @@
 package io.github.forgestove.create_cyber_goggles.core.event;
 import com.mojang.datafixers.util.Function3;
-import com.simibubi.create.*;
-import com.simibubi.create.content.logistics.filter.*;
-import com.simibubi.create.content.logistics.stockTicker.*;
+import com.simibubi.create.AllItems;
+import com.simibubi.create.AllMenuTypes;
+import com.simibubi.create.content.logistics.filter.AttributeFilterMenu;
+import com.simibubi.create.content.logistics.filter.AttributeFilterScreen;
+import com.simibubi.create.content.logistics.filter.FilterItem;
+import com.simibubi.create.content.logistics.filter.FilterMenu;
+import com.simibubi.create.content.logistics.filter.FilterScreen;
+import com.simibubi.create.content.logistics.filter.PackageFilterMenu;
+import com.simibubi.create.content.logistics.filter.PackageFilterScreen;
+import com.simibubi.create.content.logistics.stockTicker.StockKeeperRequestMenu;
+import com.simibubi.create.content.logistics.stockTicker.StockKeeperRequestScreen;
+import com.simibubi.create.content.logistics.stockTicker.StockTickerBlockEntity;
 import com.simibubi.create.content.logistics.tableCloth.TableClothBlockEntity;
 import io.github.forgestove.create_cyber_goggles.CCG;
 import io.github.forgestove.create_cyber_goggles.config.Config;
-import io.github.forgestove.create_cyber_goggles.core.util.*;
+import io.github.forgestove.create_cyber_goggles.core.util.CCGLang;
+import io.github.forgestove.create_cyber_goggles.core.util.TableClothUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.item.*;
-import net.minecraftforge.client.event.InputEvent.*;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.client.event.InputEvent.Key;
+import net.minecraftforge.client.event.InputEvent.MouseScrollingEvent;
 
 import java.util.Map;
 
-import static io.github.forgestove.create_cyber_goggles.core.util.CCGUtil.*;
+import static io.github.forgestove.create_cyber_goggles.core.util.CCGUtil.getBlockEntity;
+import static io.github.forgestove.create_cyber_goggles.core.util.CCGUtil.getSelectedFilter;
+import static io.github.forgestove.create_cyber_goggles.core.util.CCGUtil.hasActivedValueBox;
+import static io.github.forgestove.create_cyber_goggles.core.util.CCGUtil.isInGUI;
+import static io.github.forgestove.create_cyber_goggles.core.util.CCGUtil.mc;
+import static io.github.forgestove.create_cyber_goggles.core.util.CCGUtil.playSound;
+import static io.github.forgestove.create_cyber_goggles.core.util.CCGUtil.toggleConfig;
 public class KeyInput {
 	public static StockTickerBlockEntity lastSTBE;
 	public static int scrollDeltaY;

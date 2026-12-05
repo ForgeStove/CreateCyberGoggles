@@ -2,7 +2,8 @@ package io.github.forgestove.create_cyber_goggles.mixin.misc;
 import com.simibubi.create.compat.jei.CreateJEI;
 import io.github.forgestove.create_cyber_goggles.CCG;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.*;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 @Mixin(value = CreateJEI.class, remap = false)
 public abstract class CreateJEIMixin {
 	@ModifyArg(

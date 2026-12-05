@@ -2,7 +2,8 @@ package io.github.forgestove.create_cyber_goggles.mixin.misc;
 import com.simibubi.create.foundation.utility.FilesHelper;
 import io.github.forgestove.create_cyber_goggles.CCG;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.*;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(value = FilesHelper.class, remap = false)
 public abstract class FilesHelperMixin {

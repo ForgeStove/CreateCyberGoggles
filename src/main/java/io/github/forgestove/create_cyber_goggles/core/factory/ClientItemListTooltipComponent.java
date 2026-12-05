@@ -1,5 +1,6 @@
 package io.github.forgestove.create_cyber_goggles.core.factory;
-import net.minecraft.client.gui.*;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
@@ -21,8 +22,8 @@ public class ClientItemListTooltipComponent implements ClientTooltipComponent {
 		this.items = items;
 		this.indent = indent;
 		this.maxColumns = maxColumns;
-		this.columns = Math.min(items.size(), maxColumns);
-		this.rows = (items.size() + maxColumns - 1) / maxColumns;
+		columns = Math.min(items.size(), maxColumns);
+		rows = (items.size() + maxColumns - 1) / maxColumns;
 	}
 	public static void register(@NotNull RegisterClientTooltipComponentFactoriesEvent event) {
 		event.register(

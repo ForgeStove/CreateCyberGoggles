@@ -8,7 +8,14 @@ import net.minecraftforge.jarjar.nio.util.Lazy;
 import org.jetbrains.annotations.NotNull;
 import org.lwjgl.glfw.GLFW;
 
-import static com.mojang.blaze3d.platform.InputConstants.*;
+import static com.mojang.blaze3d.platform.InputConstants.KEY_LALT;
+import static com.mojang.blaze3d.platform.InputConstants.KEY_LCONTROL;
+import static com.mojang.blaze3d.platform.InputConstants.KEY_TAB;
+import static com.mojang.blaze3d.platform.InputConstants.Key;
+import static com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_MIDDLE;
+import static com.mojang.blaze3d.platform.InputConstants.Type;
+import static com.mojang.blaze3d.platform.InputConstants.UNKNOWN;
+import static com.mojang.blaze3d.platform.InputConstants.isKeyDown;
 import static io.github.forgestove.create_cyber_goggles.core.util.CCGUtil.mc;
 public enum CCGKey {
 	clickPenetrate(Type.KEYSYM, KEY_LCONTROL),

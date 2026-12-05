@@ -1,11 +1,16 @@
 package io.github.forgestove.create_cyber_goggles.config.gui;
 import io.github.forgestove.create_cyber_goggles.config.Translation;
-import io.github.forgestove.create_cyber_goggles.config.gui.entry.*;
+import io.github.forgestove.create_cyber_goggles.config.gui.entry.ColorValueConfigEntry;
+import io.github.forgestove.create_cyber_goggles.config.gui.entry.ConfigEntry;
+import io.github.forgestove.create_cyber_goggles.config.gui.entry.EnumValueConfigEntry;
+import io.github.forgestove.create_cyber_goggles.config.gui.entry.ValueConfigEntry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.*;
+import net.minecraft.client.gui.components.ContainerObjectSelectionList;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.util.Mth;
-import org.jetbrains.annotations.*;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 public class ConfigEntryList extends ContainerObjectSelectionList<ConfigEntry> {
 	private static final float ANIMATION_SPEED = 0.4f;
 	private final ConfigCategoryTab<?> tab;
@@ -28,92 +33,100 @@ public class ConfigEntryList extends ContainerObjectSelectionList<ConfigEntry> {
 		super(minecraft, width, contentHeight, headerHeight, headerHeight + contentHeight, itemSpacing);
 		this.tab = tab;
 		entries.forEach(this::addEntry);
-		this.setRenderBackground(false);
-	}
-	@Override
-	public void render(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float delta) {
-		// Track which dropdown is expanded
-		this.expandedDropdown = null;
-		for (var entry : this.children())
-			if (entry instanceof EnumValueConfigEntry<?> enumEntry && enumEntry.isExpanded()) {
-				this.expandedDropdown = enumEntry;
-				break;
-			}
-		// Render dropdown overlay on top of everything (outside scissor)
-		var showTooltip = this.expandedDropdown == null;
-		if (this.expandedDropdown != null) {
-			this.expandedDropdown.renderDropdownOverlay(guiGraphics, mouseX, mouseY);
-			// Don't show tooltips when mouse is over the dropdown
-			showTooltip = !this.expandedDropdown.isMouseOverDropdown(mouseX, mouseY);
-		}
-		if (showTooltip) {
-			this.renderHighlight(guiGraphics);
-			this.updateHighlightAnimation(delta);
-		}
-		super.render(guiGraphics, mouseX, mouseY, delta);
-		// Tooltips
-		if (!showTooltip) return;
-		var entry = this.getHovered();
-		if (entry == null) return;
-		if (entry instanceof ValueConfigEntry<?, ?, ?> valueEntry) if (valueEntry.resetButton.isHovered()) {
-			this.tab.getScreen().setTooltipForNextRenderPass(Tooltip.splitTooltip(this.minecraft, Translation.RESET_TOOLTIP));
-			return;
-		} else if (valueEntry.undoButton.isHovered()) {
-			this.tab.getScreen().setTooltipForNextRenderPass(Tooltip.splitTooltip(this.minecraft, Translation.UNDO_TOOLTIP));
-			return;
-		} else if (valueEntry instanceof ColorValueConfigEntry<?> colorEntry && colorEntry.pickerButton.isHovered()) {
-			this.tab.getScreen().setTooltipForNextRenderPass(Tooltip.splitTooltip(this.minecraft, Translation.COLOR_PICKER_TOOLTIP));
-			return;
-		}
-		if (entry.getTooltip() != null) this.tab.getScreen().setTooltipForNextRenderPass(entry.getTooltip());
+		setRenderBackground(false);
 	}
 	private void updateHighlightAnimation(float delta) {
-		var hoveredEntry = this.getHovered();
+		var hoveredEntry = getHovered();
 		if (hoveredEntry != null) {
-			var index = this.children().indexOf(hoveredEntry);
+			var index = children().indexOf(hoveredEntry);
 			if (index >= 0) {
-				var entryTop = this.getRowTop(index);
-				this.highlightTargetY = entryTop;
-				this.highlightHeight = this.itemHeight;
+				var entryTop = getRowTop(index);
+				highlightTargetY = entryTop;
+				highlightHeight = itemHeight;
 				// Fade in
-				this.highlightAlpha = Mth.lerp(ANIMATION_SPEED * delta, this.highlightAlpha, 0.95F);
+				highlightAlpha = Mth.lerp(ANIMATION_SPEED * delta, highlightAlpha, 0.95F);
 				// Initialize position if first hover
-				if (this.highlightY < 0 || this.lastHoveredEntry == null) this.highlightY = entryTop;
+				if (highlightY < 0 || lastHoveredEntry == null) highlightY = entryTop;
 			}
-			this.lastHoveredEntry = hoveredEntry;
-		} else this.highlightAlpha = Mth.lerp(ANIMATION_SPEED * delta, this.highlightAlpha, 0.0f); // Fade out
+			lastHoveredEntry = hoveredEntry;
+		} else highlightAlpha = Mth.lerp(ANIMATION_SPEED * delta, highlightAlpha, 0.0f); // Fade out
 		// Smooth position transition with snap to target
-		if (!(this.highlightTargetY >= 0) || !(this.highlightY >= 0)) return;
-		this.highlightY = Mth.lerp(ANIMATION_SPEED * delta * 2, this.highlightY, this.highlightTargetY);
+		if (!(highlightTargetY >= 0) || !(highlightY >= 0)) return;
+		highlightY = Mth.lerp(ANIMATION_SPEED * delta * 2, highlightY, highlightTargetY);
 		// Snap to target when close enough
-		if (Math.abs(this.highlightY - this.highlightTargetY) < 1.0f) this.highlightY = this.highlightTargetY;
+		if (Math.abs(highlightY - highlightTargetY) < 1.0f) highlightY = highlightTargetY;
 	}
 	private void renderHighlight(@NotNull GuiGraphics guiGraphics) {
-		if (this.highlightAlpha <= 0.01f || this.highlightY < 0) return;
-		var alpha = (int) (this.highlightAlpha * 48); // Max alpha 48 (0x30)
+		if (highlightAlpha <= 0.01f || highlightY < 0) return;
+		var alpha = (int) (highlightAlpha * 48); // Max alpha 48 (0x30)
 		var color = alpha << 24 | 0xFFFFFF;
 		// Use 0 and width for full width highlight
 		var left = 0;
-		var right = this.width;
+		var right = width;
 		var offset = -1; // Move highlight up
-		var top = (int) this.highlightY + offset;
-		var bottom = top + this.highlightHeight;
+		var top = (int) highlightY + offset;
+		var bottom = top + highlightHeight;
 		// Clip to visible area
-		var visibleTop = this.y0;
-		var visibleBottom = this.y1;
+		var visibleTop = y0;
+		var visibleBottom = y1;
 		if (top < visibleTop) top = visibleTop;
 		if (bottom > visibleBottom) bottom = visibleBottom;
 		if (top < bottom) guiGraphics.fill(left, top, right, bottom, color);
 	}
 	@Override
+	public int getRowWidth() {
+		return width - 80;
+	}
+	@Override
+	public void render(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float delta) {
+		// Track which dropdown is expanded
+		expandedDropdown = null;
+		for (var entry : children())
+			if (entry instanceof EnumValueConfigEntry<?> enumEntry && enumEntry.isExpanded()) {
+				expandedDropdown = enumEntry;
+				break;
+			}
+		// Render dropdown overlay on top of everything (outside scissor)
+		var showTooltip = expandedDropdown == null;
+		if (expandedDropdown != null) {
+			expandedDropdown.renderDropdownOverlay(guiGraphics, mouseX, mouseY);
+			// Don't show tooltips when mouse is over the dropdown
+			showTooltip = !expandedDropdown.isMouseOverDropdown(mouseX, mouseY);
+		}
+		if (showTooltip) {
+			renderHighlight(guiGraphics);
+			updateHighlightAnimation(delta);
+		}
+		super.render(guiGraphics, mouseX, mouseY, delta);
+		// Tooltips
+		if (!showTooltip) return;
+		var entry = getHovered();
+		if (entry == null) return;
+		if (entry instanceof ValueConfigEntry<?, ?, ?> valueEntry) if (valueEntry.resetButton.isHovered()) {
+			tab.getScreen().setTooltipForNextRenderPass(Tooltip.splitTooltip(minecraft, Translation.RESET_TOOLTIP));
+			return;
+		} else if (valueEntry.undoButton.isHovered()) {
+			tab.getScreen().setTooltipForNextRenderPass(Tooltip.splitTooltip(minecraft, Translation.UNDO_TOOLTIP));
+			return;
+		} else if (valueEntry instanceof ColorValueConfigEntry<?> colorEntry && colorEntry.pickerButton.isHovered()) {
+			tab.getScreen().setTooltipForNextRenderPass(Tooltip.splitTooltip(minecraft, Translation.COLOR_PICKER_TOOLTIP));
+			return;
+		}
+		if (entry.getTooltip() != null) tab.getScreen().setTooltipForNextRenderPass(entry.getTooltip());
+	}
+	@Override
+	protected int getScrollbarPosition() {
+		return x1 - 36;
+	}
+	@Override
 	public boolean mouseClicked(double mouseX, double mouseY, int button) {
 		// First check if expanded dropdown should handle the click
-		if (this.expandedDropdown != null) {
-			if (this.expandedDropdown.isMouseOverDropdown(mouseX, mouseY)) return this.expandedDropdown.handleDropdownClick(mouseX,
+		if (expandedDropdown != null) {
+			if (expandedDropdown.isMouseOverDropdown(mouseX, mouseY)) return expandedDropdown.handleDropdownClick(mouseX,
 				mouseY);
 			// Click outside dropdown closes it
-			this.expandedDropdown.closeDropdown();
-			this.expandedDropdown = null;
+			expandedDropdown.closeDropdown();
+			expandedDropdown = null;
 			// Don't process further if we just closed a dropdown
 			return true;
 		}
@@ -121,32 +134,24 @@ public class ConfigEntryList extends ContainerObjectSelectionList<ConfigEntry> {
 	}
 	@Override
 	public boolean mouseReleased(double mouseX, double mouseY, int button) {
-		if (this.expandedDropdown != null) this.expandedDropdown.mouseReleased(mouseX, mouseY, button);
+		if (expandedDropdown != null) expandedDropdown.mouseReleased(mouseX, mouseY, button);
 		return super.mouseReleased(mouseX, mouseY, button);
 	}
 	@Override
 	public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
-		if (this.expandedDropdown != null) if (this.expandedDropdown.mouseDragged(mouseX, mouseY, button, dragX, dragY)) return true;
+		if (expandedDropdown != null) if (expandedDropdown.mouseDragged(mouseX, mouseY, button, dragX, dragY)) return true;
 		return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
 	}
 	@Override
 	public boolean mouseScrolled(double mouseX, double mouseY, double vertical) {
 		// First check if expanded dropdown should handle the scroll
-		if (this.expandedDropdown != null && this.expandedDropdown.handleDropdownScroll(mouseX, mouseY, vertical)) return true;
+		if (expandedDropdown != null && expandedDropdown.handleDropdownScroll(mouseX, mouseY, vertical)) return true;
 		return super.mouseScrolled(mouseX, mouseY, vertical);
 	}
-	@Override
-	public int getRowWidth() {
-		return this.width - 80;
-	}
 	public void refreshEntries() {
-		this.children().forEach(ConfigEntry::refresh);
+		children().forEach(ConfigEntry::refresh);
 	}
 	public boolean hasEntryError() {
-		return this.children().stream().anyMatch(ConfigEntry::hasError);
-	}
-	@Override
-	protected int getScrollbarPosition() {
-		return this.x1 - 36;
+		return children().stream().anyMatch(ConfigEntry::hasError);
 	}
 }

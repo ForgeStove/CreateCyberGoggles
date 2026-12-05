@@ -1,6 +1,7 @@
 package io.github.forgestove.create_cyber_goggles.config.tree;
 import net.minecraft.network.chat.Component;
-import org.jetbrains.annotations.*;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
 public class ValueConfigNode<C, T, V> implements ConfigNode<C> {
@@ -24,74 +25,74 @@ public class ValueConfigNode<C, T, V> implements ConfigNode<C> {
 		return new Builder<>();
 	}
 	public Class<? extends T> getType() {
-		return this.type;
+		return type;
 	}
 	@NotNull
 	public Class<? extends V> getValueType() {
-		return this.valueType;
+		return valueType;
 	}
 	public V getDefaultValue() {
-		return this.defaultValue;
+		return defaultValue;
 	}
 	public V getActiveValue(C config) {
-		return this.valueReader.read(config);
+		return valueReader.read(config);
 	}
 	public void setActiveValue(C config, V value) {
-		this.valueWriter.write(config, value);
+		valueWriter.write(config, value);
 	}
 	public V getEditingValue(C config) {
-		if (this.editingValue == null) this.setEditingValue(this.getActiveValue(config));
-		return this.editingValue;
+		if (editingValue == null) setEditingValue(getActiveValue(config));
+		return editingValue;
 	}
 	public void setEditingValue(V value) {
-		this.editingValue = value;
-	}
-	@Override
-	public void resetToDefault() {
-		this.setEditingValue(this.getDefaultValue());
-	}
-	@Override
-	public void resetToActive(C config) {
-		this.setEditingValue(this.getActiveValue(config));
-	}
-	@Override
-	public boolean isDefaultValue(C config) {
-		return Objects.equals(this.getDefaultValue(), this.getEditingValue(config));
-	}
-	@Override
-	public boolean isActiveValue(C config) {
-		return Objects.equals(this.getActiveValue(config), this.getEditingValue(config));
-	}
-	@Override
-	public Component validate(C config) {
-		return this.validator == null ? null : this.validator.validate(this.getEditingValue(config));
+		editingValue = value;
 	}
 	@NotNull
 	public Component getTitle() {
-		return this.title;
+		return title;
 	}
 	@Nullable
 	@Override
 	public Component getTooltip() {
-		return this.tooltip;
+		return tooltip;
+	}
+	@Override
+	public void resetToDefault() {
+		setEditingValue(getDefaultValue());
+	}
+	@Override
+	public void resetToActive(C config) {
+		setEditingValue(getActiveValue(config));
 	}
 	@Override
 	public boolean restartRequired(C config) {
-		return this.requiresRestart && !this.isActiveValue(config);
+		return requiresRestart && !isActiveValue(config);
 	}
-	public boolean isColorValue() {
-		return this.isColorValue;
+	@Override
+	public boolean isDefaultValue(C config) {
+		return Objects.equals(getDefaultValue(), getEditingValue(config));
 	}
-	public boolean colorHasAlpha() {
-		return this.colorHasAlpha;
+	@Override
+	public boolean isActiveValue(C config) {
+		return Objects.equals(getActiveValue(config), getEditingValue(config));
+	}
+	@Override
+	public Component validate(C config) {
+		return validator == null ? null : validator.validate(getEditingValue(config));
 	}
 	@Override
 	public void copy(C from, C to) {
-		this.setActiveValue(to, this.getActiveValue(from));
+		setActiveValue(to, getActiveValue(from));
 	}
 	@Override
 	public void writeEditingToConfig(C config) {
-		this.setActiveValue(config, this.getEditingValue(config));
+		setActiveValue(config, getEditingValue(config));
+	}
+	public boolean isColorValue() {
+		return isColorValue;
+	}
+	public boolean colorHasAlpha() {
+		return colorHasAlpha;
 	}
 	@FunctionalInterface
 	public interface ValueReader<S, V> {
@@ -112,59 +113,59 @@ public class ValueConfigNode<C, T, V> implements ConfigNode<C> {
 	public static class Builder<C, T, V> {
 		private ValueConfigNode<C, T, V> node;
 		private Builder() {
-			this.node = new ValueConfigNode<>();
+			node = new ValueConfigNode<>();
 		}
 		public Builder<C, T, V> type(Class<? extends T> type) {
-			this.node.type = type;
+			node.type = type;
 			return this;
 		}
 		public Builder<C, T, V> valueType(Class<? extends V> valueType) {
-			this.node.valueType = valueType;
+			node.valueType = valueType;
 			return this;
 		}
 		public Builder<C, T, V> name(String name) {
-			this.node.name = name;
+			node.name = name;
 			return this;
 		}
 		public Builder<C, T, V> title(Component title) {
-			this.node.title = title;
+			node.title = title;
 			return this;
 		}
 		public Builder<C, T, V> tooltip(Component tooltip) {
-			this.node.tooltip = tooltip;
+			node.tooltip = tooltip;
 			return this;
 		}
 		public Builder<C, T, V> defaultValue(V defaultValue) {
-			this.node.defaultValue = defaultValue;
+			node.defaultValue = defaultValue;
 			return this;
 		}
 		public Builder<C, T, V> requiresRestart(boolean requiresRestart) {
-			this.node.requiresRestart = requiresRestart;
+			node.requiresRestart = requiresRestart;
 			return this;
 		}
 		public Builder<C, T, V> colorValue(boolean isColorValue, boolean hasAlpha) {
-			this.node.isColorValue = isColorValue;
-			this.node.colorHasAlpha = hasAlpha;
+			node.isColorValue = isColorValue;
+			node.colorHasAlpha = hasAlpha;
 			return this;
 		}
 		public Builder<C, T, V> valueReader(ValueReader<C, V> valueReader) {
-			this.node.valueReader = valueReader;
+			node.valueReader = valueReader;
 			return this;
 		}
 		public Builder<C, T, V> valueWriter(ValueWriter<C, V> valueWriter) {
-			this.node.valueWriter = valueWriter;
+			node.valueWriter = valueWriter;
 			return this;
 		}
 		public Builder<C, T, V> validator(ValueValidator<V> validator) {
-			this.node.validator = validator;
+			node.validator = validator;
 			return this;
 		}
 		public Builder<C, T, V> category(CategoryConfigNode<C> category) {
-			this.node.category = category;
+			node.category = category;
 			return this;
 		}
 		public ValueConfigNode<C, T, V> build() {
-			var n = this.node;
+			var n = node;
 			Objects.requireNonNull(n.name);
 			Objects.requireNonNull(n.type);
 			Objects.requireNonNull(n.valueType);
@@ -172,7 +173,7 @@ public class ValueConfigNode<C, T, V> implements ConfigNode<C> {
 			Objects.requireNonNull(n.valueReader);
 			Objects.requireNonNull(n.valueWriter);
 			Objects.requireNonNull(n.category);
-			this.node = null;
+			node = null;
 			return n;
 		}
 	}

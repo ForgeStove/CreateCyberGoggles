@@ -1,9 +1,11 @@
 package io.github.forgestove.create_cyber_goggles.mixin;
 import io.github.forgestove.create_cyber_goggles.core.util.IHaveGoggleInformationHook;
 import org.objectweb.asm.tree.ClassNode;
-import org.spongepowered.asm.mixin.extensibility.*;
+import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
+import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
-import java.util.*;
+import java.util.List;
+import java.util.Set;
 public class CCGMixinPlugin implements IMixinConfigPlugin {
 	@Override
 	public void onLoad(String mixinPackage) {}

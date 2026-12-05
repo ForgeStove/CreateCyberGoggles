@@ -1,7 +1,8 @@
 package io.github.forgestove.create_cyber_goggles.core.factory;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.*;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.util.FastColor.ARGB32;
 import net.minecraft.world.inventory.InventoryMenu;
@@ -24,8 +25,8 @@ public class ClientFluidListTooltipComponent implements ClientTooltipComponent {
 		this.fluids = fluids;
 		this.indent = indent;
 		this.maxColumns = maxColumns;
-		this.columns = Math.min(fluids.size(), maxColumns);
-		this.rows = (fluids.size() + maxColumns - 1) / maxColumns;
+		columns = Math.min(fluids.size(), maxColumns);
+		rows = (fluids.size() + maxColumns - 1) / maxColumns;
 	}
 	public static void register(@NotNull RegisterClientTooltipComponentFactoriesEvent event) {
 		event.register(

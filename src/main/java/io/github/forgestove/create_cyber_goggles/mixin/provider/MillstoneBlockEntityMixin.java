@@ -2,8 +2,10 @@ package io.github.forgestove.create_cyber_goggles.mixin.provider;
 import com.simibubi.create.AllRecipeTypes;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
-import com.simibubi.create.content.kinetics.millstone.*;
-import io.github.forgestove.create_cyber_goggles.core.api.*;
+import com.simibubi.create.content.kinetics.millstone.MillingRecipe;
+import com.simibubi.create.content.kinetics.millstone.MillstoneBlockEntity;
+import io.github.forgestove.create_cyber_goggles.core.api.ItemRenderable;
+import io.github.forgestove.create_cyber_goggles.core.api.Self;
 import io.github.forgestove.create_cyber_goggles.core.util.GoggleTooltipUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -13,7 +15,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.items.wrapper.RecipeWrapper;
 import org.spongepowered.asm.mixin.Mixin;
 
-import java.util.*;
+import java.util.List;
+import java.util.Optional;
 @Mixin(MillstoneBlockEntity.class)
 public abstract class MillstoneBlockEntityMixin extends KineticBlockEntity
 	implements IHaveGoggleInformation, ItemRenderable, Self<MillstoneBlockEntity> {

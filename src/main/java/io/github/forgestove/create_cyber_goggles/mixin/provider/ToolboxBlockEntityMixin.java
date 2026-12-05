@@ -1,7 +1,9 @@
 package io.github.forgestove.create_cyber_goggles.mixin.provider;
-import com.simibubi.create.content.equipment.toolbox.*;
+import com.simibubi.create.content.equipment.toolbox.ToolboxBlock;
+import com.simibubi.create.content.equipment.toolbox.ToolboxBlockEntity;
 import io.github.forgestove.create_cyber_goggles.CCG;
-import io.github.forgestove.create_cyber_goggles.core.api.*;
+import io.github.forgestove.create_cyber_goggles.core.api.ItemRenderable;
+import io.github.forgestove.create_cyber_goggles.core.api.Self;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 @Mixin(ToolboxBlockEntity.class)

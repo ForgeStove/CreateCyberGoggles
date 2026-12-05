@@ -5,7 +5,8 @@ import net.minecraft.client.gui.screens.Screen;
 import org.slf4j.Logger;
 
 import java.nio.file.Path;
-import java.util.function.*;
+import java.util.function.Function;
+import java.util.function.Supplier;
 /**
  * Generic configuration handler that manages config loading, saving, and GUI creation.
  *
@@ -19,13 +20,13 @@ public class ConfigHandler<T> {
 	private final T activeConfig;
 	private final T savedConfig;
 	private ConfigHandler(Builder<T> builder) {
-		this.configClass = builder.configClass;
-		this.serializer = builder.serializerBuilder.build();
-		this.logger = builder.logger;
-		this.configTree = RootConfigNode.create(newInstance(), builder.id);
-		this.savedConfig = load();
-		this.activeConfig = newInstance();
-		this.configTree.copy(savedConfig, activeConfig);
+		configClass = builder.configClass;
+		serializer = builder.serializerBuilder.build();
+		logger = builder.logger;
+		configTree = RootConfigNode.create(newInstance(), builder.id);
+		savedConfig = load();
+		activeConfig = newInstance();
+		configTree.copy(savedConfig, activeConfig);
 	}
 	public static <T> Builder<T> builder(Class<T> configClass) {
 		return new Builder<>(configClass);
@@ -76,7 +77,7 @@ public class ConfigHandler<T> {
 		private Logger logger;
 		private Builder(Class<T> configClass) {
 			this.configClass = configClass;
-			this.serializerBuilder = ConfigSerializer.builder(configClass);
+			serializerBuilder = ConfigSerializer.builder(configClass);
 		}
 		public Builder<T> id(String id) {
 			this.id = id;

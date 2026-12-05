@@ -6,8 +6,10 @@ import io.github.forgestove.create_cyber_goggles.config.annotation.Category;
 
 import java.lang.reflect.Field;
 import java.nio.file.Path;
-import java.util.*;
-import java.util.function.*;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.function.Function;
+import java.util.function.Supplier;
 /**
  * Generic TOML configuration serializer with localized comment support.
  *
@@ -19,10 +21,10 @@ public class ConfigSerializer<T> {
 	private final String translationPrefix;
 	private final Function<String, String> translator;
 	private ConfigSerializer(Builder<T> builder) {
-		this.configClass = builder.configClass;
-		this.configPath = builder.configPath;
-		this.translationPrefix = builder.translationPrefix;
-		this.translator = builder.translator;
+		configClass = builder.configClass;
+		configPath = builder.configPath;
+		translationPrefix = builder.translationPrefix;
+		translator = builder.translator;
 	}
 	public static <T> Builder<T> builder(Class<T> configClass) {
 		return new Builder<>(configClass);
@@ -127,7 +129,7 @@ public class ConfigSerializer<T> {
 			this.configPath = configPath;
 		}
 		public void translationPrefix(String prefix) {
-			this.translationPrefix = prefix;
+			translationPrefix = prefix;
 		}
 		public void translator(Function<String, String> translator) {
 			this.translator = translator;

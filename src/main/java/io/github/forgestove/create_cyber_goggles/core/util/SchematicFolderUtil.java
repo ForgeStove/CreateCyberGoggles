@@ -4,8 +4,11 @@ import com.simibubi.create.foundation.utility.CreatePaths;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
-import java.nio.file.*;
-import java.util.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 public class SchematicFolderUtil {
 	private static final String ROOT = "";
 	private static String selectedFolder = ROOT;

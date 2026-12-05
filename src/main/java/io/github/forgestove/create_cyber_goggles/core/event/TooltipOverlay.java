@@ -3,26 +3,42 @@ import com.simibubi.create.content.equipment.goggles.GoggleOverlayRenderer;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 import io.github.forgestove.create_cyber_goggles.CCG;
 import io.github.forgestove.create_cyber_goggles.core.api.ItemRenderable;
-import io.github.forgestove.create_cyber_goggles.core.factory.*;
+import io.github.forgestove.create_cyber_goggles.core.factory.ClientFluidEntryTooltipComponent;
 import io.github.forgestove.create_cyber_goggles.core.factory.ClientFluidEntryTooltipComponent.FluidEntryTooltipComponent;
+import io.github.forgestove.create_cyber_goggles.core.factory.ClientFluidListTooltipComponent;
+import io.github.forgestove.create_cyber_goggles.core.factory.ClientItemEntryTooltipComponent;
 import io.github.forgestove.create_cyber_goggles.core.factory.ClientItemEntryTooltipComponent.ItemEntryTooltipComponent;
+import io.github.forgestove.create_cyber_goggles.core.factory.ClientItemListTooltipComponent;
+import io.github.forgestove.create_cyber_goggles.core.factory.TooltipFlagType;
+import io.github.forgestove.create_cyber_goggles.core.factory.TooltipTheme;
 import io.github.forgestove.create_cyber_goggles.core.factory.TooltipTheme.Theme;
 import io.github.forgestove.create_cyber_goggles.core.util.TooltipComponentUtil;
 import net.createmod.catnip.gui.element.BoxElement;
 import net.createmod.catnip.theme.Color;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.inventory.tooltip.*;
+import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
+import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
+import net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.*;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.client.ForgeHooksClient;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
-import net.minecraftforge.client.gui.overlay.*;
+import net.minecraftforge.client.gui.overlay.ForgeGui;
+import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
 
-import static io.github.forgestove.create_cyber_goggles.core.util.CCGUtil.*;
+import static io.github.forgestove.create_cyber_goggles.core.util.CCGUtil.getBlockEntity;
+import static io.github.forgestove.create_cyber_goggles.core.util.CCGUtil.getEntity;
+import static io.github.forgestove.create_cyber_goggles.core.util.CCGUtil.getRealtimeDeltaTicks;
+import static io.github.forgestove.create_cyber_goggles.core.util.CCGUtil.hasActivedValueBox;
+import static io.github.forgestove.create_cyber_goggles.core.util.CCGUtil.isInGUI;
+import static io.github.forgestove.create_cyber_goggles.core.util.CCGUtil.mc;
+import static io.github.forgestove.create_cyber_goggles.core.util.CCGUtil.orEmpty;
 public class TooltipOverlay {
 	public static int hoverTicks;
 	public static void register(@NotNull RegisterGuiOverlaysEvent event) {
@@ -144,11 +160,9 @@ public class TooltipOverlay {
 				components.add(client);
 				continue;
 			}
-			if (value instanceof FluidEntryTooltipComponent fluidEntry) {
+			if (value instanceof FluidEntryTooltipComponent(net.minecraftforge.fluids.FluidStack fluid, int indent, int capacityMb)) {
 				components.add(new ClientFluidEntryTooltipComponent(
-					fluidEntry.fluid(),
-					fluidEntry.indent(),
-					fluidEntry.capacityMb(),
+					fluid, indent, capacityMb,
 					sharedFluidWidth
 				));
 				continue;

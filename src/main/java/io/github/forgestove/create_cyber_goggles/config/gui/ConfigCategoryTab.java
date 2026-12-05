@@ -1,16 +1,32 @@
 package io.github.forgestove.create_cyber_goggles.config.gui;
 import io.github.forgestove.create_cyber_goggles.config.Translation;
-import io.github.forgestove.create_cyber_goggles.config.gui.entry.*;
-import io.github.forgestove.create_cyber_goggles.config.tree.*;
+import io.github.forgestove.create_cyber_goggles.config.gui.entry.BooleanValueConfigEntry;
+import io.github.forgestove.create_cyber_goggles.config.gui.entry.CategoryTitleConfigEntry;
+import io.github.forgestove.create_cyber_goggles.config.gui.entry.ColorValueConfigEntry;
+import io.github.forgestove.create_cyber_goggles.config.gui.entry.ConfigEntry;
+import io.github.forgestove.create_cyber_goggles.config.gui.entry.DoubleValueConfigEntry;
+import io.github.forgestove.create_cyber_goggles.config.gui.entry.EnumValueConfigEntry;
+import io.github.forgestove.create_cyber_goggles.config.gui.entry.FloatValueConfigEntry;
+import io.github.forgestove.create_cyber_goggles.config.gui.entry.IntegerValueConfigEntry;
+import io.github.forgestove.create_cyber_goggles.config.gui.entry.LongValueConfigEntry;
+import io.github.forgestove.create_cyber_goggles.config.gui.entry.StringValueConfigEntry;
+import io.github.forgestove.create_cyber_goggles.config.gui.entry.TextConfigEntry;
+import io.github.forgestove.create_cyber_goggles.config.tree.CategoryConfigNode;
+import io.github.forgestove.create_cyber_goggles.config.tree.ValueConfigNode;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.components.*;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.TabButton;
 import net.minecraft.client.gui.components.tabs.Tab;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.network.chat.Component;
-import org.jetbrains.annotations.*;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.function.Consumer;
 public class ConfigCategoryTab<C> implements Tab {
 	private static final Map<Class<?>, ConfigEntryFactory<?>> ENTRY_FACTORIES = Map.of(
@@ -42,18 +58,18 @@ public class ConfigCategoryTab<C> implements Tab {
 		this.screen = screen;
 		this.category = category;
 		this.config = config;
-		this.title = category.getTitle();
-		this.titleChanged = title.copy().withStyle(ChatFormatting.ITALIC, ChatFormatting.YELLOW);
-		this.titleError = title.copy().withStyle(ChatFormatting.RED);
-		this.titleErrorChanged = title.copy().withStyle(ChatFormatting.ITALIC, ChatFormatting.RED);
+		title = category.getTitle();
+		titleChanged = title.copy().withStyle(ChatFormatting.ITALIC, ChatFormatting.YELLOW);
+		titleError = title.copy().withStyle(ChatFormatting.RED);
+		titleErrorChanged = title.copy().withStyle(ChatFormatting.ITALIC, ChatFormatting.RED);
 		List<ConfigEntry> entries = new ArrayList<>();
 		category.getChildren().forEach(node -> {
-			if (node instanceof ValueConfigNode<C, ?, ?> valueNode) entries.add(this.createValueEntry(valueNode));
-			else if (node instanceof CategoryConfigNode<C> categoryNode) entries.addAll(this.createSubCategoryEntries(categoryNode));
+			if (node instanceof ValueConfigNode<C, ?, ?> valueNode) entries.add(createValueEntry(valueNode));
+			else if (node instanceof CategoryConfigNode<C> categoryNode) entries.addAll(createSubCategoryEntries(categoryNode));
 		});
-		this.list = new ConfigEntryList(
+		list = new ConfigEntryList(
 			this,
-			this.getMinecraft(),
+			getMinecraft(),
 			this.screen.width,
 			this.screen.height - this.screen.getHeaderHeight() - this.screen.getFooterHeight(),
 			this.screen.getHeaderHeight(),
@@ -68,14 +84,14 @@ public class ConfigCategoryTab<C> implements Tab {
 	@NotNull
 	@Override
 	public Component getTabTitle() {
-		return this.title;
+		return title;
 	}
 	@Override
 	public void visitChildren(@NotNull Consumer<AbstractWidget> consumer) {
 	}
 	@Override
 	public void doLayout(ScreenRectangle screenRectangle) {
-		this.list.updateSize(
+		list.updateSize(
 			screenRectangle.width(),
 			screenRectangle.height(),
 			screenRectangle.top(),
@@ -94,34 +110,34 @@ public class ConfigCategoryTab<C> implements Tab {
 		var entries = new ArrayList<ConfigEntry>(categoryNode.getChildren().size() + 1);
 		entries.add(new CategoryTitleConfigEntry(this, categoryNode.getTitle()));
 		for (var node : categoryNode.getChildren())
-			if (node instanceof ValueConfigNode<C, ?, ?> valueNode) entries.add(this.createValueEntry(valueNode));
+			if (node instanceof ValueConfigNode<C, ?, ?> valueNode) entries.add(createValueEntry(valueNode));
 		return entries;
 	}
 	@NotNull
 	public Minecraft getMinecraft() {
-		return Objects.requireNonNull(this.screen.getMinecraft());
+		return Objects.requireNonNull(screen.getMinecraft());
 	}
 	public ConfigScreen<C> getScreen() {
-		return this.screen;
+		return screen;
 	}
 	public void refresh() {
-		if (this.tabButton == null) return;
+		if (tabButton == null) return;
 		Component newTitle;
-		var hasChanged = !this.category.isActiveValue(this.config);
-		var hasError = this.category.validate(this.config) != null || this.list.hasEntryError();
-		if (hasError) newTitle = hasChanged ? this.titleErrorChanged : this.titleError;
-		else newTitle = hasChanged ? this.titleChanged : this.title;
+		var hasChanged = !category.isActiveValue(config);
+		var hasError = category.validate(config) != null || list.hasEntryError();
+		if (hasError) newTitle = hasChanged ? titleErrorChanged : titleError;
+		else newTitle = hasChanged ? titleChanged : title;
 		tabButton.setMessage(newTitle);
-		this.list.refreshEntries();
+		list.refreshEntries();
 	}
 	public boolean hasEntryError() {
-		return this.list.hasEntryError();
+		return list.hasEntryError();
 	}
 	public C getConfig() {
-		return this.config;
+		return config;
 	}
 	public ConfigEntryList getList() {
-		return this.list;
+		return list;
 	}
 	public void setTabButton(@Nullable TabButton tabButton) {
 		this.tabButton = tabButton;

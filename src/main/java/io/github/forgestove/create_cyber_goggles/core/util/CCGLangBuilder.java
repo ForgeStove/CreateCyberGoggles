@@ -4,8 +4,9 @@ import net.createmod.catnip.theme.Color;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.network.chat.*;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Component.Serializer;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.fluids.FluidStack;
@@ -61,7 +62,7 @@ public class CCGLangBuilder {
 	}
 	public CCGLangBuilder add(Component component) {
 		if (component instanceof MutableComponent mutableComponent) return add(mutableComponent);
-		else return add(component.copy());
+		return add(component.copy());
 	}
 	public CCGLangBuilder style(ChatFormatting format) {
 		if (component != null) component = component.withStyle(format);
@@ -72,10 +73,10 @@ public class CCGLangBuilder {
 		return this;
 	}
 	public CCGLangBuilder color(Color color) {
-		return this.color(color.getRGB());
+		return color(color.getRGB());
 	}
 	public CCGLangBuilder fluidName(FluidStack stack) {
-		return this.add(stack.getDisplayName().copy());
+		return add(stack.getDisplayName().copy());
 	}
 	public MutableComponent component() {
 		if (component == null) throw new IllegalStateException("Component is null");

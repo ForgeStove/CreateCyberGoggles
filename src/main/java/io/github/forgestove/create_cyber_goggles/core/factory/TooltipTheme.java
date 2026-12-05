@@ -1,6 +1,8 @@
 package io.github.forgestove.create_cyber_goggles.core.factory;
 import net.createmod.catnip.theme.Color;
-import org.jetbrains.annotations.*;
+import org.jetbrains.annotations.Contract;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 @SuppressWarnings("unused")
 public enum TooltipTheme {
 	Default,

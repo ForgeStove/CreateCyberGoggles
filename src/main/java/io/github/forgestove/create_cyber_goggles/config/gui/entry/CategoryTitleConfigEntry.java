@@ -3,7 +3,9 @@ import io.github.forgestove.create_cyber_goggles.config.gui.ConfigCategoryTab;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.events.GuiEventListener;
-import net.minecraft.client.gui.narration.*;
+import net.minecraft.client.gui.narration.NarratableEntry;
+import net.minecraft.client.gui.narration.NarratedElementType;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
 
@@ -13,7 +15,7 @@ public class CategoryTitleConfigEntry extends ConfigEntry {
 	private final Component label;
 	public CategoryTitleConfigEntry(ConfigCategoryTab<?> tab, Component label) {
 		super();
-		this.minecraft = tab.getMinecraft();
+		minecraft = tab.getMinecraft();
 		this.label = label;
 	}
 	@NotNull
@@ -27,7 +29,7 @@ public class CategoryTitleConfigEntry extends ConfigEntry {
 			}
 			@Override
 			public void updateNarration(@NotNull NarrationElementOutput narrationElementOutput) {
-				narrationElementOutput.add(NarratedElementType.TITLE, CategoryTitleConfigEntry.this.label);
+				narrationElementOutput.add(NarratedElementType.TITLE, label);
 			}
 		});
 	}
@@ -44,7 +46,7 @@ public class CategoryTitleConfigEntry extends ConfigEntry {
 		boolean hovered,
 		float delta
 	) {
-		guiGraphics.drawCenteredString(this.minecraft.font, this.label, x + entryWidth / 2, y + 5, -1);
+		guiGraphics.drawCenteredString(minecraft.font, label, x + entryWidth / 2, y + 5, -1);
 	}
 	@NotNull
 	@Override

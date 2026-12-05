@@ -1,6 +1,7 @@
 package io.github.forgestove.create_cyber_goggles.core.gui;
 import io.github.forgestove.create_cyber_goggles.CCG;
-import net.minecraft.client.gui.*;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
@@ -24,7 +25,7 @@ public class StockRequestAmountOverlay {
 		return stack;
 	}
 	public void open(ItemStack stack, int initial, int max, Font font, int popupX, int popupY) {
-		this.open = true;
+		open = true;
 		this.stack = stack.copyWithCount(1);
 		this.max = Math.max(0, max);
 		ensureInput(font, popupX, popupY);

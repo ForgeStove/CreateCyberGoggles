@@ -1,8 +1,10 @@
 package io.github.forgestove.create_cyber_goggles.mixin.misc;
-import com.llamalad7.mixinextras.injector.wrapoperation.*;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.simibubi.create.content.kinetics.mechanicalArm.ArmInteractionPointHandler;
 import io.github.forgestove.create_cyber_goggles.CCG;
-import net.minecraft.core.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Vec3i;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 @Mixin(ArmInteractionPointHandler.class)

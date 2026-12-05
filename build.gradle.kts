@@ -54,8 +54,6 @@ legacyForge {
 	mods.create(p("modId")).sourceSet(sourceSets.main.get())
 }
 repositories {
-	mavenLocal()
-	mavenCentral()
 	ivy {
 		url = uri("https://github.com/ForgeStove/FlexConfig/releases/download")
 		patternLayout { artifact("[revision]/[artifact]-[revision](-[classifier]).jar") }
@@ -64,6 +62,7 @@ repositories {
 	maven("https://maven.createmod.net") // Create, Ponder, Flywheel
 	maven("https://maven.tterrag.com") // Registrate
 	maven("https://maven.blamejared.com") // JEI
+	maven("https://repo.sleeping.town") // EMI
 	maven("https://api.modrinth.com/maven") { content { includeGroup("maven.modrinth") } } // Modrinth
 }
 dependencies {
@@ -73,17 +72,19 @@ dependencies {
 	modCompileOnly("dev.engine-room.flywheel:flywheel-${p("loader")}-${p("mcVersion")}:${p("flywheelVersion")}")
 	modCompileOnly("com.tterrag.registrate:Registrate:${p("registrateVersion")}")
 	modImplementation("mezz.jei:jei-${p("mcVersion")}-${p("loader")}:${p("jeiVersion")}")
+	modCompileOnly("dev.emi:emi-${p("loader")}:${p("emiVersion")}+${p("mcVersion")}")
 	modRuntimeOnly("maven.modrinth:jade:${p("jadeVersion")}+${p("loader")}")
 	annotationProcessor("org.spongepowered:mixin:${p("mixinVersion")}:processor")
 	annotationProcessor("io.github.llamalad7:mixinextras-common:${p("mixinExtrasVersion")}")
 	compileOnly("io.github.llamalad7:mixinextras-common:${p("mixinExtrasVersion")}")
+	compileOnly("com.demonwav.mcdev:annotations:2.1.0")
 	runtimeOnly("io.github.llamalad7:mixinextras-${p("loader")}:${p("mixinExtrasVersion")}")
 	add("additionalRuntimeClasspath", mixinAgentNotation)
 }
 publishMods {
 	file.set(tasks.named("reobfJar").get().outputs.files.singleFile)
 	changelog.set(file("CHANGELOG.md").readText())
-	type.set(STABLE)
+	type.set(BETA)
 	version.set(project.version.toString())
 	displayName.set(version.get() + " for create ${p("createMinVersion")}")
 	modLoaders.addAll(p("loader"))

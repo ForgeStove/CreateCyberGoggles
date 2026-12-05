@@ -1,0 +1,56 @@
+package io.github.forgestove.create_cyber_goggles.foundation.util;
+import com.mojang.blaze3d.vertex.PoseStack;
+import io.github.forgestove.create_cyber_goggles.CCG;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FormattedCharSequence;
+import org.joml.Matrix4f;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+public class ItemCountFontUtil {
+	public static final ResourceLocation FONT_CREATE = Mods.ccg.rl("create");
+	public static Component getStyledAmount(Component component) {
+		return component.copy().withStyle(Style.EMPTY.withFont(FONT_CREATE));
+	}
+	public static Component getStyledAmount(String text) {
+		return Component.literal(text).withStyle(Style.EMPTY.withFont(FONT_CREATE));
+	}
+	public static void renderSizeLabel(GuiGraphics gui, Font font, float x, float y, Component text) {
+		float fontWidth = font.width(text);
+		float scale = Math.min(1F, 15F / fontWidth);
+		PoseStack stack = gui.pose();
+		stack.pushPose();
+		stack.translate(0F, 0F, 200F);
+		stack.scale(scale, scale, 1F);
+		var xP = (int) ((x + 16F) / scale - fontWidth);
+		var yP = (int) ((y + 16F) / scale - 7F);
+		gui.drawString(font, text, xP, yP, 0xFFFFFF, true);
+		stack.popPose();
+	}
+	public static void drawOutline(
+		Font font,
+		FormattedCharSequence text,
+		float x,
+		float y,
+		int color,
+		boolean dropShadow,
+		Matrix4f matrix,
+		MultiBufferSource buffer,
+		int packedLightCoords,
+		CallbackInfoReturnable<Integer> cir
+	) {
+		var rl = new ResourceLocation[1];
+		text.accept((i, style, j) -> {
+			rl[0] = style.getFont();
+			return false;
+		});
+		if (rl[0] == null || !rl[0].equals(FONT_CREATE)) return;
+		if (!dropShadow) return;
+		int shadowColor = CCG.config.misc.createStackCount.countOutlineColor;
+		font.drawInBatch8xOutline(text, x, y, color, shadowColor, matrix, buffer, packedLightCoords);
+		cir.setReturnValue(font.width(text) + 1);
+	}
+}

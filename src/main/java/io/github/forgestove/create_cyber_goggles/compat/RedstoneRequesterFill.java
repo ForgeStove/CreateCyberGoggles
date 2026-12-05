@@ -1,0 +1,85 @@
+package io.github.forgestove.create_cyber_goggles.compat;
+import com.simibubi.create.AllPackets;
+import com.simibubi.create.content.logistics.BigItemStack;
+import com.simibubi.create.content.logistics.redstoneRequester.RedstoneRequesterMenu;
+import com.simibubi.create.content.logistics.redstoneRequester.RedstoneRequesterScreen;
+import com.simibubi.create.foundation.gui.menu.GhostItemSubmitPacket;
+import io.github.forgestove.create_cyber_goggles.compat.jei.ScreenReferenced;
+import io.github.forgestove.create_cyber_goggles.foundation.events.CCGKey;
+import io.github.forgestove.create_cyber_goggles.foundation.lang.CCGLang;
+import io.github.forgestove.create_cyber_goggles.mixin.accessor.RedstoneRequesterScreenAccessor;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.Recipe;
+
+import java.util.ArrayList;
+import java.util.List;
+public class RedstoneRequesterFill {
+	public static List<ItemStack> representatives(Recipe<?> recipe) {
+		List<ItemStack> reps = new ArrayList<>();
+		for (Ingredient ingredient : recipe.getIngredients()) {
+			if (ingredient.isEmpty()) {
+				reps.add(ItemStack.EMPTY);
+				continue;
+			}
+			ItemStack[] matches = ingredient.getItems();
+			reps.add(matches.length == 0 ? null : matches[0]);
+		}
+		return reps;
+	}
+	public static List<BigItemStack> vanillaStyleGroups(List<ItemStack> reps, boolean maxTransfer) {
+		int count = maxTransfer ? 64 : 1;
+		List<BigItemStack> groups = new ArrayList<>();
+		for (ItemStack rep : reps) {
+			if (rep == null || rep.isEmpty()) {
+				groups.add(null);
+				continue;
+			}
+			groups.add(new BigItemStack(rep.copyWithCount(1), count));
+		}
+		return groups;
+	}
+	public static List<BigItemStack> mechanicalStyleGroups(List<ItemStack> reps, boolean maxTransfer) {
+		int step = maxTransfer ? 64 : 1;
+		List<BigItemStack> groups = new ArrayList<>();
+		BigItemStack currentGroup = null;
+		for (ItemStack rep : reps) {
+			if (rep != null && rep.isEmpty()) continue;
+			if (rep == null) {
+				currentGroup = null;
+				continue;
+			}
+			if (currentGroup == null || !ItemStack.isSameItemSameTags(currentGroup.stack, rep)) {
+				currentGroup = new BigItemStack(rep.copyWithCount(1), step);
+				groups.add(currentGroup);
+			} else currentGroup.count += step;
+		}
+		return groups;
+	}
+	public static int slotCount(RedstoneRequesterMenu container) {
+		return container.ghostInventory.getSlots();
+	}
+	public static List<Component> hints() {
+		return List.of(
+			CCGKey.hint(CCGLang.translateDirect("gui.redstoneRequester.shiftHint", CCGKey.keyName("Shift", Screen.hasShiftDown()))),
+			CCGKey.hint(CCGLang.translateDirect("gui.redstoneRequester.altHint", CCGKey.keyName("Alt", Screen.hasAltDown())))
+		);
+	}
+	public static void applyGroups(RedstoneRequesterMenu container, List<BigItemStack> groups) {
+		int slots = container.ghostInventory.getSlots();
+		for (var i = 0; i < slots; i++) {
+			BigItemStack group = i < groups.size() ? groups.get(i) : null;
+			ItemStack stack = group != null ? group.stack.copyWithCount(1) : ItemStack.EMPTY;
+			container.ghostInventory.setStackInSlot(i, stack);
+			AllPackets.getChannel().sendToServer(new GhostItemSubmitPacket(stack, i));
+		}
+		if (container instanceof ScreenReferenced referenced
+			&& referenced.ccg$getScreenReference() instanceof RedstoneRequesterScreen screen) {
+			List<Integer> amounts = ((RedstoneRequesterScreenAccessor) screen).getAmounts();
+			for (var i = 0; i < amounts.size(); i++)
+				amounts.set(i, i < groups.size() && groups.get(i) != null ? groups.get(i).count : 1);
+		}
+	}
+}

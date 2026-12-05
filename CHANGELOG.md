@@ -1,1 +1,1 @@
-- Add compact for JustEnoughCharacters
+- Update flexConfig to 0.4.0

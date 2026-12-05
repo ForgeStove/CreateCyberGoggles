@@ -1,10 +1,12 @@
 plugins {
-	id("net.neoforged.moddev.legacyforge") version "+"
+	idea
+	id("net.neoforged.moddev.legacyforge") version "2.0.148"
 	id("me.modmuss50.mod-publish-plugin") version "2.2.1" // https://plugins.gradle.org/m2/me/modmuss50/mod-publish-plugin/me.modmuss50.mod-publish-plugin.gradle.plugin/maven-metadata.xml
 }
+idea.module.excludeDirs.addAll(files("run", ".idea"))
 base.archivesName.set(p("modId"))
 group = p("modGroupId")
-version = "${p("mcVersion")}-${p("modVersion")}-${p("loader")}"
+version = "${p("loader")}-${p("mcVersion")}-${p("modVersion")}"
 java.toolchain.languageVersion.set(JavaLanguageVersion.of(p("javaVersion")))
 java.withSourcesJar()
 tasks.jar {
@@ -40,6 +42,7 @@ legacyForge {
 			programArgument("--nogui")
 		}
 		configureEach {
+			logLevel.set(org.slf4j.event.Level.DEBUG)
 			systemProperty("terminal.jline", "true")
 			jvmArgument("-XX:+IgnoreUnrecognizedVMOptions")
 			jvmArgument("-XX:+AllowEnhancedClassRedefinition")
@@ -53,16 +56,22 @@ legacyForge {
 repositories {
 	mavenLocal()
 	mavenCentral()
+	ivy {
+		url = uri("https://github.com/ForgeStove/FlexConfig/releases/download")
+		patternLayout { artifact("[revision]/[artifact]-[revision](-[classifier]).jar") }
+		metadataSources { artifact() }
+	}
 	maven("https://maven.createmod.net") // Create, Ponder, Flywheel
 	maven("https://maven.tterrag.com") // Registrate
 	maven("https://maven.blamejared.com") // JEI
 	maven("https://api.modrinth.com/maven") { content { includeGroup("maven.modrinth") } } // Modrinth
 }
 dependencies {
+	implementation("io.github.forgestove:flexconfig:${p("loader")}-${p("mcVersion")}-${p("flexConfigVersion")}")?.let { jarJar(it) }
 	modImplementation("com.simibubi.create:create-${p("mcVersion")}:${p("createVersion")}:slim") { isTransitive = false }
-	modImplementation("net.createmod.ponder:Ponder-${p("loaderCap")}-${p("mcVersion")}:${p("ponderVersion")}")
-	modImplementation("dev.engine-room.flywheel:flywheel-${p("loader")}-${p("mcVersion")}:${p("flywheelVersion")}")
-	modImplementation("com.tterrag.registrate:Registrate:${p("registrateVersion")}")
+	modCompileOnly("net.createmod.ponder:Ponder-${p("loaderCap")}-${p("mcVersion")}:${p("ponderVersion")}")
+	modCompileOnly("dev.engine-room.flywheel:flywheel-${p("loader")}-${p("mcVersion")}:${p("flywheelVersion")}")
+	modCompileOnly("com.tterrag.registrate:Registrate:${p("registrateVersion")}")
 	modImplementation("mezz.jei:jei-${p("mcVersion")}-${p("loader")}:${p("jeiVersion")}")
 	modRuntimeOnly("maven.modrinth:jade:${p("jadeVersion")}+${p("loader")}")
 	annotationProcessor("org.spongepowered:mixin:${p("mixinVersion")}:processor")
@@ -76,8 +85,8 @@ publishMods {
 	changelog.set(file("CHANGELOG.md").readText())
 	type.set(STABLE)
 	version.set(project.version.toString())
-	displayName.set("[${p("loaderCap")}] ${p("modVersion")} for Create ${p("mcVersion")}-${p("createMinVersion")}")
-	modLoaders.addAll(p("loaderCap"), p("loaderOtherCap"))
+	displayName.set(version.get() + " for create ${p("createMinVersion")}")
+	modLoaders.addAll(p("loader"))
 	modrinth {
 		additionalFile(tasks.named<Jar>("sourcesJar")) { type.set(SOURCES_JAR) }
 		accessToken.set(providers.environmentVariable("MODRINTH_TOKEN"))

@@ -2,9 +2,16 @@ name: Publish Mods
 
 on:
   workflow_dispatch:
-
-permissions:
-  contents: write
+    inputs:
+      task:
+        description: Gradle Task
+        required: true
+        type: choice
+        default: publishMods
+        options:
+          - publishMods
+          - publishModrinth
+          - publishCurseforge
 
 concurrency:
   group: publish-mods
@@ -12,7 +19,7 @@ concurrency:
 
 jobs:
   publish:
-    name: Run publishMods
+    name: Publish Mods
     runs-on: ubuntu-latest
 
     steps:
@@ -31,7 +38,9 @@ jobs:
       - name: Grant execute permission to gradlew
         run: chmod +x ./gradlew
 
-      - name: Publish Mods
-        run: ./gradlew publishMods
+      - name: Run Gradle task
+        run: ./gradlew $GRADLE_TASK
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GRADLE_TASK: ${{ inputs.task }}
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}

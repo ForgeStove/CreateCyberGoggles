@@ -166,7 +166,6 @@ public class SchematicPreviewPanel {
 		);
 		SuperRenderTypeBuffer buffer = DefaultSuperRenderTypeBuffer.getInstance();
 		renderer.render(ms, buffer);
-		SchematicImageUtil.renderSubLevelBlockEntities(ms, buffer, schematicLevel);
 		buffer.draw();
 		ms.popPose();
 		RenderSystem.disableDepthTest();
@@ -210,8 +209,7 @@ public class SchematicPreviewPanel {
 			);
 			for (BlockEntity be : fakeSchematicLevel.getBlockEntities()) be.setLevel(fakeSchematicLevel);
 			fixControllerBlockEntities(fakeSchematicLevel);
-			SchematicImageUtil.attachSubLevels(template, fakeSchematicLevel, level);
-			frame = SchematicImageUtil.frameBounds(fakeSchematicLevel);
+			frame = fakeSchematicLevel.getBounds();
 			renderer = new SchematicRenderer(fakeSchematicLevel);
 			schematicLevel = fakeSchematicLevel;
 			state = State.OK;

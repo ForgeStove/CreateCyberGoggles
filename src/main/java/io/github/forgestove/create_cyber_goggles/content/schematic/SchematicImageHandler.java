@@ -53,13 +53,12 @@ public class SchematicImageHandler {
 	private final String schematicName;
 	private final Builder settingsBuilder;
 	private final SchematicLevel schematicLevel;
-	private final ClientLevel level;
 	private @Nullable Supplier<SchematicImageRenderer> renderSupplier;
 	public SchematicImageHandler(String schematicName, CommandSourceStack source, Builder settingsBuilder) {
 		this.schematicName = schematicName;
 		this.source = source;
 		this.settingsBuilder = settingsBuilder;
-		level = Minecraft.getInstance().level;
+		ClientLevel level = Minecraft.getInstance().level;
 		if (level == null) throw new IllegalStateException("Cannot construct schematic image handler without a loaded level.");
 		schematicLevel = new SchematicLevel(BlockPos.ZERO, level);
 	}
@@ -73,11 +72,10 @@ public class SchematicImageHandler {
 	}
 	private CompletableFuture<byte[]> renderAndDownsample() {
 		if (renderSupplier == null)
-			renderSupplier = () -> SchematicImageRenderer.bakeFromTemplate(
-					SchematicImageUtil.loadTemplateFromSchematicName(schematicName),
-					schematicLevel,
-					level
-				)
+				renderSupplier = () -> SchematicImageRenderer.bakeFromTemplate(
+						SchematicImageUtil.loadTemplateFromSchematicName(schematicName),
+						schematicLevel
+					)
 				.orElseThrow(() -> new EmptyImageBakeException("Structure template is empty."));
 		SchematicRenderSettings settings = settingsBuilder.build();
 		int ssaa = settings.antialiasingFactor();
@@ -126,10 +124,8 @@ public class SchematicImageHandler {
 		return renderer.render(settingsBuilder.build());
 	}
 	private byte[] convertToByteArray(NativeImage image) {
-		byte[] imageByteArray;
 		try (image) {
-			imageByteArray = image.asByteArray();
-			return imageByteArray;
+			return image.asByteArray();
 		} catch (IOException e) {
 			throw new CompletionException(e);
 		}

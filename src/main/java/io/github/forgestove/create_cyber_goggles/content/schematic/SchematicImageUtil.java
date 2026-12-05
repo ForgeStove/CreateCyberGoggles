@@ -1,23 +1,18 @@
 package io.github.forgestove.create_cyber_goggles.content.schematic;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.CreateClient;
 import com.simibubi.create.content.schematics.SchematicItem;
 import com.simibubi.create.content.schematics.client.ClientSchematicLoader;
-import net.createmod.catnip.levelWrappers.SchematicLevel;
-import net.createmod.catnip.render.SuperRenderTypeBuffer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
@@ -49,16 +44,6 @@ public class SchematicImageUtil {
 		tag.putString("Mirror", Mirror.NONE.name());
 		blueprint.setTag(tag);
 		return SchematicItem.loadSchematic(client.level, blueprint);
-	}
-	public static void attachSubLevels(StructureTemplate template, SchematicLevel target, Level level) {
-	}
-	public static boolean hasSubLevels(SchematicLevel level) {
-		return false;
-	}
-	public static void renderSubLevelBlockEntities(PoseStack ms, SuperRenderTypeBuffer buffers, SchematicLevel level) {
-	}
-	public static BoundingBox frameBounds(SchematicLevel level) {
-		return level.getBounds();
 	}
 	public static Optional<String> getSchematicNameFromIndex(int schematicIndex) {
 		List<Component> availableSchematics = CreateClient.SCHEMATIC_SENDER.getAvailableSchematics();

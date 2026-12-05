@@ -21,7 +21,6 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -55,8 +54,7 @@ public class SchematicImageRenderer {
 	}
 	public static Optional<SchematicImageRenderer> bakeFromTemplate(
 		StructureTemplate template,
-		SchematicLevel schematicLevel,
-		Level level
+		SchematicLevel schematicLevel
 	) {
 		template.placeInWorld(
 			schematicLevel,
@@ -66,8 +64,7 @@ public class SchematicImageRenderer {
 			RandomSource.create(),
 			Block.UPDATE_CLIENTS
 		);
-		SchematicImageUtil.attachSubLevels(template, schematicLevel, level);
-		if (schematicLevel.getBlockMap().isEmpty() && !SchematicImageUtil.hasSubLevels(schematicLevel)) return Optional.empty();
+		if (schematicLevel.getBlockMap().isEmpty()) return Optional.empty();
 		var fluidPositions = new ArrayList<BlockPos>();
 		for (Entry<BlockPos, BlockState> blockEntry : schematicLevel.getBlockMap().entrySet()) {
 			BlockPos pos = blockEntry.getKey();
@@ -117,7 +114,7 @@ public class SchematicImageRenderer {
 	}
 	public @NotNull NativeImage render(SchematicRenderSettings settings) {
 		RenderSystem.assertOnRenderThread();
-		BoundingBox bounds = SchematicImageUtil.frameBounds(schematicLevel);
+		BoundingBox bounds = schematicLevel.getBounds();
 		float minX = bounds.minX(), minY = bounds.minY(), minZ = bounds.minZ();
 		float maxX = bounds.maxX() + 1F, maxY = bounds.maxY() + 1F, maxZ = bounds.maxZ() + 1F;
 		float centerX = (minX + maxX) / 2F, centreY = (minY + maxY) / 2F, centreZ = (minZ + maxZ) / 2F;
@@ -184,7 +181,6 @@ public class SchematicImageRenderer {
 			SuperRenderTypeBuffer buffers = DefaultSuperRenderTypeBuffer.getInstance();
 			var renderer = new SchematicRenderer(schematicLevel);
 			renderer.render(poseStack, buffers);
-			SchematicImageUtil.renderSubLevelBlockEntities(poseStack, buffers, schematicLevel);
 			renderFluids(poseStack, buffers);
 			buffers.draw();
 			poseStack.popPose();

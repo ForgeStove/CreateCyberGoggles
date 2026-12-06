@@ -10,8 +10,8 @@
 			"type": "ttf",
 			"file": "create_cyber_goggles:create.ttf",
 			"oversample": 5,
-			"size": 8,
-			"shift": [0, 1]
+			"size": 7,
+			"shift": [0, 1.5]
 		}
 	]
 }

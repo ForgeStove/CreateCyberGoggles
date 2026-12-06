@@ -11,7 +11,7 @@
 			"file": "create_cyber_goggles:create_tiny.ttf",
 			"oversample": 5,
 			"size": 5,
-			"shift": [0, -1]
+			"shift": [0, 2.6]
 		}
 	]
 }

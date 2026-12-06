@@ -83,7 +83,7 @@ dependencies {
 	add("additionalRuntimeClasspath", mixinAgentNotation)
 }
 publishMods {
-	file.set(tasks.named("reobfJar").get().outputs.files.singleFile)
+	file.set(tasks.named<Jar>("reobfJar").get().archiveFile)
 	changelog.set(file("CHANGELOG.md").readText())
 	type.set(BETA)
 	version.set(project.version.toString())

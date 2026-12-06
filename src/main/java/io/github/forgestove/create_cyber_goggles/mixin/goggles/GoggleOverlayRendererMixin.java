@@ -186,8 +186,7 @@ public abstract class GoggleOverlayRendererMixin {
 	private static float wrapFadeClamp(float value, float min, float max, Operation<Float> original) {
 		if (!CCG.config.goggles.enableFadeOut) return original.call(value, min, max);
 		float deltaTicks = ClientUtil.getRealtimeDeltaTicks();
-		ccg$fadeTicks = ccg$fading ? Math.max(0, ccg$fadeTicks - deltaTicks * 9) : Math.min(ccg$FADE_TICKS,
-			ccg$fadeTicks + deltaTicks * 3);
+		ccg$fadeTicks = ccg$fading ? Math.max(0, ccg$fadeTicks - deltaTicks * 9) : Math.min(ccg$FADE_TICKS, ccg$fadeTicks + deltaTicks * 3);
 		ccg$rendered = true;
 		return Mth.clamp(ccg$fadeTicks / ccg$FADE_TICKS, min, max);
 	}

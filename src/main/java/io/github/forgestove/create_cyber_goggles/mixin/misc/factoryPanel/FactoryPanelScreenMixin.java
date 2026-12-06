@@ -34,11 +34,7 @@ public abstract class FactoryPanelScreenMixin extends AbstractSimiScreen impleme
 		return CCG.config.misc.removeRequestLimit ? Integer.MAX_VALUE : original;
 	}
 	@ModifyArg(method = "mouseScrolled", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;clamp(III)I"), index = 0)
-	public int modifyScrollAmount(
-		int original,
-		@Local(name = "itemStack") BigItemStack itemStack,
-		@Local(name = "pDelta") double pDelta
-	) {
+	public int modifyScrollAmount(int original, @Local(name = "itemStack") BigItemStack itemStack, @Local(name = "pDelta") double pDelta) {
 		if (!CCG.config.misc.removeRequestLimit) return original;
 		int amount = ClientUtil.getModifiedScrollAmount();
 		if (itemStack.count == 1 && amount > 1) amount--;

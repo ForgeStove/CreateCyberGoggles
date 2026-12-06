@@ -167,8 +167,7 @@ public class PlayerInteractionEvents {
 		ClientUtil.sendAction(sneaking ? Action.PRESS_SHIFT_KEY : Action.RELEASE_SHIFT_KEY);
 		if (dismantleDistanceCredit >= DISMANTLE_DISTANCE) dismantleDistanceCredit -= DISMANTLE_DISTANCE;
 		else dismantleDistanceCredit = 0;
-		dismantleCooldown = Math.max(DISMANTLE_COOLDOWN_MIN_TICKS,
-			DISMANTLE_COOLDOWN_START_TICKS - attackHoldTicks / DISMANTLE_RAMP_TICKS);
+		dismantleCooldown = Math.max(DISMANTLE_COOLDOWN_MIN_TICKS, DISMANTLE_COOLDOWN_START_TICKS - attackHoldTicks / DISMANTLE_RAMP_TICKS);
 		pendingRemovals.put(pos.immutable(), System.currentTimeMillis());
 	}
 	public static void rightClick(RightClickBlock event) {

@@ -25,8 +25,7 @@ import io.github.forgestove.create_cyber_goggles.foundation.util.Mods;
 public class CCGGoggleEntries {
 	public static void register() {
 		GoggleTooltip.register(BlazeBurnerBlockEntity.class, Mods.ccg.rl("burner"), GoggleTooltipUtil::burner);
-		GoggleTooltip.register(RedstoneRequesterBlockEntity.class, Mods.ccg.rl("redstone_requester"),
-			GoggleTooltipUtil::redstoneRequester);
+		GoggleTooltip.register(RedstoneRequesterBlockEntity.class, Mods.ccg.rl("redstone_requester"), GoggleTooltipUtil::redstoneRequester);
 		GoggleTooltip.register(NozzleBlockEntity.class, Mods.ccg.rl("nozzle"), GoggleTooltipUtil::nozzle);
 		GoggleTooltip.register(BrassDiodeBlockEntity.class, Mods.ccg.rl("pulse"), GoggleTooltipUtil::pulse);
 		GoggleTooltip.register(

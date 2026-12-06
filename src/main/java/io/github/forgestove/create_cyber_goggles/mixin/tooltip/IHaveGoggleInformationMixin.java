@@ -22,11 +22,7 @@ public interface IHaveGoggleInformationMixin {
 	 * @reason 自定义流体容器 tooltip，关闭配置时保持原版行为
 	 */
 	@Overwrite
-	default boolean containedFluidTooltip(
-		List<Component> tooltip,
-		boolean isPlayerSneaking,
-		LazyOptional<IFluidHandler> handler
-	) {
+	default boolean containedFluidTooltip(List<Component> tooltip, boolean isPlayerSneaking, LazyOptional<IFluidHandler> handler) {
 		Optional<IFluidHandler> resolved = handler.resolve();
 		if (resolved.isEmpty()) return false;
 		IFluidHandler tank = resolved.get();

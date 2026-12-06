@@ -72,10 +72,10 @@ public class SchematicImageHandler {
 	}
 	private CompletableFuture<byte[]> renderAndDownsample() {
 		if (renderSupplier == null)
-				renderSupplier = () -> SchematicImageRenderer.bakeFromTemplate(
-						SchematicImageUtil.loadTemplateFromSchematicName(schematicName),
-						schematicLevel
-					)
+			renderSupplier = () -> SchematicImageRenderer.bakeFromTemplate(
+					SchematicImageUtil.loadTemplateFromSchematicName(schematicName),
+					schematicLevel
+				)
 				.orElseThrow(() -> new EmptyImageBakeException("Structure template is empty."));
 		SchematicRenderSettings settings = settingsBuilder.build();
 		int ssaa = settings.antialiasingFactor();

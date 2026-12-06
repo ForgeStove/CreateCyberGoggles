@@ -13,9 +13,7 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class ValueSettingsInputHandlerMixin {
 	@WrapOperation(
 		method = "onBlockActivated", at = @At(
-		value = "INVOKE",
-		target = "Lcom/simibubi/create/AllTags$AllItemTags;matches(Lnet/minecraft/world/item/ItemStack;)Z",
-		remap = false
+		value = "INVOKE", target = "Lcom/simibubi/create/AllTags$AllItemTags;matches(Lnet/minecraft/world/item/ItemStack;)Z", remap = false
 	)
 	)
 	private static boolean alwaysShowWrenchTag(AllItemTags instance, ItemStack stack, Operation<Boolean> original) {

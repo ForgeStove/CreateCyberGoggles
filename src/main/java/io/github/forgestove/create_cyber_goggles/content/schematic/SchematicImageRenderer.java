@@ -52,10 +52,7 @@ public class SchematicImageRenderer {
 		this.fluidPositions = fluidPositions;
 		fluidConsumer = new PoseAppliedVertexConsumer();
 	}
-	public static Optional<SchematicImageRenderer> bakeFromTemplate(
-		StructureTemplate template,
-		SchematicLevel schematicLevel
-	) {
+	public static Optional<SchematicImageRenderer> bakeFromTemplate(StructureTemplate template, SchematicLevel schematicLevel) {
 		template.placeInWorld(
 			schematicLevel,
 			BlockPos.ZERO,

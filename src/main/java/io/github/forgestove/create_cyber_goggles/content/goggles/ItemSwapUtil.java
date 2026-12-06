@@ -72,8 +72,7 @@ public class ItemSwapUtil {
 			case LOCAL_SPAWN -> inventory.setItem(swappedHandSlot, preSwapMainHand);
 			case CREATIVE -> {
 				inventory.setItem(swappedHandSlot, preSwapMainHand.copy());
-				if (ClientUtil.mc.gameMode != null) ClientUtil.mc.gameMode.handleCreativeModeItemAdd(preSwapMainHand,
-					36 + swappedHandSlot);
+				if (ClientUtil.mc.gameMode != null) ClientUtil.mc.gameMode.handleCreativeModeItemAdd(preSwapMainHand, 36 + swappedHandSlot);
 			}
 		}
 		swapOrigin = SwapOrigin.NONE;

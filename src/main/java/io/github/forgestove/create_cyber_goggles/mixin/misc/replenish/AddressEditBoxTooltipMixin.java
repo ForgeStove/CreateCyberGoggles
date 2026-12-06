@@ -15,11 +15,10 @@ import java.util.List;
 @Mixin(value = AddressEditBox.class, remap = false)
 public abstract class AddressEditBoxTooltipMixin {
 	@WrapOperation(
-		method = "renderWidget",
-		at = @At(
-			value = "INVOKE",
-			target = "Lnet/minecraft/client/gui/GuiGraphics;renderComponentTooltip(Lnet/minecraft/client/gui/Font;Ljava/util/List;II)V"
-		)
+		method = "renderWidget", at = @At(
+		value = "INVOKE",
+		target = "Lnet/minecraft/client/gui/GuiGraphics;renderComponentTooltip(Lnet/minecraft/client/gui/Font;Ljava/util/List;II)V"
+	)
 	)
 	private void renderTooltipOutsideScissor(
 		GuiGraphics gui,

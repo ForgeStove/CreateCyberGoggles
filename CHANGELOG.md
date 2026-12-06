@@ -1,2 +1,2 @@
-- Fix the positioning of item stacks and font rendering parameters
-- Fix rendering issues in the auto-replenish interface
+- Sync compact from 1.21.1
+- Optimization configuration and localization

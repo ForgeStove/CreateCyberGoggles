@@ -62,6 +62,7 @@ repositories {
 	maven("https://maven.createmod.net") // Create, Ponder, Flywheel
 	maven("https://maven.tterrag.com") // Registrate
 	maven("https://maven.blamejared.com") // JEI
+	maven("https://dl.zznty.ru/maven") // Create Factory Abstractions
 	maven("https://repo.sleeping.town") // EMI
 	maven("https://api.modrinth.com/maven") { content { includeGroup("maven.modrinth") } } // Modrinth
 }
@@ -75,6 +76,15 @@ dependencies {
 	modRuntimeOnly("net.mezzdev.config:mezz_config-${p("mcVersion")}-${p("loader")}:${p("mezzConfigVersion")}")
 	modCompileOnly("dev.emi:emi-${p("loader")}:${p("emiVersion")}+${p("mcVersion")}")
 	modRuntimeOnly("maven.modrinth:jade:${p("jadeVersion")}+${p("loader")}")
+	modCompileOnly("maven.modrinth:create-enchantment-industry:${p("ceiVersion")}-${p("loader")},${p("mcVersion")}")
+	modCompileOnly("maven.modrinth:create-dragons-plus:${p("dragonPlusVersion")}-${p("loader")},${p("mcVersion")}")
+	modCompileOnly("maven.modrinth:createfluidlogistic:${p("fluidlogisticVersion")}-mc${p("mcVersion")}")
+	modCompileOnly("maven.modrinth:create-mobile-packages:${p("mcVersion")}-${p("mobilePackagesVersion")}")
+	modCompileOnly("ru.zznty:create_factory_abstractions-${p("mcVersion")}:${p("factoryAbstractionsVersion")}") { isTransitive = false }
+	modCompileOnly("maven.modrinth:sophisticated-core:${p("mcVersion")}-${p("sophisticatedCoreVersion")}")
+	modCompileOnly("maven.modrinth:ae2:${p("appliedenergisticsVersion")}")
+	modCompileOnly("com.hollingsworth.ars_nouveau:ars_nouveau-${p("mcVersion")}:${p("arsNouveauVersion")}") { isTransitive = false }
+	modCompileOnly("maven.modrinth:thirst-was-reclaimed:${p("mcVersion")}-${p("thirstVersion")}")
 	annotationProcessor("org.spongepowered:mixin:${p("mixinVersion")}:processor")
 	annotationProcessor("io.github.llamalad7:mixinextras-common:${p("mixinExtrasVersion")}")
 	compileOnly("io.github.llamalad7:mixinextras-common:${p("mixinExtrasVersion")}")

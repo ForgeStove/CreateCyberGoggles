@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.content.logistics.AddressEditBox;
 import com.simibubi.create.content.logistics.BigItemStack;
 import com.simibubi.create.content.trains.schedule.DestinationSuggestions;
+import com.simibubi.create.content.trains.station.NoShadowFontWrapper;
 import com.simibubi.create.foundation.gui.AllGuiTextures;
 import com.simibubi.create.foundation.gui.AllIcons;
 import io.github.forgestove.create_cyber_goggles.CCG;
@@ -208,7 +209,7 @@ public class ReplenishScreen extends AbstractSimiScreen implements ScissorArea {
 		for (var i = 0; i < groups.size(); i++) {
 			var box = new CCGAddressEditBox(
 				this,
-				ClientUtil.mc.font,
+				new NoShadowFontWrapper(ClientUtil.mc.font),
 				windowXOffset + ReplenishLayout.ADDR_X + ReplenishLayout.ADDR_TEXT_IN,
 				windowYOffset + ReplenishLayout.BODY_TOP,
 				boxW,
@@ -346,8 +347,7 @@ public class ReplenishScreen extends AbstractSimiScreen implements ScissorArea {
 		Font font = ClientUtil.mc.font;
 		if (groups.isEmpty()) {
 			Component empty = autoReplenish("empty");
-			gui.drawString(font, empty, (ReplenishLayout.PANEL_W - font.width(empty)) / 2, ReplenishLayout.BODY_TOP + 4, 0xFFC8B688,
-				false);
+			gui.drawString(font, empty, (ReplenishLayout.PANEL_W - font.width(empty)) / 2, ReplenishLayout.BODY_TOP + 4, 0xFFC8B688, false);
 		}
 		int viewBottom = ReplenishLayout.BODY_TOP + viewH;
 		var offset = (int) scroll;
@@ -441,8 +441,7 @@ public class ReplenishScreen extends AbstractSimiScreen implements ScissorArea {
 			// 无法合成时绘制目标产出
 			int craftTimes = n.craftTimes();
 			int totalOut = (craftTimes > 0 ? craftTimes : n.wantTimes()) * outPer(n.recipe());
-			int cellX =
-				ReplenishLayout.CONTENT_L + ReplenishLayout.BP_PAD + i % ReplenishLayout.NODES_PER_ROW * ReplenishLayout.CELL_W + 2;
+			int cellX = ReplenishLayout.CONTENT_L + ReplenishLayout.BP_PAD + i % ReplenishLayout.NODES_PER_ROW * ReplenishLayout.CELL_W + 2;
 			int iconY = gridTop + ReplenishLayout.BP_PAD + i / ReplenishLayout.NODES_PER_ROW * ReplenishLayout.NODE_H + 2;
 			boolean hov = hover.mouseX() >= windowXOffset + cellX
 				&& hover.mouseX() < windowXOffset + cellX + 18

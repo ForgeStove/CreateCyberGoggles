@@ -9,8 +9,9 @@ public class CommonUtil {
 	public static boolean isClient() {
 		return EffectiveSide.get().isClient();
 	}
+	@SuppressWarnings("removal")
 	public static @NotNull ResourceLocation getRes(String namespace, String path) {
-		return ResourceLocation.fromNamespaceAndPath(namespace, path);
+		return new ResourceLocation(namespace, path);
 	}
 	/** 混合两种RGB颜色，取各通道平均值，忽略透明度 */
 	public static int blendColors(int color1, int color2) {

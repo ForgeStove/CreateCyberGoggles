@@ -1,4 +1,5 @@
 package io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component;
+import io.github.forgestove.create_cyber_goggles.compat.fluidlogistics.PackageTankHelper;
 import io.github.forgestove.create_cyber_goggles.foundation.util.AmountUtil;
 import io.github.forgestove.create_cyber_goggles.foundation.util.SlotUtil;
 import net.minecraft.client.gui.Font;
@@ -47,7 +48,9 @@ public class ClientItemListTooltipComponent implements ClientTooltipComponent {
 		gui.blit(SlotUtil.SLOT, x, y, 0, 0, SlotUtil.SIZE, SlotUtil.SIZE, 128, 128);
 		gui.renderItem(stack, x + 1, y + 1);
 		int count = stack.getCount();
-		if (count > 1) gui.renderItemDecorations(font, stack, x + 1, y + 1, AmountUtil.formatItemCountIfEnabled(count));
+		if (PackageTankHelper.isCFLCompressedTank(stack))
+			gui.renderItemDecorations(font, stack, x + 1, y + 1, AmountUtil.formatFluidAmount(count));
+		else if (count > 1) gui.renderItemDecorations(font, stack, x + 1, y + 1, AmountUtil.formatItemCountIfEnabled(count));
 	}
 	public record ItemListTooltipComponent(List<ItemStack> items, int indent, int maxColumns) implements TooltipComponent {}
 }

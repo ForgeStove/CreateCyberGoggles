@@ -12,10 +12,13 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.function.Supplier;
 public enum Mods {
-	aeronautics,
+	ae2,
+	ars_nouveau,
 	ccg(CCG.ID),
 	create,
 	create_enchantment_industry,
+	create_factory_abstractions,
+	create_mobile_packages,
 	extra_gauges,
 	fluidlogistics,
 	flywheel,
@@ -23,10 +26,9 @@ public enum Mods {
 	minecraft,
 	modernui,
 	obscure_tooltips,
-	offroad,
 	ponder,
-	sable,
 	simulated,
+	sophisticatedcore,
 	thirst;
 	private final String id;
 	private volatile boolean loaded;

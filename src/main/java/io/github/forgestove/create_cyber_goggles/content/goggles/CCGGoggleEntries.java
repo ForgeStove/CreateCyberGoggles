@@ -21,6 +21,7 @@ import com.simibubi.create.content.processing.burner.BlazeBurnerBlockEntity;
 import com.simibubi.create.content.redstone.diodes.BrassDiodeBlockEntity;
 import com.simibubi.create.content.schematics.cannon.SchematicannonBlockEntity;
 import io.github.forgestove.create_cyber_goggles.api.GoggleTooltip;
+import io.github.forgestove.create_cyber_goggles.compat.enchantmentIndustry.CEIGoggleEntries;
 import io.github.forgestove.create_cyber_goggles.foundation.util.Mods;
 public class CCGGoggleEntries {
 	public static void register() {
@@ -66,6 +67,7 @@ public class CCGGoggleEntries {
 			GoggleTooltipUtil::hosePulley
 		);
 		GoggleTooltip.registerNative(DeployerBlockEntity.class);
+		Mods.create_enchantment_industry.executeIfInstalled(CEIGoggleEntries::register);
 		GoggleTooltip.register(KineticBlockEntity.class, Mods.ccg.rl("kinetic"), GoggleTooltipUtil::kinetic);
 	}
 }

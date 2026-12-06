@@ -2,6 +2,7 @@ package io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.render
 import com.simibubi.create.content.logistics.box.PackageItem;
 import io.github.forgestove.create_cyber_goggles.CCG;
 import io.github.forgestove.create_cyber_goggles.api.AutoTooltipRenderer;
+import io.github.forgestove.create_cyber_goggles.compat.fluidlogistics.PackageTankHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.items.ItemStackHandler;
@@ -24,7 +25,8 @@ public class PackageItemRenderer extends AbstractItemGridRenderer {
 		for (var i = 0; i < contents.getSlots(); i++) {
 			ItemStack itemstack = contents.getStackInSlot(i);
 			if (itemstack.isEmpty()) continue;
-			items.add(itemstack);
+			int amount = PackageTankHelper.getCFLTankAmount(itemstack);
+			items.add(amount > 0 ? itemstack.copyWithCount(amount) : itemstack);
 		}
 		return items.isEmpty() ? null : new OverlayData(items, 3);
 	}

@@ -68,7 +68,7 @@ repositories {
 }
 dependencies {
 	modImplementation("io.github.forgestove:flexconfig:${p("loader")}-${p("mcVersion")}-${p("flexConfigVersion")}")?.let { jarJar(it) }
-	modImplementation("com.simibubi.create:create-${p("mcVersion")}:${p("createVersion")}:slim") { isTransitive = false }
+	modImplementation("com.simibubi.create:create-${p("mcVersion")}:${p("createVersion")}:slim")
 	modImplementation("net.createmod.ponder:Ponder-${p("loaderCap")}-${p("mcVersion")}:${p("ponderVersion")}")
 	modImplementation("dev.engine-room.flywheel:flywheel-${p("loader")}-${p("mcVersion")}:${p("flywheelVersion")}")
 	modImplementation("com.tterrag.registrate:Registrate:${p("registrateVersion")}")
@@ -80,11 +80,11 @@ dependencies {
 	modCompileOnly("maven.modrinth:create-dragons-plus:${p("dragonPlusVersion")}-${p("loader")},${p("mcVersion")}")
 	modCompileOnly("maven.modrinth:createfluidlogistic:${p("fluidlogisticVersion")}-mc${p("mcVersion")}")
 	modCompileOnly("maven.modrinth:create-mobile-packages:${p("mcVersion")}-${p("mobilePackagesVersion")}")
-	modCompileOnly("ru.zznty:create_factory_abstractions-${p("mcVersion")}:${p("factoryAbstractionsVersion")}") { isTransitive = false }
+	modCompileOnly("ru.zznty:create_factory_abstractions-${p("mcVersion")}:${p("factoryAbstractionsVersion")}")
 	modCompileOnly("maven.modrinth:sophisticated-core:${p("mcVersion")}-${p("sophisticatedCoreVersion")}")
-	modCompileOnly("maven.modrinth:ae2:${p("appliedenergisticsVersion")}")
-	modCompileOnly("com.hollingsworth.ars_nouveau:ars_nouveau-${p("mcVersion")}:${p("arsNouveauVersion")}") { isTransitive = false }
-	modCompileOnly("maven.modrinth:thirst-was-reclaimed:${p("mcVersion")}-${p("thirstVersion")}")
+	modCompileOnly("maven.modrinth:ae2:${p("appliedenergisticsVersion")}-${p("loader")},${p("mcVersion")}")
+	modCompileOnly("com.hollingsworth.ars_nouveau:ars_nouveau-${p("mcVersion")}:${p("arsNouveauVersion")}")
+	modImplementation("maven.modrinth:thirst-was-reclaimed:${p("mcVersion")}-${p("thirstVersion")}")
 	annotationProcessor("org.spongepowered:mixin:${p("mixinVersion")}:processor")
 	annotationProcessor("io.github.llamalad7:mixinextras-common:${p("mixinExtrasVersion")}")
 	compileOnly("io.github.llamalad7:mixinextras-common:${p("mixinExtrasVersion")}")

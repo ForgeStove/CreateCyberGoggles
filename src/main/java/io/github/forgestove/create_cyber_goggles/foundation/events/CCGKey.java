@@ -15,8 +15,6 @@ import org.lwjgl.glfw.GLFW;
 public enum CCGKey {
 	clickPenetrate(Type.KEYSYM, InputConstants.KEY_LCONTROL),
 	clipboardPageScroll(Type.KEYSYM, InputConstants.KEY_LCONTROL),
-	correctionSublevel(Type.KEYSYM, InputConstants.KEY_LCONTROL, Mods.simulated),
-	handleMoveSublevel(Type.KEYSYM, InputConstants.KEY_LCONTROL, Mods.simulated),
 	interactOpposite(Type.KEYSYM, InputConstants.KEY_TAB),
 	openConfig(Type.KEYSYM, InputConstants.KEY_BACKSLASH),
 	previewFilter,
@@ -26,7 +24,6 @@ public enum CCGKey {
 	stockRequestSelectAll(Type.KEYSYM, InputConstants.KEY_LALT),
 	stockRequestSetter(Type.MOUSE, InputConstants.MOUSE_BUTTON_MIDDLE),
 	toggleItemOverlay(Type.KEYSYM, InputConstants.KEY_LCONTROL),
-	usePhysicsStaff(Mods.simulated),
 	useSchematic;
 	public final Lazy<KeyMapping> keyMapping;
 	private final Mods requiredMod;

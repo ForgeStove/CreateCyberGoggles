@@ -22,7 +22,7 @@ import java.util.Map;
 import java.util.Set;
 public class CatnipConfigLocalization {
 	private static final Mods[] CONFIG_MODS = {
-		Mods.create, Mods.aeronautics, Mods.simulated, Mods.offroad, Mods.sable, Mods.flywheel, Mods.ponder
+		Mods.create, Mods.flywheel, Mods.ponder
 	};
 	public static void registerSource() {
 		for (var mod : CONFIG_MODS)

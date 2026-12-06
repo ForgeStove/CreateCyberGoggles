@@ -3,6 +3,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import io.github.forgestove.create_cyber_goggles.api.TooltipRenderer;
+import io.github.forgestove.create_cyber_goggles.compat.fluidlogistics.PackageTankHelper;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import io.github.forgestove.create_cyber_goggles.foundation.util.Mods;
 import io.github.forgestove.create_cyber_goggles.foundation.util.NativeImageUtil;
@@ -66,6 +67,8 @@ public abstract class AbstractItemGridRenderer implements TooltipRenderer {
 				ItemStack item = items.get(i);
 				gui.renderItem(item, slotX + 1, slotY + 1);
 				if (zeroCountSlots.contains(i)) gui.renderItemDecorations(ClientUtil.mc.font, item, slotX + 1, slotY + 1, "0");
+				else if (PackageTankHelper.isCFLCompressedTank(item) && item.getCount() > 1)
+					gui.renderItemDecorations(ClientUtil.mc.font, item, slotX + 1, slotY + 1, formatFluidAmount(item.getCount()));
 				else gui.renderItemDecorations(ClientUtil.mc.font, item, slotX + 1, slotY + 1);
 			}
 		pose.popPose();

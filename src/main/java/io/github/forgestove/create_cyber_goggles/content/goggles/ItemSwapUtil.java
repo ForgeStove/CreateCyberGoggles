@@ -140,8 +140,7 @@ public class ItemSwapUtil {
 	public enum ItemBehavior {
 		// 用 lambda 而不是方法引用，方法引用在枚举初始化时就会解析物品类
 		USE_SCHEMATIC(CCGKey.useSchematic, true, () -> AllItems.SCHEMATIC_AND_QUILL.asStack()),
-		SHOW_SUPER_GLUE(CCGKey.showSuperGlue, true, () -> AllItems.SUPER_GLUE.asStack()),
-		SHOW_HONEY_GLUE(CCGKey.showHoneyGlue, true, () -> AllItems.SUPER_GLUE.asStack());
+		SHOW_SUPER_GLUE(CCGKey.showSuperGlue, true, () -> AllItems.SUPER_GLUE.asStack());
 		private final CCGKey key;
 		// 生存模式下找不到该物品时，是否在本地临时生成，松键后还原
 		private final boolean localSpawn;

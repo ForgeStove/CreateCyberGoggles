@@ -2,8 +2,10 @@ package io.github.forgestove.create_cyber_goggles.mixin.tooltip;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.foundation.utility.CreateLang;
 import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.compat.thirst.WaterPurityHelper;
 import io.github.forgestove.create_cyber_goggles.foundation.lang.CCGCreateLang;
 import io.github.forgestove.create_cyber_goggles.foundation.lang.CCGLang;
+import io.github.forgestove.create_cyber_goggles.foundation.util.Mods;
 import net.createmod.catnip.lang.LangBuilder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -15,11 +17,11 @@ import org.spongepowered.asm.mixin.Overwrite;
 
 import java.util.List;
 import java.util.Optional;
-@Mixin(value = IHaveGoggleInformation.class, remap = false)
+@Mixin(value = IHaveGoggleInformation.class, remap = false, priority = 2000)
 public interface IHaveGoggleInformationMixin {
 	/**
 	 * @author ForgeStove
-	 * @reason 自定义流体容器 tooltip，关闭配置时保持原版行为
+	 * @reason 自定义流体容器 tooltip
 	 */
 	@Overwrite
 	default boolean containedFluidTooltip(List<Component> tooltip, boolean isPlayerSneaking, LazyOptional<IFluidHandler> handler) {
@@ -59,7 +61,10 @@ public interface IHaveGoggleInformationMixin {
 			FluidStack fluidStack = tank.getFluidInTank(i);
 			if (fluidStack.isEmpty()) continue;
 			int capacity = tank.getTankCapacity(i);
-			CCGLang.of().fluidEntry(fluidStack, capacity).forGoggles(tooltip);
+			Mods.thirst.runIfInstalled(() -> WaterPurityHelper.getWaterPurity(fluidStack)).ifPresentOrElse(
+				purify -> CCGLang.of().fluidEntry(fluidStack, capacity, purify.component()).forGoggles(tooltip),
+				() -> CCGLang.of().fluidEntry(fluidStack, capacity).forGoggles(tooltip)
+			);
 			isEmpty = false;
 		}
 		if (tank.getTanks() > 1) {

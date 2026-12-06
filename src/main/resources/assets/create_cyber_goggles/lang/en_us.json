@@ -327,7 +327,7 @@
 	"create_cyber_goggles.error.schematicImage.renderFailed": "the renderer reported a failure",
 	"create_cyber_goggles.error.schematicImage.timedOut": "timed out after %s seconds",
 	"create_cyber_goggles.gui.autoReplenish.blocked": "Uncraftable recipes",
-	"create_cyber_goggles.gui.autoReplenish.empty": "Nothing to replenish; no craftable recipe, or stock not synced yet",
+	"create_cyber_goggles.gui.autoReplenish.empty": "Nothing to replenish (no craftable recipe or stock not synced yet)",
 	"create_cyber_goggles.gui.autoReplenish.hasMaterials": "Materials in stock, craftable",
 	"create_cyber_goggles.gui.autoReplenish.missing": "Missing",
 	"create_cyber_goggles.gui.autoReplenish.sendItems": "To send",

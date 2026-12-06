@@ -327,7 +327,7 @@
 	"create_cyber_goggles.error.schematicImage.renderFailed": "渲染器报告了失败",
 	"create_cyber_goggles.error.schematicImage.timedOut": "在 %s 秒后超时",
 	"create_cyber_goggles.gui.autoReplenish.blocked": "无法合成的配方",
-	"create_cyber_goggles.gui.autoReplenish.empty": "没有可补充的物品，可能是暂无可用的配方，或者库存尚未同步",
+	"create_cyber_goggles.gui.autoReplenish.empty": "没有可补充的物品（暂无可用配方，或库存尚未同步）",
 	"create_cyber_goggles.gui.autoReplenish.hasMaterials": "原料充足，可直接合成",
 	"create_cyber_goggles.gui.autoReplenish.missing": "缺失物品",
 	"create_cyber_goggles.gui.autoReplenish.sendItems": "将发送的物品",

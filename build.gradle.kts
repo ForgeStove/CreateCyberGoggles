@@ -96,7 +96,7 @@ dependencies {
 publishMods {
 	file.set(tasks.jar.get().archiveFile)
 	changelog.set(file("CHANGELOG.md").readText())
-	type.set(BETA)
+	type.set(STABLE)
 	version.set(project.version.toString())
 	displayName.set(version.get() + " for create ${p("createMinVersion")}")
 	modLoaders.addAll(p("loader"))

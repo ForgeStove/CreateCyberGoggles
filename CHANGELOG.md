@@ -1,1 +1,2 @@
-- Sync 1.21.1 NeoForge
+- Fix the positioning of item stacks and font rendering parameters
+- Fix rendering issues in the auto-replenish interface

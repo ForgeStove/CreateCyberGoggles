@@ -88,9 +88,9 @@ public class CCGConfig {
 		@Category public DraftingView draftingView = new DraftingView();
 		public static class DraftingView {
 			public boolean draftingViewEnabled = false;
-			@DoubleRange(min = 0, max = 1) public double paletteOffset = 0.25;
+			@DoubleRange(min = 0, max = 1, slider = true) public double paletteOffset = 0.25;
 			public boolean pixelate = true;
-			@DoubleRange(min = 1, max = 16) public double pixelScale = 4;
+			@DoubleRange(min = 1, max = 16, slider = true) public double pixelScale = 4;
 			@ColorValue public int lineColor = 0x2E3032;
 			@ColorValue public int lineShadowColor = 0x696965;
 		}
@@ -115,15 +115,15 @@ public class CCGConfig {
 			@IntRange(min = 1) public int maxBlockVolume = 216000;
 			@IntRange(min = 48, max = 512) public int sidePanelWidth = 156;
 			@IntRange(min = 48, max = 512) public int maxHeight = 156;
-			@IntRange(min = 0, max = 5000) public int loadDelayMs = 0;
-			@FloatRange(min = 0.5F, max = 3F) public float defaultZoom = 1F;
+			@IntRange(min = 0, max = 5000, slider = true) public int loadDelayMs = 0;
+			@FloatRange(min = 0.5F, max = 3F, slider = true) public float defaultZoom = 1F;
 			@FloatRange(min = -180F, max = 180F) public float defaultYaw = 45F;
 			@FloatRange(min = -90F, max = 90F) public float defaultPitch = 30F;
 		}
 		public static class Image {
 			@IntRange(min = 64, max = 8192) public int defaultWidth = 1024;
 			@IntRange(min = 64, max = 8192) public int alternateWidth = 2048;
-			@IntRange(min = 1, max = 4) public int defaultAntialiasing = 2;
+			@IntRange(min = 1, max = 4, slider = true, step = 1) public int defaultAntialiasing = 2;
 			public boolean usePreviewRotation = true;
 		}
 	}
@@ -197,7 +197,7 @@ public class CCGConfig {
 		@WarnCheat public boolean enableNegativeInfThrottle = false;
 		public boolean forcedBackend = false;
 		public boolean nbtFix = false;
-		@OnChange(SoundReloadHandler.class) @IntRange(min = 255, max = 8192) public int soundPoolLimit = 255;
+		@OnChange(SoundReloadHandler.class) @IntRange(min = 255, max = 8191, slider = true, step = 128) public int soundPoolLimit = 255;
 		public static class ChainConveyor {
 			@WarnCheat public boolean alwaysAllowRidingChain = false;
 			public boolean preventFalling = false;

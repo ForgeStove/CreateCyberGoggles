@@ -3,6 +3,7 @@ import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.compone
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientFluidListTooltipComponent.FluidListTooltipComponent;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientItemEntryTooltipComponent.ItemEntryTooltipComponent;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientItemListTooltipComponent.ItemListTooltipComponent;
+import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientItemRowTooltipComponent.ItemRowTooltipComponent;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientSchematicPreviewTooltipComponent.SchematicPreviewTooltip;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -16,6 +17,7 @@ import java.util.List;
 public class TooltipComponentUtil {
 	public static final IdentityHashMap<Component, ItemListTooltipComponent> ITEM_LIST_MAP = new IdentityHashMap<>();
 	public static final IdentityHashMap<Component, ItemEntryTooltipComponent> ITEM_ENTRY_MAP = new IdentityHashMap<>();
+	public static final IdentityHashMap<Component, ItemRowTooltipComponent> ITEM_ROW_MAP = new IdentityHashMap<>();
 	public static final IdentityHashMap<Component, FluidListTooltipComponent> FLUID_LIST_MAP = new IdentityHashMap<>();
 	public static final IdentityHashMap<Component, FluidEntryTooltipComponent> FLUID_ENTRY_MAP = new IdentityHashMap<>();
 	public static final IdentityHashMap<Component, SchematicPreviewTooltip> SCHEMATIC_PREVIEW_MAP = new IdentityHashMap<>();
@@ -64,6 +66,7 @@ public class TooltipComponentUtil {
 		if (!(key instanceof Component comp)) return false;
 		if (hasMarker(comp, ITEM_LIST_MAP)) return true;
 		if (hasMarker(comp, ITEM_ENTRY_MAP)) return true;
+		if (hasMarker(comp, ITEM_ROW_MAP)) return true;
 		if (hasMarker(comp, FLUID_ENTRY_MAP)) return true;
 		return hasMarker(comp, FLUID_LIST_MAP);
 	}
@@ -73,6 +76,12 @@ public class TooltipComponentUtil {
 		MarkerResult<ItemEntryTooltipComponent> item = removeMarker(line, ITEM_ENTRY_MAP);
 		if (item != null)
 			return buildSplit(line, new ItemEntryTooltipComponent(item.data().stack(), item.indent(), item.data().label()), item.marker());
+		MarkerResult<ItemRowTooltipComponent> itemRow = removeMarker(line, ITEM_ROW_MAP);
+		if (itemRow != null) return buildSplit(
+			line,
+			new ItemRowTooltipComponent(itemRow.data().stack(), itemRow.indent(), itemRow.data().left(), itemRow.data().right()),
+			itemRow.marker()
+		);
 		MarkerResult<ItemListTooltipComponent> itemList = removeMarker(line, ITEM_LIST_MAP);
 		if (itemList != null) return buildSplit(
 			line,

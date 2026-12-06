@@ -53,6 +53,7 @@ public class CCGConfig {
 		public boolean extraItemTooltip = true;
 		public boolean fanProcessing = true;
 		public boolean container = true;
+		public boolean chute = true;
 		public boolean fluidContainer = true;
 		public boolean clipboard = true;
 		public boolean map = true;
@@ -60,6 +61,7 @@ public class CCGConfig {
 		public boolean enderChest = true;
 		public boolean goggles = true;
 		public boolean backtank = true;
+		public boolean brassTunnel = true;
 		public boolean divingBoots = true;
 		public boolean wrench = true;
 		public boolean linkedController = true;
@@ -73,6 +75,7 @@ public class CCGConfig {
 		public boolean depot = true;
 		public boolean tableCloth = true;
 		public boolean redstoneRequester = true;
+		public boolean stockTicker = true;
 		public boolean crushingController = true;
 		public boolean millstone = true;
 	}

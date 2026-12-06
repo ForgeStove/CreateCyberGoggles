@@ -6,6 +6,7 @@ import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.compone
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientFluidListTooltipComponent.FluidListTooltipComponent;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientItemEntryTooltipComponent.ItemEntryTooltipComponent;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientItemListTooltipComponent.ItemListTooltipComponent;
+import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientItemRowTooltipComponent.ItemRowTooltipComponent;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import joptsimple.internal.Strings;
 import net.createmod.catnip.lang.LangNumberFormat;
@@ -207,6 +208,11 @@ public class CCGLangBuilder {
 	public CCGLangBuilder itemEntry(ItemStack stack, Component label) {
 		MutableComponent marker = Component.empty();
 		TooltipComponentUtil.ITEM_ENTRY_MAP.put(marker, new ItemEntryTooltipComponent(stack.copy(), 0, label.copy()));
+		return add(marker);
+	}
+	public CCGLangBuilder itemRow(ItemStack stack, Component left, Component right) {
+		MutableComponent marker = Component.empty();
+		TooltipComponentUtil.ITEM_ROW_MAP.put(marker, new ItemRowTooltipComponent(stack.copy(), 0, left.copy(), right.copy()));
 		return add(marker);
 	}
 	public CCGLangBuilder itemList(List<ItemStack> items, int maxColumns) {

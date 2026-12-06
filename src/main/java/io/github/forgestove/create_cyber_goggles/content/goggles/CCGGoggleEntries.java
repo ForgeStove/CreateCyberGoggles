@@ -14,8 +14,11 @@ import com.simibubi.create.content.kinetics.deployer.DeployerBlockEntity;
 import com.simibubi.create.content.kinetics.fan.EncasedFanBlockEntity;
 import com.simibubi.create.content.kinetics.fan.NozzleBlockEntity;
 import com.simibubi.create.content.kinetics.millstone.MillstoneBlockEntity;
+import com.simibubi.create.content.logistics.chute.ChuteBlockEntity;
 import com.simibubi.create.content.logistics.depot.DepotBlockEntity;
 import com.simibubi.create.content.logistics.redstoneRequester.RedstoneRequesterBlockEntity;
+import com.simibubi.create.content.logistics.stockTicker.StockTickerBlockEntity;
+import com.simibubi.create.content.logistics.tunnel.BrassTunnelBlockEntity;
 import com.simibubi.create.content.processing.basin.BasinBlockEntity;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlockEntity;
 import com.simibubi.create.content.redstone.diodes.BrassDiodeBlockEntity;
@@ -57,6 +60,9 @@ public class CCGGoggleEntries {
 			GoggleTooltipUtil::fluidTank
 		);
 		GoggleTooltip.register(BasinBlockEntity.class, Mods.ccg.rl("basin"), GoggleTooltipUtil::basin);
+		GoggleTooltip.register(BrassTunnelBlockEntity.class, Mods.ccg.rl("brass_tunnel"), GoggleTooltipUtil::brassTunnel);
+		GoggleTooltip.register(ChuteBlockEntity.class, Mods.ccg.rl("chute"), GoggleTooltipUtil::chute);
+		GoggleTooltip.register(StockTickerBlockEntity.class, Mods.ccg.rl("stock_ticker"), GoggleTooltipUtil::stockTicker);
 		GoggleTooltip.registerNative(HosePulleyBlockEntity.class);
 		GoggleTooltip.registerAfter(
 			HosePulleyBlockEntity.class,
@@ -65,6 +71,12 @@ public class CCGGoggleEntries {
 			GoggleTooltipUtil::hosePulley
 		);
 		GoggleTooltip.registerNative(DeployerBlockEntity.class);
+		GoggleTooltip.registerBefore(
+			DeployerBlockEntity.class,
+			GoggleTooltip.NATIVE,
+			Mods.ccg.rl("deployer"),
+			GoggleTooltipUtil::deployer
+		);
 		GoggleTooltip.register(KineticBlockEntity.class, Mods.ccg.rl("kinetic"), GoggleTooltipUtil::kinetic);
 		Mods.create_enchantment_industry.executeIfInstalled(CEIGoggleEntries::register);
 	}

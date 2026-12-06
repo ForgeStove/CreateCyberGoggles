@@ -15,6 +15,7 @@ import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.compone
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientFluidListTooltipComponent;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientItemEntryTooltipComponent;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientItemListTooltipComponent;
+import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientItemRowTooltipComponent;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientSchematicPreviewTooltipComponent;
 import io.github.forgestove.create_cyber_goggles.content.kinetic.KineticDebugger;
 import io.github.forgestove.create_cyber_goggles.content.kinetic.KineticParticle;
@@ -49,6 +50,7 @@ public class CCGClient {
 		mod.addListener(TipOverlay::register);
 		mod.addListener(ClientItemEntryTooltipComponent::register);
 		mod.addListener(ClientItemListTooltipComponent::register);
+		mod.addListener(ClientItemRowTooltipComponent::register);
 		mod.addListener(ClientFluidEntryTooltipComponent::register);
 		mod.addListener(ClientFluidListTooltipComponent::register);
 		mod.addListener(ClientSchematicPreviewTooltipComponent::register);

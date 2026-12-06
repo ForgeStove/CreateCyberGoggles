@@ -16,6 +16,7 @@ import com.simibubi.create.content.kinetics.base.IRotate.StressImpact;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.kinetics.belt.BeltBlockEntity;
 import com.simibubi.create.content.kinetics.crusher.CrushingWheelControllerBlockEntity;
+import com.simibubi.create.content.kinetics.deployer.DeployerBlockEntity;
 import com.simibubi.create.content.kinetics.fan.AirCurrent;
 import com.simibubi.create.content.kinetics.fan.EncasedFanBlockEntity;
 import com.simibubi.create.content.kinetics.fan.NozzleBlockEntity;
@@ -23,10 +24,14 @@ import com.simibubi.create.content.kinetics.fan.processing.FanProcessingType;
 import com.simibubi.create.content.kinetics.millstone.MillingRecipe;
 import com.simibubi.create.content.kinetics.millstone.MillstoneBlockEntity;
 import com.simibubi.create.content.logistics.BigItemStack;
+import com.simibubi.create.content.logistics.chute.ChuteBlockEntity;
 import com.simibubi.create.content.logistics.depot.DepotBehaviour;
 import com.simibubi.create.content.logistics.depot.DepotBlockEntity;
 import com.simibubi.create.content.logistics.depot.DepotItemHandler;
+import com.simibubi.create.content.logistics.packager.InventorySummary;
 import com.simibubi.create.content.logistics.redstoneRequester.RedstoneRequesterBlockEntity;
+import com.simibubi.create.content.logistics.stockTicker.StockTickerBlockEntity;
+import com.simibubi.create.content.logistics.tunnel.BrassTunnelBlockEntity;
 import com.simibubi.create.content.processing.basin.BasinBlockEntity;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlockEntity;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlockEntity.FuelType;
@@ -44,10 +49,13 @@ import io.github.forgestove.create_cyber_goggles.content.goggles.FanProcessingTr
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.data.BacktankTooltipData;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.data.BasinTooltipData;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.data.BeltTooltipData;
+import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.data.ChuteTooltipData;
+import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.data.DeployerTooltipData;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.data.FluidTankDeltaData;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.data.HosePulleyTooltipData;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.data.NozzleTooltipData;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.data.PulseTooltipData;
+import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.data.StockTickerTooltipData;
 import io.github.forgestove.create_cyber_goggles.foundation.events.CCGKey;
 import io.github.forgestove.create_cyber_goggles.foundation.lang.CCGCreateLang;
 import io.github.forgestove.create_cyber_goggles.foundation.lang.CCGLang;
@@ -358,6 +366,76 @@ public class GoggleTooltipUtil {
 		addFluids(tooltip, inputFluids, inputCapacities, CCGLang.of().translate("tooltip.inputFluids", ChatFormatting.GRAY));
 		addItems(tooltip, outputItems, CCGLang.of().translate("tooltip.outputItems", ChatFormatting.GRAY));
 		addFluids(tooltip, outputFluids, outputCapacities, CCGLang.of().translate("tooltip.outputFluids", ChatFormatting.GRAY));
+		return true;
+	}
+	public static boolean brassTunnel(List<Component> tooltip, BrassTunnelBlockEntity be) {
+		List<ItemStack> stacks = be.grabAllStacksOfGroup(true);
+		if (stacks == null || stacks.isEmpty()) return false;
+		CCGCreateLang.translate("tooltip.brass_tunnel.contains").forGoggles(tooltip);
+		stacks.forEach(stack -> CCGLang.of()
+			.itemRow(
+				stack,
+				CCGLang.of().translate("tooltip.brassTunnelEntry", ChatFormatting.GRAY).component(),
+				CCGLang.of().itemName(stack).component()
+			)
+			.forGoggles(tooltip, 1));
+		CCGCreateLang.translate("tooltip.brass_tunnel.retrieve").forGoggles(tooltip);
+		return true;
+	}
+	public static boolean chute(List<Component> tooltip, ChuteBlockEntity be) {
+		var data = (ChuteTooltipData) be;
+		float pull = data.ccg$getPull();
+		float push = data.ccg$getPush();
+		boolean downward = be.getItemMotion() < 0;
+		CCGCreateLang.translate("tooltip.chute.header").forGoggles(tooltip);
+		if (pull == 0 && push == 0)
+			CCGCreateLang.translate("tooltip.chute.no_fans_attached").style(ChatFormatting.GRAY).forGoggles(tooltip);
+		if (pull > 0) CCGCreateLang.translate("tooltip.chute.fans_pull_up").style(ChatFormatting.GRAY).forGoggles(tooltip);
+		else if (pull < 0) CCGCreateLang.translate("tooltip.chute.fans_push_down").style(ChatFormatting.GRAY).forGoggles(tooltip);
+		if (push > 0) CCGCreateLang.translate("tooltip.chute.fans_push_up").style(ChatFormatting.GRAY).forGoggles(tooltip);
+		else if (push < 0) CCGCreateLang.translate("tooltip.chute.fans_pull_down").style(ChatFormatting.GRAY).forGoggles(tooltip);
+		if (downward) CCGCreateLang.text("-> ").add(CCGCreateLang.translate("tooltip.chute.items_move_down")).style(ChatFormatting.YELLOW).forGoggles(tooltip);
+		else CCGCreateLang.text("-> ").add(CCGCreateLang.translate("tooltip.chute.items_move_up")).style(ChatFormatting.YELLOW).forGoggles(tooltip);
+		ItemStack item = be.getItem();
+		if (!item.isEmpty()) CCGLang.of()
+			.itemRow(
+				item,
+				CCGLang.of().translate("tooltip.chuteContains", ChatFormatting.GREEN).component(),
+				CCGLang.of().itemName(item).component()
+			)
+			.forGoggles(tooltip);
+		return true;
+	}
+	public static boolean deployer(List<Component> tooltip, DeployerBlockEntity be) {
+		var data = (DeployerTooltipData) be;
+		CCGCreateLang.translate("tooltip.deployer.header").forGoggles(tooltip);
+		if (data.ccg$isUsing()) CCGCreateLang.translate("tooltip.deployer.using").style(ChatFormatting.YELLOW).forGoggles(tooltip);
+		else CCGCreateLang.translate("tooltip.deployer.punching").style(ChatFormatting.YELLOW).forGoggles(tooltip);
+		ItemStack held = data.ccg$getHeldItem();
+		if (!held.isEmpty()) CCGLang.of()
+			.itemRow(
+				held,
+				CCGLang.of().translate("tooltip.deployerContains", ChatFormatting.GREEN).component(),
+				CCGLang.of().itemName(held).component()
+			)
+			.forGoggles(tooltip);
+		return true;
+	}
+	public static boolean stockTicker(List<Component> tooltip, StockTickerBlockEntity be) {
+		var payments = ((StockTickerTooltipData) be).ccg$getReceivedPayments();
+		if (payments.isEmpty()) return false;
+		if (!be.behaviour.mayAdministrate(ClientUtil.mc.player)) return false;
+		CCGCreateLang.translate("stock_ticker.contains_payments").style(ChatFormatting.WHITE).forGoggles(tooltip);
+		var summary = new InventorySummary();
+		for (var i = 0; i < payments.getSlots(); i++) summary.add(payments.getStackInSlot(i));
+		for (BigItemStack entry : summary.getStacksByCount())
+			CCGLang.of()
+				.itemEntry(
+					entry.stack.copyWithCount(entry.count),
+					CCGLang.of().itemName(entry.stack).style(ChatFormatting.GREEN).component()
+				)
+				.forGoggles(tooltip);
+		CCGCreateLang.translate("stock_ticker.click_to_retrieve").style(ChatFormatting.GRAY).forGoggles(tooltip);
 		return true;
 	}
 	private static List<ItemStack> collectItems(IItemHandler inventory) {

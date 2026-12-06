@@ -18,6 +18,8 @@ import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.compone
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientItemEntryTooltipComponent.ItemEntryTooltipComponent;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientItemListTooltipComponent;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientItemListTooltipComponent.ItemListTooltipComponent;
+import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientItemRowTooltipComponent;
+import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientItemRowTooltipComponent.ItemRowTooltipComponent;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientSchematicPreviewTooltipComponent;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientSchematicPreviewTooltipComponent.SchematicPreviewTooltip;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
@@ -192,6 +194,8 @@ public class TooltipOverlay {
 					)));
 				case ItemEntryTooltipComponent(var stack, var indent, var label) ->
 					components.add(new ClientItemEntryTooltipComponent(new ItemEntryTooltipComponent(stack, indent, label)));
+				case ItemRowTooltipComponent(var stack, var indent, var left, var right) ->
+					components.add(new ClientItemRowTooltipComponent(new ItemRowTooltipComponent(stack, indent, left, right)));
 				case ItemListTooltipComponent(var items, var indent, var maxColumns) ->
 					components.add(new ClientItemListTooltipComponent(new ItemListTooltipComponent(items, indent, maxColumns)));
 				case FluidListTooltipComponent(var fluids, var indent, var maxColumns) ->

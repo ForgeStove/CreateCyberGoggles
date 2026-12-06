@@ -38,14 +38,9 @@ public abstract class DeployerBlockEntityMixin extends KineticBlockEntity implem
 		CCGLang.of().itemList(overflowItems, 9).forGoggles(tooltip.size(), tooltip);
 		cir.setReturnValue(true);
 	}
-	@Inject(
-		method = "addToGoggleTooltip", at = @At(
-		value = "INVOKE", target = "Lcom/simibubi/create/content/kinetics/deployer/DeployerBlockEntity;calculateStressApplied()F"
-	), cancellable = true
-	)
+	@Inject(method = "addToGoggleTooltip", at = @At("HEAD"), cancellable = true)
 	public void addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking, CallbackInfoReturnable<Boolean> cir) {
 		if (!CCG.config.goggles.enhancedInfo) return;
-		GoggleTooltip.dispatch(tooltip, thiz(), isPlayerSneaking, () -> super.addToGoggleTooltip(tooltip, isPlayerSneaking));
-		cir.setReturnValue(true);
+		cir.setReturnValue(GoggleTooltip.dispatch(tooltip, thiz(), isPlayerSneaking, () -> super.addToGoggleTooltip(tooltip, isPlayerSneaking)));
 	}
 }

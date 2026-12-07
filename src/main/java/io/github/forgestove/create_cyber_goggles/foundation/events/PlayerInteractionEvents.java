@@ -15,7 +15,6 @@ import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.TipOver
 import io.github.forgestove.create_cyber_goggles.foundation.lang.CCGLang;
 import io.github.forgestove.create_cyber_goggles.foundation.lang.CCGLangBuilder;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
-import io.github.forgestove.create_cyber_goggles.foundation.util.CommonUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
@@ -135,7 +134,7 @@ public class PlayerInteractionEvents {
 		TipOverlay.show(tip);
 	}
 	public static void leftClick(LeftClickBlock event) {
-		if (CommonUtil.isServer()) return;
+		if (event.getSide().isServer()) return;
 		wrench(event);
 	}
 	private static void wrench(LeftClickBlock event) {
@@ -165,12 +164,11 @@ public class PlayerInteractionEvents {
 		ClientUtil.sendAction(sneaking ? Action.PRESS_SHIFT_KEY : Action.RELEASE_SHIFT_KEY);
 		if (dismantleDistanceCredit >= DISMANTLE_DISTANCE) dismantleDistanceCredit -= DISMANTLE_DISTANCE;
 		else dismantleDistanceCredit = 0;
-		dismantleCooldown = Math.max(DISMANTLE_COOLDOWN_MIN_TICKS,
-			DISMANTLE_COOLDOWN_START_TICKS - attackHoldTicks / DISMANTLE_RAMP_TICKS);
+		dismantleCooldown = Math.max(DISMANTLE_COOLDOWN_MIN_TICKS, DISMANTLE_COOLDOWN_START_TICKS - attackHoldTicks / DISMANTLE_RAMP_TICKS);
 		pendingRemovals.put(pos.immutable(), System.currentTimeMillis());
 	}
 	public static void rightClick(RightClickBlock event) {
-		if (CommonUtil.isServer()) return;
+		if (event.getSide().isServer()) return;
 		if (isShiftKeyDown) event.setCanceled(true);
 		enacesdPipe(event);
 		encasedCogWheel(event);

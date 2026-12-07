@@ -19,11 +19,6 @@ public enum CCGGuiTextures {
 	CCGGuiTextures() {
 		sprite = Mods.ccg.rl(name().toLowerCase(Locale.ROOT));
 	}
-	public @NotNull SlicedPanel panel() {
-		SlicedPanel panel = SlicedPanel.of(sprite);
-		if (panel == null) throw new IllegalStateException("Missing panel metadata for " + sprite);
-		return panel;
-	}
 	public void render(@NotNull GuiGraphics gui, int x, int y) {
 		gui.blitSprite(sprite, x, y, width(), height());
 	}

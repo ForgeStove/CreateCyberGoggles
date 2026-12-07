@@ -136,7 +136,7 @@ public abstract class AbstractItemGridRenderer implements TooltipRenderer {
 		PoseStack pose = gui.pose();
 		pose.pushPose();
 		pose.translate(x, y, 600F);
-		renderPanelBackground(gui, layout, r, g, b);
+		renderPanelBackground(gui, layout.width(), layout.height(), r, g, b);
 		for (var row = 0; row < rows; row++)
 			for (var col = 0; col < columns; col++) {
 				int itemX = layout.firstItemX() + col * layout.step();
@@ -157,25 +157,23 @@ public abstract class AbstractItemGridRenderer implements TooltipRenderer {
 			}
 		pose.popPose();
 	}
-	protected void renderPanelBackground(GuiGraphics gui, GridLayout layout, float r, float g, float b) {
+	protected void renderPanelBackground(GuiGraphics gui, int width, int height, float r, float g, float b) {
 		if (ClientUtil.mc.getResourceManager()
 			.getResource(CONTAINER_BACKGROUND)
 			.flatMap(Resource::knownPackInfo)
 			.filter(BuiltInPackSource.CORE_PACK_INFO::equals)
 			.isEmpty()) {
-			renderPanel(gui, layout.width(), layout.height());
+			renderPanel(gui, width, height);
 			return;
 		}
 		RenderSystem.setShaderColor(r, g, b, 1);
-		renderPanel(gui, layout.width(), layout.height());
+		renderPanel(gui, width, height);
 		RenderSystem.setShaderColor(1, 1, 1, 1);
 	}
 	protected GridLayout gridLayout(int columns, int rows) {
 		return new GridLayout(
 			columns * SlotUtil.SIZE + PAD * 2,
 			rows * SlotUtil.SIZE + PAD * 2,
-			columns,
-			rows,
 			PAD + 1,
 			PAD + 1,
 			SlotUtil.SIZE,
@@ -234,8 +232,6 @@ public abstract class AbstractItemGridRenderer implements TooltipRenderer {
 	protected record GridLayout(
 		int width,
 		int height,
-		int columns,
-		int rows,
 		int firstItemX,
 		int firstItemY,
 		int step,

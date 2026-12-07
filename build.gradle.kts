@@ -35,10 +35,10 @@ neoForge {
 			programArgument("--nogui")
 		}
 		configureEach {
-			logLevel.set(org.slf4j.event.Level.DEBUG)
+			logLevel.set(org.slf4j.event.Level.INFO)
 			systemProperty("terminal.jline", "true")
 			jvmArgument("-XX:+IgnoreUnrecognizedVMOptions")
-//			jvmArgument("-XX:+AllowEnhancedClassRedefinition")
+			jvmArgument("-XX:+AllowEnhancedClassRedefinition")
 			jvmArgument("-javaagent:${mixinAgent.files.first().toPath()}")
 			// jvmArgument("-XX:-OmitStackTraceInFastThrow") // uncomment when you get exceptions with null messages etc
 			// jvmArgument("-XX:+UnlockCommercialFeatures") // uncomment for profiling

@@ -8,6 +8,7 @@ import com.simibubi.create.CreateClient;
 import com.simibubi.create.content.schematics.SchematicItem;
 import com.simibubi.create.content.schematics.client.ClientSchematicLoader;
 import io.github.forgestove.create_cyber_goggles.compat.sable.SchematicSubLevelHelper;
+import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import io.github.forgestove.create_cyber_goggles.foundation.util.Mods;
 import net.createmod.catnip.animation.AnimationTickHolder;
 import net.createmod.catnip.levelWrappers.SchematicLevel;
@@ -36,7 +37,7 @@ public class SchematicImageUtil {
 	private static final Logger LOGGER = LogUtils.getLogger();
 	private static final Set<String> IMAGE_EXTENSIONS = Set.of("png", "jpg", "jpeg", "gif", "bmp", "webp");
 	public static StructureTemplate loadTemplateFromSchematicName(String schematicName) {
-		Minecraft client = Minecraft.getInstance();
+		Minecraft client = ClientUtil.mc;
 		String owner = Objects.requireNonNull(client.player).getGameProfile().getName();
 		ItemStack blueprint = AllItems.SCHEMATIC.asStack();
 		blueprint.set(AllDataComponents.SCHEMATIC_OWNER, owner);

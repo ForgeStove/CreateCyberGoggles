@@ -6,6 +6,7 @@ import io.github.forgestove.create_cyber_goggles.content.schematic.SchematicRend
 import io.github.forgestove.create_cyber_goggles.content.schematic.SchematicRenderSettings.Orientation;
 import io.github.forgestove.create_cyber_goggles.foundation.lang.CCGLang;
 import io.github.forgestove.create_cyber_goggles.foundation.lang.CCGLangBuilder;
+import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
@@ -65,7 +66,7 @@ public class SchematicExportController {
 	}
 	private void exportSchematicImage() {
 		SchematicImageUtil.getSchematicNameFromIndex(schematicIndex.getAsInt()).ifPresent(fileName -> {
-			Minecraft mc = Minecraft.getInstance();
+			Minecraft mc = ClientUtil.mc;
 			LocalPlayer player = mc.player;
 			if (player == null) return;
 			Builder settings = SchematicRenderSettings.builder()

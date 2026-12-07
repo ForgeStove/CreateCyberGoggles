@@ -12,6 +12,7 @@ import com.mojang.logging.LogUtils;
 import com.mojang.math.Axis;
 import com.simibubi.create.content.schematics.client.SchematicRenderer;
 import io.github.forgestove.create_cyber_goggles.content.schematic.SchematicRenderSettings.Orientation;
+import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import net.createmod.catnip.levelWrappers.SchematicLevel;
 import net.createmod.catnip.render.DefaultSuperRenderTypeBuffer;
 import net.createmod.catnip.render.SuperRenderTypeBuffer;
@@ -144,7 +145,7 @@ public class SchematicImageRenderer {
 		return renderCore(settings, scale, needW, needH, new Vector3f(centerX, centreY, centreZ));
 	}
 	private @NotNull NativeImage renderCore(SchematicRenderSettings settings, float scale, int needW, int needH, Vector3f centerPos) {
-		Minecraft mc = Minecraft.getInstance();
+		Minecraft mc = ClientUtil.mc;
 		int maxSupported = Math.min(MAX_FB_SIZE, RenderSystem.maxSupportedTextureSize());
 		if (needW > maxSupported || needH > maxSupported) {
 			float cap = (float) maxSupported / Math.max(needW, needH);
@@ -222,7 +223,7 @@ public class SchematicImageRenderer {
 	}
 	private void renderFluids(PoseStack poseStack, SuperRenderTypeBuffer buffers) {
 		if (fluidPositions.isEmpty()) return;
-		BlockRenderDispatcher dispatcher = Minecraft.getInstance().getBlockRenderer();
+		BlockRenderDispatcher dispatcher = ClientUtil.mc.getBlockRenderer();
 		Matrix4f pose = poseStack.last().pose();
 		Matrix3f normal = poseStack.last().normal();
 		for (BlockPos pos : fluidPositions) {

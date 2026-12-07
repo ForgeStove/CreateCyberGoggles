@@ -7,9 +7,9 @@ import com.simibubi.create.content.kinetics.simpleRelays.AbstractSimpleShaftBloc
 import dev.engine_room.flywheel.lib.model.baked.SinglePosVirtualBlockGetter;
 import io.github.forgestove.create_cyber_goggles.CCG;
 import io.github.forgestove.create_cyber_goggles.content.schematic.PoseAppliedVertexConsumer;
+import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import net.createmod.catnip.gui.element.GuiGameElement.GuiBlockEntityRenderBuilder;
 import net.createmod.catnip.impl.client.render.ColoringVertexConsumer;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource.BufferSource;
@@ -37,7 +37,7 @@ public abstract class GuiBlockEntityRenderBuilderMixin {
 	@SuppressWarnings("deprecation")
 	@Unique
 	private static void ccg$renderBlockEntity(BlockEntity blockEntity, BlockState state, PoseStack ms, BufferSource buffer) {
-		BlockEntityRenderer<BlockEntity> renderer = Minecraft.getInstance().getBlockEntityRenderDispatcher().getRenderer(blockEntity);
+		BlockEntityRenderer<BlockEntity> renderer = ClientUtil.mc.getBlockEntityRenderDispatcher().getRenderer(blockEntity);
 		if (renderer == null) return;
 		BlockState before = blockEntity.getBlockState();
 		blockEntity.setBlockState(state);
@@ -86,7 +86,7 @@ public abstract class GuiBlockEntityRenderBuilderMixin {
 		RenderSystem.enablePolygonOffset();
 		RenderSystem.polygonOffset(1.0F, 1.0F);
 		try {
-			Minecraft.getInstance().getBlockRenderer().renderLiquid(BlockPos.ZERO, level, consumer, state, fluid);
+			ClientUtil.mc.getBlockRenderer().renderLiquid(BlockPos.ZERO, level, consumer, state, fluid);
 			buffer.endBatch();
 		} finally {
 			RenderSystem.polygonOffset(0.0F, 0.0F);

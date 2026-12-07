@@ -7,7 +7,6 @@ import net.createmod.catnip.config.ui.ConfigAnnotations.RequiresRestart;
 import net.createmod.catnip.lang.FontHelper;
 import net.createmod.catnip.lang.FontHelper.Palette;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.neoforged.fml.config.ModConfigs;
 import net.neoforged.neoforge.common.ModConfigSpec;
@@ -71,7 +70,7 @@ public class CatnipConfigLocalization {
 				Palette.GRAY_AND_RED
 			));
 		var fullPath = modId + ":" + String.join(".", path);
-		var font = Minecraft.getInstance().font;
+		var font = ClientUtil.mc.font;
 		if (font.width(fullPath) > FontHelper.MAX_WIDTH_PER_LINE) {
 			var trimPos = 0;
 			while (trimPos < fullPath.length() && font.width("..." + fullPath.substring(trimPos)) > FontHelper.MAX_WIDTH_PER_LINE)

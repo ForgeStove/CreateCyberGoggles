@@ -2,7 +2,7 @@ package io.github.forgestove.create_cyber_goggles.content.schematic;
 import com.demonwav.mcdev.annotations.Translatable;
 import io.github.forgestove.create_cyber_goggles.CCG;
 import io.github.forgestove.create_cyber_goggles.foundation.lang.CCGLang;
-import net.minecraft.client.Minecraft;
+import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
@@ -66,7 +66,7 @@ public enum ImageActionProgress {
 	public static void onClientTick(Post ignoredEvent) {
 		ProgressState state = PROGRESS_STATE.get();
 		ImageActionProgress progress = state.progress;
-		Player player = Minecraft.getInstance().player;
+		Player player = ClientUtil.mc.player;
 		if (progress == INACTIVE) return;
 		if (progress.type != Type.INTERMEDIATE && now() >= state.clearAt) {
 			PROGRESS_STATE.compareAndSet(state, INACTIVE_STATE);

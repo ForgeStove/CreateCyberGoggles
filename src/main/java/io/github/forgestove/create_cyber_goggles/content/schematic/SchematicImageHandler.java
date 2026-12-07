@@ -3,6 +3,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.logging.LogUtils;
 import io.github.forgestove.create_cyber_goggles.content.schematic.SchematicRenderSettings.Builder;
 import io.github.forgestove.create_cyber_goggles.foundation.lang.CCGLang;
+import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import net.createmod.catnip.levelWrappers.SchematicLevel;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -60,7 +61,7 @@ public class SchematicImageHandler {
 		this.schematicName = schematicName;
 		this.source = source;
 		this.settingsBuilder = settingsBuilder;
-		level = Minecraft.getInstance().level;
+		level = ClientUtil.mc.level;
 		if (level == null) throw new IllegalStateException("Cannot construct schematic image handler without a loaded level.");
 		schematicLevel = new SchematicLevel(BlockPos.ZERO, level);
 	}
@@ -68,7 +69,7 @@ public class SchematicImageHandler {
 		return e instanceof CompletionException && e.getCause() != null ? e.getCause() : e;
 	}
 	public void export() {
-		Minecraft client = Minecraft.getInstance();
+		Minecraft client = ClientUtil.mc;
 		renderAndDownsample().thenApplyAsync(imageByteArray -> processExport(imageByteArray, client), PIPELINE)
 			.whenComplete((file, e) -> onExportFinish(file, e, client));
 	}
@@ -83,7 +84,7 @@ public class SchematicImageHandler {
 		SchematicRenderSettings settings = settingsBuilder.build();
 		int ssaa = settings.antialiasingFactor();
 		ImageActionProgress.start(schematicName);
-		Minecraft client = Minecraft.getInstance();
+		Minecraft client = ClientUtil.mc;
 		return CompletableFuture.supplyAsync(renderSupplier, PIPELINE)
 			.thenCompose(renderer -> SchematicImageUtil.onRenderThread(() -> render(renderer)))
 			.thenApplyAsync(image -> ssaa == 1 ? image : SchematicImageRenderer.downsample(image, ssaa), PIPELINE)

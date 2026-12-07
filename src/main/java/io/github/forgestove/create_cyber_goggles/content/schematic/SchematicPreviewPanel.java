@@ -11,6 +11,7 @@ import com.simibubi.create.foundation.blockEntity.IMultiBlockEntityContainer;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import io.github.forgestove.create_cyber_goggles.CCG;
 import io.github.forgestove.create_cyber_goggles.foundation.lang.CCGLang;
+import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import net.createmod.catnip.gui.UIRenderHelper;
 import net.createmod.catnip.levelWrappers.SchematicLevel;
 import net.createmod.catnip.render.DefaultSuperRenderTypeBuffer;
@@ -119,7 +120,7 @@ public class SchematicPreviewPanel {
 		graphics.fill(x, y + h - BORDER, x + w, y + h, FRAME_COLOR);
 		graphics.fill(x, y, x + BORDER, y + h, FRAME_COLOR);
 		graphics.fill(x + w - BORDER, y, x + w, y + h, FRAME_COLOR);
-		Minecraft mc = Minecraft.getInstance();
+		Minecraft mc = ClientUtil.mc;
 		if (state == State.OK && renderer != null && schematicLevel != null) renderPreview(graphics, innerX, innerY, innerW, innerH);
 		else drawCenteredStatus(graphics, mc, innerX, innerY, innerW, innerH);
 	}
@@ -179,7 +180,7 @@ public class SchematicPreviewPanel {
 		graphics.drawString(mc.font, text, x + (w - mc.font.width(text)) / 2, y + h / 2 - 4, 0xFFFFFFFF);
 	}
 	private void build(String fileName) {
-		Minecraft mc = Minecraft.getInstance();
+		Minecraft mc = ClientUtil.mc;
 		Level level = mc.level;
 		if (level == null || mc.player == null) {
 			state = State.FAILED;

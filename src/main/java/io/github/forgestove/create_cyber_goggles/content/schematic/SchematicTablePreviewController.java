@@ -1,6 +1,7 @@
 package io.github.forgestove.create_cyber_goggles.content.schematic;
 import com.mojang.blaze3d.platform.Window;
 import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.Rect2i;
@@ -35,7 +36,7 @@ public class SchematicTablePreviewController {
 			area = null;
 			return;
 		}
-		Window window = Minecraft.getInstance().getWindow();
+		Window window = ClientUtil.mc.getWindow();
 		int screenWidth = window.getGuiScaledWidth();
 		int screenHeight = window.getGuiScaledHeight();
 		int panelWidth = Math.clamp(screenWidth - SCREEN_MARGIN * 2, 1, CCG.config.schematic.preview.sidePanelWidth);
@@ -68,7 +69,7 @@ public class SchematicTablePreviewController {
 	public void render(GuiGraphics graphics, int mouseX, int mouseY) {
 		if (area == null) return;
 		SchematicImageUtil.getSchematicNameFromIndex(schematicIndex.getAsInt()).ifPresent(panel::setSelected);
-		Minecraft mc = Minecraft.getInstance();
+		Minecraft mc = ClientUtil.mc;
 		boolean leftDown = GLFW.glfwGetMouseButton(mc.getWindow().getWindow(), GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS;
 		panel.updateMouse(mouseX, mouseY, leftDown);
 		panel.render(graphics, area.getX(), area.getY(), area.getWidth(), area.getHeight());

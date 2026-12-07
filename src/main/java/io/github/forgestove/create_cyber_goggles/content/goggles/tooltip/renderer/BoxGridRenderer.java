@@ -1,22 +1,17 @@
 package io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.renderer;
+import io.github.forgestove.create_cyber_goggles.foundation.gui.BoxGrid;
 import io.github.forgestove.create_cyber_goggles.foundation.gui.CCGGuiTextures;
 import net.minecraft.client.gui.GuiGraphics;
 public abstract class BoxGridRenderer extends AbstractItemGridRenderer {
-	protected static final int COLUMNS = 3;
-	private static final int MAX_ROWS = 3;
-	private static final int PANEL_WIDTH = 74;
-	private static final int PANEL_HEIGHT = 66;
-	private static final int CELL_X = 12;
-	private static final int CELL_Y = 5;
-	private static final int CELL_STEP = 17;
+	protected static final int MAX_COLUMNS = BoxGrid.MAX_COLUMNS;
 	@Override
 	protected GridLayout gridLayout(int columns, int rows) {
 		return new GridLayout(
-			PANEL_WIDTH - (COLUMNS - columns) * CELL_STEP,
-			PANEL_HEIGHT - (MAX_ROWS - rows) * CELL_STEP,
-			CELL_X,
-			CELL_Y,
-			CELL_STEP,
+			BoxGrid.width(columns),
+			BoxGrid.height(rows),
+			BoxGrid.CELL_X,
+			BoxGrid.CELL_Y,
+			BoxGrid.CELL_STEP,
 			false
 		);
 	}

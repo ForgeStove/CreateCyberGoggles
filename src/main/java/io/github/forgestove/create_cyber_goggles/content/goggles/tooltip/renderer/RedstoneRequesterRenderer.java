@@ -42,7 +42,7 @@ public class RedstoneRequesterRenderer extends BoxGridRenderer {
 		if (encodedRequest.isEmpty()) return null;
 		var items = new ArrayList<ItemStack>();
 		encodedRequest.stacks().forEach(bigStack -> items.add(bigStack.stack.copyWithCount(bigStack.count)));
-		if (!items.isEmpty()) return new OverlayData(items, COLUMNS);
+		if (!items.isEmpty()) return new OverlayData(items, MAX_COLUMNS);
 		return null;
 	}
 }

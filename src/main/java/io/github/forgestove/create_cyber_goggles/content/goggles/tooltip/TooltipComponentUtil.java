@@ -85,7 +85,12 @@ public class TooltipComponentUtil {
 		MarkerResult<ItemListTooltipComponent> itemList = removeMarker(line, ITEM_LIST_MAP);
 		if (itemList != null) return buildSplit(
 			line,
-			new ItemListTooltipComponent(itemList.data().items(), itemList.indent(), itemList.data().maxColumns()),
+			new ItemListTooltipComponent(
+				itemList.data().items(),
+				itemList.indent(),
+				itemList.data().maxColumns(),
+				itemList.data().box()
+			),
 			itemList.marker()
 		);
 		MarkerResult<FluidEntryTooltipComponent> fluid = removeMarker(line, FLUID_ENTRY_MAP);

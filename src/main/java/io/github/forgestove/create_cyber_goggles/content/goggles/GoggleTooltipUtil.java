@@ -360,7 +360,7 @@ public class GoggleTooltipUtil {
 		var stacks = new ArrayList<ItemStack>();
 		bigStacks.forEach(bigStack -> stacks.add(bigStack.stack.copyWithCount(bigStack.count)));
 		CCGLang.of().translate("tooltip.content").forGoggles(tooltip);
-		CCGLang.of().itemList(stacks, stacks.size() > 9 ? 9 : 3).forGoggles(tooltip);
+		CCGLang.of().boxItemList(stacks).forGoggles(tooltip);
 		return true;
 	}
 	public static boolean basin(List<Component> tooltip, BasinBlockEntity be) {

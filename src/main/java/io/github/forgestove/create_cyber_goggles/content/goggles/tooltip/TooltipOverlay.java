@@ -196,8 +196,8 @@ public class TooltipOverlay {
 					components.add(new ClientItemEntryTooltipComponent(new ItemEntryTooltipComponent(stack, indent, label)));
 				case ItemRowTooltipComponent(var stack, var indent, var left, var right) ->
 					components.add(new ClientItemRowTooltipComponent(new ItemRowTooltipComponent(stack, indent, left, right)));
-				case ItemListTooltipComponent(var items, var indent, var maxColumns) ->
-					components.add(new ClientItemListTooltipComponent(new ItemListTooltipComponent(items, indent, maxColumns)));
+				case ItemListTooltipComponent(var items, var indent, var maxColumns, var box) ->
+					components.add(new ClientItemListTooltipComponent(new ItemListTooltipComponent(items, indent, maxColumns, box)));
 				case FluidListTooltipComponent(var fluids, var indent, var maxColumns) ->
 					components.add(new ClientFluidListTooltipComponent(new FluidListTooltipComponent(fluids, indent, maxColumns)));
 				case SchematicPreviewTooltip preview -> components.add(new ClientSchematicPreviewTooltipComponent(preview));

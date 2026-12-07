@@ -7,6 +7,7 @@ import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.compone
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientItemEntryTooltipComponent.ItemEntryTooltipComponent;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientItemListTooltipComponent.ItemListTooltipComponent;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientItemRowTooltipComponent.ItemRowTooltipComponent;
+import io.github.forgestove.create_cyber_goggles.foundation.gui.BoxGrid;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import joptsimple.internal.Strings;
 import net.createmod.catnip.lang.LangNumberFormat;
@@ -216,9 +217,15 @@ public class CCGLangBuilder {
 		return add(marker);
 	}
 	public CCGLangBuilder itemList(List<ItemStack> items, int maxColumns) {
+		return itemList(items, maxColumns, false);
+	}
+	public CCGLangBuilder boxItemList(List<ItemStack> items) {
+		return itemList(items, BoxGrid.MAX_COLUMNS, true);
+	}
+	private CCGLangBuilder itemList(List<ItemStack> items, int maxColumns, boolean box) {
 		MutableComponent marker = Component.empty();
 		List<ItemStack> copied = items.stream().map(ItemStack::copy).toList();
-		TooltipComponentUtil.ITEM_LIST_MAP.put(marker, new ItemListTooltipComponent(copied, 0, maxColumns));
+		TooltipComponentUtil.ITEM_LIST_MAP.put(marker, new ItemListTooltipComponent(copied, 0, maxColumns, box));
 		return add(marker);
 	}
 	public CCGLangBuilder fluidEntry(FluidStack fluid, int capacityMb) {

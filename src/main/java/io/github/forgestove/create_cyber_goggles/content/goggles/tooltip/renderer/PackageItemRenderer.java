@@ -26,6 +26,6 @@ public class PackageItemRenderer extends BoxGridRenderer {
 			int amount = PackageTankHelper.getCFLTankAmount(itemstack);
 			items.add(amount > 0 ? itemstack.copyWithCount(amount) : itemstack);
 		}
-		return items.isEmpty() ? null : new OverlayData(items, COLUMNS);
+		return items.isEmpty() ? null : new OverlayData(items, MAX_COLUMNS);
 	}
 }

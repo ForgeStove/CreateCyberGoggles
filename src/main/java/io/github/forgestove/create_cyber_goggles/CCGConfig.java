@@ -132,7 +132,7 @@ public class CCGConfig {
 	}
 	public static class Aeronautics {
 		public boolean navigationDistance = true;
-		public boolean alwaysShowMass = true;
+		public boolean alwaysShowMass = false;
 		public boolean alwaysShowFriction = false;
 		public boolean liftLimitOfHandleRange = false;
 		public boolean customHandleMoveSublevelKey = false;

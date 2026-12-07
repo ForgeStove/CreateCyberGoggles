@@ -17,9 +17,8 @@ public abstract class ValueSettingsInputHandlerMixin {
 		at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;is(Lnet/minecraft/tags/TagKey;)Z")
 	)
 	private static boolean tick(ItemStack instance, TagKey<Item> tag, Operation<Boolean> original) {
-		return CommonUtil.isServer()
-			? original.call(instance, tag)
-			: CCG.config.misc.wrench.alwaysShowScrollValue || original.call(instance, tag);
+		if (CommonUtil.isServer()) return original.call(instance, tag);
+		return CCG.config.misc.wrench.alwaysShowScrollValue || original.call(instance, tag);
 	}
 	@WrapOperation(
 		method = "onBlockActivated", at = @At(
@@ -27,6 +26,7 @@ public abstract class ValueSettingsInputHandlerMixin {
 	)
 	)
 	private static boolean tick(ValueSettingsBehaviour instance, Operation<Boolean> original) {
-		return CommonUtil.isServer() ? original.call(instance) : CCG.config.misc.wrench.alwaysShowScrollValue || original.call(instance);
+		if (CommonUtil.isServer()) return original.call(instance);
+		return CCG.config.misc.wrench.alwaysShowScrollValue || original.call(instance);
 	}
 }

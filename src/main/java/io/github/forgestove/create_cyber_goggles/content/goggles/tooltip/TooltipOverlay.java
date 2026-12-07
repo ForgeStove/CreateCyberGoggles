@@ -254,7 +254,7 @@ public class TooltipOverlay {
 			component.renderImage(ClientUtil.mc.font, tooltipX, textY, gui);
 			textY += component.getHeight() + (i == 0 ? 2 : 0);
 		}
-		if (!itemStack.isEmpty()) OverlayManager.upperBottom = Math.max(OverlayManager.upperBottom, tooltipY + tooltipHeight);
+		if (!itemStack.isEmpty()) OverlayLayoutManager.INSTANCE.reserve(tooltipX, tooltipY, tooltipWidth, tooltipHeight);
 		pose.popPose();
 	}
 }

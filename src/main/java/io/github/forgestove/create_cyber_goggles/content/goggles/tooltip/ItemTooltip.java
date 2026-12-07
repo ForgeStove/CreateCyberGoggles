@@ -1,7 +1,5 @@
 package io.github.forgestove.create_cyber_goggles.content.goggles.tooltip;
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.datafixers.util.Either;
-import com.mojang.logging.LogUtils;
 import com.simibubi.create.AllDataComponents;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.content.equipment.armor.BacktankItem;
@@ -17,13 +15,12 @@ import com.simibubi.create.content.logistics.depot.DepotBehaviour;
 import com.simibubi.create.content.logistics.depot.DepotBlockEntity;
 import io.github.forgestove.create_cyber_goggles.CCG;
 import io.github.forgestove.create_cyber_goggles.CCGConfig.Schematic.Preview;
-import io.github.forgestove.create_cyber_goggles.api.AutoTooltipRenderer;
-import io.github.forgestove.create_cyber_goggles.api.TooltipRenderer;
 import io.github.forgestove.create_cyber_goggles.compat.simulated.NavigationDistanceHelper;
 import io.github.forgestove.create_cyber_goggles.content.goggles.FanProcessingTracker;
 import io.github.forgestove.create_cyber_goggles.content.goggles.FanProcessingTracker.ProcessingInfo;
 import io.github.forgestove.create_cyber_goggles.content.goggles.GoggleTooltipUtil;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.TooltipComponentUtil.MarkerSplit;
+import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.TooltipRendererDispatcher.Session;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientFluidEntryTooltipComponent;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientFluidEntryTooltipComponent.FluidEntryTooltipComponent;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientSchematicPreviewTooltipComponent.SchematicPreviewTooltip;
@@ -35,7 +32,6 @@ import io.github.forgestove.create_cyber_goggles.foundation.util.Mods;
 import io.github.forgestove.create_cyber_goggles.mixin.accessor.DepotBehaviourAccessor;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
@@ -47,7 +43,6 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.client.event.RenderTooltipEvent.GatherComponents;
 import net.neoforged.neoforge.client.event.RenderTooltipEvent.Pre;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
@@ -55,31 +50,15 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidUtil;
 import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 import org.joml.Vector2ic;
-import org.slf4j.Logger;
 
 import java.util.ArrayList;
 import java.util.List;
 public class ItemTooltip {
-	public final static List<TooltipRenderer> OVERLAY_RENDERERS = new ArrayList<>();
-	private static final Logger LOGGER = LogUtils.getLogger();
 	private static final int PREVIEW_MIN_SIZE = 48;
 	private static final int PREVIEW_EDGE_PADDING = 16;
 	private static final int PREVIEW_TEXT_HEIGHT = 48;
 	private static final int PREVIEW_TOOLTIP_INDEX = 1;
-	static {
-		String annoName = AutoTooltipRenderer.class.getName();
-		ModList.get().getAllScanData().forEach(scanData -> scanData.getAnnotations().forEach(annoData -> {
-			if (annoName.equals(annoData.annotationType().getClassName())) try {
-				Class<?> clazz = Class.forName(annoData.memberName());
-				if (TooltipRenderer.class.isAssignableFrom(clazz))
-					OVERLAY_RENDERERS.add((TooltipRenderer) clazz.getDeclaredConstructor().newInstance());
-			} catch (Exception e) {
-				LOGGER.error("Failed to load tooltip renderer: {}", annoData.memberName(), e);
-			}
-		}));
-	}
 	public static void itemTooltip(@NotNull ItemTooltipEvent event) {
 		if (!CCG.config.tooltip.extraItemTooltip) return;
 		if (ClientUtil.shouldSuppressInfo()) return;
@@ -238,59 +217,36 @@ public class ItemTooltip {
 	}
 	public static void renderTooltipPre(@NotNull Pre event) {
 		if (!CCG.config.tooltip.extraItemTooltip) return;
-		ItemStack stack = event.getItemStack();
-		TooltipRenderer renderer = findRenderer(stack);
-		if (renderer == null) return;
-		renderer.begin(stack);
-		try {
-			renderOverlay(event, stack, renderer);
-		} finally {
-			renderer.end();
-		}
-	}
-	private static void renderOverlay(@NotNull Pre event, ItemStack stack, TooltipRenderer renderer) {
-		if (!renderer.canRender(stack)) return;
-		Font font = event.getFont();
 		List<ClientTooltipComponent> components = event.getComponents();
 		if (components.isEmpty()) return;
-		int tooltipWidth = 0, tooltipHeight = 0;
-		for (ClientTooltipComponent component : components) {
-			tooltipWidth = Math.max(tooltipWidth, component.getWidth(font));
-			tooltipHeight += component.getHeight();
-		}
-		int overlayWidth = renderer.width(stack);
-		int overlayHeight = renderer.height(stack);
-		ClientTooltipPositioner positioner = event.getTooltipPositioner();
-		int screenWidth = event.getScreenWidth();
-		int screenHeight = event.getScreenHeight();
-		Vector2ic pos = positioner.positionTooltip(screenWidth, screenHeight, event.getX(), event.getY(), tooltipWidth, tooltipHeight);
-		int minTop = overlayHeight + 6;
-		if (pos.y() < minTop) {
-			int low = event.getY();
-			int high = screenHeight;
-			while (low < high) {
-				int mid = low + high >>> 1;
-				Vector2ic test = positioner.positionTooltip(screenWidth, screenHeight, event.getX(), mid, tooltipWidth, tooltipHeight);
-				if (test.y() >= minTop) high = mid;
-				else low = mid + 1;
+		try (Session session = TooltipRendererDispatcher.open(event.getItemStack())) {
+			if (session == null) return;
+			Font font = event.getFont();
+			int tooltipWidth = 0, tooltipHeight = 0;
+			for (ClientTooltipComponent component : components) {
+				tooltipWidth = Math.max(tooltipWidth, component.getWidth(font));
+				tooltipHeight += component.getHeight();
 			}
-			if (low > event.getY()) {
-				event.setY(low);
-				pos = positioner.positionTooltip(screenWidth, screenHeight, event.getX(), low, tooltipWidth, tooltipHeight);
+			ClientTooltipPositioner positioner = event.getTooltipPositioner();
+			int screenWidth = event.getScreenWidth();
+			int screenHeight = event.getScreenHeight();
+			Vector2ic pos = positioner.positionTooltip(screenWidth, screenHeight, event.getX(), event.getY(), tooltipWidth, tooltipHeight);
+			int minTop = session.height() + 6;
+			if (pos.y() < minTop) {
+				int low = event.getY();
+				int high = screenHeight;
+				while (low < high) {
+					int mid = low + high >>> 1;
+					Vector2ic test = positioner.positionTooltip(screenWidth, screenHeight, event.getX(), mid, tooltipWidth, tooltipHeight);
+					if (test.y() >= minTop) high = mid;
+					else low = mid + 1;
+				}
+				if (low > event.getY()) {
+					event.setY(low);
+					pos = positioner.positionTooltip(screenWidth, screenHeight, event.getX(), low, tooltipWidth, tooltipHeight);
+				}
 			}
+			session.renderAbove(event.getGraphics(), pos.x(), pos.y());
 		}
-		int overlayX = Mth.clamp(pos.x(), 0, Math.max(0, screenWidth - overlayWidth));
-		int overlayY = Mth.clamp(pos.y() - overlayHeight - 6, 0, Math.max(0, screenHeight - overlayHeight));
-		GuiGraphics gui = event.getGraphics();
-		PoseStack pose = gui.pose();
-		pose.pushPose();
-		renderer.render(gui, stack, overlayX - 4, overlayY);
-		// 登记已渲染区域，供后渲染的 GoggleOverlay 避让
-		OverlayManager.upperBottom = Math.max(OverlayManager.upperBottom, overlayY + overlayHeight);
-		pose.popPose();
-	}
-	public static @Nullable TooltipRenderer findRenderer(@NotNull ItemStack stack) {
-		for (TooltipRenderer renderer : OVERLAY_RENDERERS) if (renderer.supports(stack)) return renderer;
-		return null;
 	}
 }

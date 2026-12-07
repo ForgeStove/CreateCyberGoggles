@@ -8,7 +8,8 @@ import com.simibubi.create.api.equipment.goggles.IProxyHoveringInformation;
 import com.simibubi.create.content.equipment.goggles.GoggleOverlayRenderer;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 import io.github.forgestove.create_cyber_goggles.CCG;
-import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.OverlayManager;
+import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.OverlayLayout.RenderSnapshot;
+import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.OverlayLayoutManager;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.TooltipComponentUtil;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.TooltipOverlay;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
@@ -52,10 +53,11 @@ public abstract class GoggleOverlayRendererMixin {
 	private static void renderOverlay(CallbackInfo ci) {
 		ccg$renderedLast = ccg$rendered;
 		ccg$rendered = false;
-		OverlayManager.clearFrame();
+		RenderSnapshot snapshot = OverlayLayoutManager.INSTANCE.beginRender();
 		Window window = ClientUtil.mc.getWindow();
 		int goggleY = window.getGuiScaledHeight() / 2 + AllConfigs.client().overlayOffsetY.get();
-		ccg$Offset = OverlayManager.prevUpperBottom > 0 ? Math.max(0, OverlayManager.prevUpperBottom + 22 - goggleY) : 0;
+		int prevBottom = snapshot.bounds().bottom();
+		ccg$Offset = prevBottom > 0 ? Math.max(0, prevBottom + 22 - goggleY) : 0;
 		if (!CCG.config.goggles.disableInScreenGoggles || ClientUtil.isInGame()) return;
 		ci.cancel();
 	}

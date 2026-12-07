@@ -31,15 +31,20 @@ public class TableClothUtil {
 			resultX += 21;
 		}
 	}
+	public static int getIndex(int size, Index indexable) {
+		int index = indexable.ccg$getIndex() - scrollDeltaY;
+		scrollDeltaY = 0;
+		if (size <= 0) {
+			indexable.ccg$setIndex(0);
+			return 0;
+		}
+		index = Math.floorMod(index, size);
+		indexable.ccg$setIndex(index);
+		return index;
+	}
 	public static Integer getIndex(List<ItemStack> items, TableClothBlockEntity tcbe) {
 		if (!(tcbe instanceof Index i)) return null;
-		int index = i.ccg$getIndex() - scrollDeltaY;
-		scrollDeltaY = 0;
-		int size = items.size();
-		if (index < 0) index = size - 1;
-		else if (index >= size) index = 0;
-		i.ccg$setIndex(index);
-		return index;
+		return getIndex(items.size(), i);
 	}
 	public static void tableOverlay(GuiGraphics gui) {
 		TableClothBlockEntity tcbe = ClientUtil.getBlockEntity(TableClothBlockEntity.class);

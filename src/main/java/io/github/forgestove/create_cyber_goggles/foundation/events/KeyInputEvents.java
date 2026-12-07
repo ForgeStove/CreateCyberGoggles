@@ -4,6 +4,7 @@ import com.simibubi.create.content.equipment.clipboard.ClipboardBlockItem;
 import com.simibubi.create.content.equipment.clipboard.ClipboardContent;
 import com.simibubi.create.content.equipment.clipboard.ClipboardEntry;
 import com.simibubi.create.content.logistics.tableCloth.TableClothBlockEntity;
+import com.simibubi.create.content.logistics.tunnel.BrassTunnelBlockEntity;
 import io.github.forgestove.create_cyber_goggles.CCG;
 import io.github.forgestove.create_cyber_goggles.api.FilterPreview;
 import io.github.forgestove.create_cyber_goggles.content.goggles.TableClothUtil;
@@ -46,12 +47,23 @@ public class KeyInputEvents {
 		tryScrollClipboardPage(event);
 	}
 	private static void clothStore(MouseScrollingEvent event) {
-		if (!CCG.config.goggles.betterStoreInfo) return;
 		if (!CCGKey.toggleItemOverlay.isDown()) return;
-		TableClothBlockEntity tcbe = ClientUtil.getBlockEntity(TableClothBlockEntity.class);
-		if (tcbe == null) return;
-		if (TableClothUtil.getItems(tcbe).size() <= 1) return;
 		if (ClientUtil.hasActivedValueBox()) return;
+		if (CCG.config.goggles.betterStoreInfo) {
+			TableClothBlockEntity tcbe = ClientUtil.getBlockEntity(TableClothBlockEntity.class);
+			if (tcbe != null && TableClothUtil.getItems(tcbe).size() > 1) {
+				TableClothUtil.scrollDeltaY = (int) event.getScrollDeltaY();
+				event.setCanceled(true);
+				return;
+			}
+		}
+		if (!CCG.config.tooltip.brassTunnel) return;
+		if (!CCG.config.overlay.renderItemOverlay || !CCG.config.goggles.gameMode.enableGoggles) return;
+		if (ClientUtil.shouldSuppressInfo()) return;
+		BrassTunnelBlockEntity tunnel = ClientUtil.getBlockEntity(BrassTunnelBlockEntity.class);
+		if (tunnel == null) return;
+		List<ItemStack> stacks = tunnel.grabAllStacksOfGroup(true);
+		if (stacks == null || stacks.size() <= 1) return;
 		TableClothUtil.scrollDeltaY = (int) event.getScrollDeltaY();
 		event.setCanceled(true);
 	}

@@ -4,11 +4,12 @@ import com.simibubi.create.content.equipment.clipboard.ClipboardBlockItem;
 import com.simibubi.create.content.equipment.clipboard.ClipboardContent;
 import com.simibubi.create.content.equipment.clipboard.ClipboardEntry;
 import com.simibubi.create.content.logistics.tableCloth.TableClothBlockEntity;
-import com.simibubi.create.content.logistics.tunnel.BrassTunnelBlockEntity;
 import io.github.forgestove.create_cyber_goggles.CCG;
 import io.github.forgestove.create_cyber_goggles.api.FilterPreview;
 import io.github.forgestove.create_cyber_goggles.content.goggles.TableClothUtil;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
+import io.github.forgestove.create_cyber_goggles.foundation.util.ScrollIndex;
+import io.github.forgestove.create_cyber_goggles.foundation.util.ScrollableIndex;
 import io.github.forgestove.flexconfig.api.client.FlexConfigScreenFactory;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -51,20 +52,23 @@ public class KeyInputEvents {
 		if (ClientUtil.hasActivedValueBox()) return;
 		if (CCG.config.goggles.betterStoreInfo) {
 			TableClothBlockEntity tcbe = ClientUtil.getBlockEntity(TableClothBlockEntity.class);
-			if (tcbe != null && TableClothUtil.getItems(tcbe).size() > 1) {
-				TableClothUtil.scrollDeltaY = (int) event.getScrollDeltaY();
+			double delta = event.getScrollDeltaY();
+			if (tcbe != null && TableClothUtil.getItems(tcbe).size() > 1 && delta != 0) {
+				ScrollIndex.add(delta);
 				event.setCanceled(true);
 				return;
 			}
 		}
-		if (!CCG.config.tooltip.brassTunnel) return;
 		if (!CCG.config.overlay.renderItemOverlay || !CCG.config.goggles.gameMode.enableGoggles) return;
 		if (ClientUtil.shouldSuppressInfo()) return;
-		BrassTunnelBlockEntity tunnel = ClientUtil.getBlockEntity(BrassTunnelBlockEntity.class);
-		if (tunnel == null) return;
-		List<ItemStack> stacks = tunnel.grabAllStacksOfGroup(true);
-		if (stacks == null || stacks.size() <= 1) return;
-		TableClothUtil.scrollDeltaY = (int) event.getScrollDeltaY();
+		Object target = ClientUtil.getBlockEntity();
+		if (target == null) target = ClientUtil.getEntity();
+		if (!(target instanceof ScrollableIndex scrollable)) return;
+		List<ItemStack> items = scrollable.ccg$getScrollItems();
+		if (items.size() <= 1) return;
+		double delta = event.getScrollDeltaY();
+		if (delta == 0) return;
+		ScrollIndex.add(delta);
 		event.setCanceled(true);
 	}
 	private static void tryScrollClipboardPage(MouseScrollingEvent event) {

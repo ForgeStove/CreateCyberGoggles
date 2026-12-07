@@ -14,6 +14,7 @@ import com.simibubi.create.content.kinetics.deployer.DeployerBlockEntity;
 import com.simibubi.create.content.kinetics.fan.EncasedFanBlockEntity;
 import com.simibubi.create.content.kinetics.fan.NozzleBlockEntity;
 import com.simibubi.create.content.kinetics.millstone.MillstoneBlockEntity;
+import com.simibubi.create.content.kinetics.saw.SawBlockEntity;
 import com.simibubi.create.content.logistics.chute.ChuteBlockEntity;
 import com.simibubi.create.content.logistics.depot.DepotBlockEntity;
 import com.simibubi.create.content.logistics.redstoneRequester.RedstoneRequesterBlockEntity;
@@ -78,6 +79,8 @@ public class CCGGoggleEntries {
 			GoggleTooltipUtil::deployer
 		);
 		GoggleTooltip.register(KineticBlockEntity.class, Mods.ccg.rl("kinetic"), GoggleTooltipUtil::kinetic);
+		GoggleTooltip.registerNative(SawBlockEntity.class);
+		GoggleTooltip.registerAfter(SawBlockEntity.class, GoggleTooltip.NATIVE, Mods.ccg.rl("saw"), GoggleTooltipUtil::saw);
 		Mods.create_enchantment_industry.executeIfInstalled(CEIGoggleEntries::register);
 	}
 }

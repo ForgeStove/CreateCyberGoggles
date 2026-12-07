@@ -4,6 +4,7 @@ import com.simibubi.create.content.logistics.tableCloth.TableClothBlockEntity;
 import com.simibubi.create.foundation.gui.AllGuiTextures;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import io.github.forgestove.create_cyber_goggles.foundation.util.Index;
+import io.github.forgestove.create_cyber_goggles.foundation.util.ScrollIndex;
 import net.createmod.catnip.gui.element.GuiGameElement;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil;
@@ -12,7 +13,6 @@ import net.minecraft.world.item.Items;
 
 import java.util.List;
 public class TableClothUtil {
-	public static int scrollDeltaY;
 	public static void clothStoreOverlay(GuiGraphics gui, int x, int y, List<ItemStack> items) {
 		TableClothBlockEntity tcbe = ClientUtil.getBlockEntity(TableClothBlockEntity.class);
 		if (tcbe == null) return;
@@ -31,20 +31,9 @@ public class TableClothUtil {
 			resultX += 21;
 		}
 	}
-	public static int getIndex(int size, Index indexable) {
-		int index = indexable.ccg$getIndex() - scrollDeltaY;
-		scrollDeltaY = 0;
-		if (size <= 0) {
-			indexable.ccg$setIndex(0);
-			return 0;
-		}
-		index = Math.floorMod(index, size);
-		indexable.ccg$setIndex(index);
-		return index;
-	}
 	public static Integer getIndex(List<ItemStack> items, TableClothBlockEntity tcbe) {
 		if (!(tcbe instanceof Index i)) return null;
-		return getIndex(items.size(), i);
+		return ScrollIndex.update(i, items.size());
 	}
 	public static void tableOverlay(GuiGraphics gui) {
 		TableClothBlockEntity tcbe = ClientUtil.getBlockEntity(TableClothBlockEntity.class);

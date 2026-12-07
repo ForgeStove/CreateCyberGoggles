@@ -4,8 +4,7 @@ import com.simibubi.create.content.logistics.tunnel.BrassTunnelBlockEntity;
 import io.github.forgestove.create_cyber_goggles.CCG;
 import io.github.forgestove.create_cyber_goggles.api.GoggleTooltip;
 import io.github.forgestove.create_cyber_goggles.api.ItemRenderable;
-import io.github.forgestove.create_cyber_goggles.content.goggles.TableClothUtil;
-import io.github.forgestove.create_cyber_goggles.foundation.util.Index;
+import io.github.forgestove.create_cyber_goggles.foundation.util.ScrollableIndex;
 import io.github.forgestove.create_cyber_goggles.foundation.util.Self;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -17,14 +16,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.List;
 @Mixin(BrassTunnelBlockEntity.class)
-public abstract class BrassTunnelBlockEntityMixin implements IHaveGoggleInformation, ItemRenderable, Index, Self<BrassTunnelBlockEntity> {
+public abstract class BrassTunnelBlockEntityMixin implements IHaveGoggleInformation, ItemRenderable, ScrollableIndex, Self<BrassTunnelBlockEntity> {
 	@Unique public int ccg$index;
 	@Override
 	public ItemStack ccg$getItemStack() {
-		if (!CCG.config.tooltip.brassTunnel) return null;
+		return ccg$getSelectedItem();
+	}
+	@Override
+	public List<ItemStack> ccg$getScrollItems() {
+		if (!CCG.config.tooltip.brassTunnel) return List.of();
 		List<ItemStack> stacks = thiz().grabAllStacksOfGroup(true);
-		if (stacks == null || stacks.isEmpty()) return null;
-		return stacks.get(TableClothUtil.getIndex(stacks.size(), this));
+		return stacks == null ? List.of() : stacks;
 	}
 	@Override
 	public int ccg$getIndex() {

@@ -18,7 +18,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-// TODO 对逻辑服务端完全禁用所有 Mixin
 public class CCGMixinPlugin implements IMixinConfigPlugin {
 	private static final Logger LOGGER = LogUtils.getLogger();
 	private static final String DESCRIPTOR = Type.getDescriptor(MixinCondition.class);

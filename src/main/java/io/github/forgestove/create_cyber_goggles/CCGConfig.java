@@ -180,9 +180,10 @@ public class CCGConfig {
 		public boolean removeNetheriteFirstPerson = false;
 		public boolean preventSelectionDiscard = true;
 		public boolean preventAutoCloseFilter = false;
-		public boolean allowDivingBoot = true;
-		public boolean autoReplenishStock = true;
-		public List<String> replenishTypeOrder = new ArrayList<>(List.of(
+			public boolean allowDivingBoot = true;
+			public boolean autoReplenishStock = true;
+			public boolean fixGuiBlockPreview = true;
+			public List<String> replenishTypeOrder = new ArrayList<>(List.of(
 			"create:crushing",
 			"create:milling",
 			"create:cutting",

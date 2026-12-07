@@ -4,13 +4,13 @@ import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
-class PoseAppliedVertexConsumer implements VertexConsumer {
+public class PoseAppliedVertexConsumer implements VertexConsumer {
 	private final Matrix4f pose = new Matrix4f();
 	private final Matrix3f normal = new Matrix3f();
 	private final Vector3f scratch = new Vector3f();
 	private VertexConsumer delegate;
 	private float offX, offY, offZ;
-	void prepare(VertexConsumer delegate, Matrix4f pose, Matrix3f normal, float offX, float offY, float offZ) {
+	public void prepare(VertexConsumer delegate, Matrix4f pose, Matrix3f normal, float offX, float offY, float offZ) {
 		this.delegate = delegate;
 		this.pose.set(pose);
 		this.normal.set(normal);

@@ -11,7 +11,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 @AutoTooltipRenderer
-public class PackageItemRenderer extends AbstractItemGridRenderer {
+public class PackageItemRenderer extends BoxGridRenderer {
 	@Override
 	public boolean supports(ItemStack stack) {
 		return CCG.config.tooltip.packageItem && stack.getItem() instanceof PackageItem && stack.has(AllDataComponents.PACKAGE_CONTENTS);
@@ -26,6 +26,6 @@ public class PackageItemRenderer extends AbstractItemGridRenderer {
 			int amount = PackageTankHelper.getCFLTankAmount(itemstack);
 			items.add(amount > 0 ? itemstack.copyWithCount(amount) : itemstack);
 		}
-		return items.isEmpty() ? null : new OverlayData(items, 3);
+		return items.isEmpty() ? null : new OverlayData(items, COLUMNS);
 	}
 }

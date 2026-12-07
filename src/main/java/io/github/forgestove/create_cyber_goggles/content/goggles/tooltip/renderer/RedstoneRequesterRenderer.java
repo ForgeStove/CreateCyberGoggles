@@ -13,7 +13,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 @AutoTooltipRenderer
-public class RedstoneRequesterRenderer extends AbstractItemGridRenderer {
+public class RedstoneRequesterRenderer extends BoxGridRenderer {
 	private CustomData lastBeData;
 	private @Nullable OverlayData cachedGrid;
 	@Override
@@ -42,7 +42,7 @@ public class RedstoneRequesterRenderer extends AbstractItemGridRenderer {
 		if (encodedRequest.isEmpty()) return null;
 		var items = new ArrayList<ItemStack>();
 		encodedRequest.stacks().forEach(bigStack -> items.add(bigStack.stack.copyWithCount(bigStack.count)));
-		if (!items.isEmpty()) return new OverlayData(items, items.size() > 9 ? 9 : 3);
+		if (!items.isEmpty()) return new OverlayData(items, COLUMNS);
 		return null;
 	}
 }

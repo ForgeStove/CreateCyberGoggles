@@ -1,0 +1,32 @@
+{
+	"panel": {
+		"frame": {
+			"left": 11,
+			"right": 11,
+			"top": 4,
+			"bottom": 10
+		},
+		"rows": {
+			"top": {
+				"v": 4,
+				"height": 18
+			},
+			"middle": {
+				"v": 22,
+				"height": 17
+			},
+			"bottom": {
+				"v": 39,
+				"height": 17
+			}
+		},
+		"cell": {
+			"u": 11,
+			"step": 17
+		},
+		"item": {
+			"x": 12,
+			"y": 5
+		}
+	}
+}

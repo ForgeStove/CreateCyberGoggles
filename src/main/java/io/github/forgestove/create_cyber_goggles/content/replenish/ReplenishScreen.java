@@ -212,7 +212,9 @@ public class ReplenishScreen extends AbstractSimiScreen implements ScissorArea {
 				ClientUtil.mc.font,
 				windowXOffset + ReplenishLayout.ADDR_X + ReplenishLayout.ADDR_TEXT_IN,
 				windowYOffset + ReplenishLayout.BODY_TOP,
-				boxW, 10, true
+				boxW,
+				10,
+				true
 			);
 			box.setTextColor(0xFF714A40);
 			box.setTextShadow(false);
@@ -227,7 +229,8 @@ public class ReplenishScreen extends AbstractSimiScreen implements ScissorArea {
 			addRenderableWidget(box);
 		}
 		addRenderableWidget(new ReplenishButton(
-			windowXOffset + 135, windowYOffset + panelH - ReplenishLayout.FOOTER_H + 7,
+			windowXOffset + 135,
+			windowYOffset + panelH - ReplenishLayout.FOOTER_H + 7,
 			17,
 			18,
 			null,
@@ -238,7 +241,8 @@ public class ReplenishScreen extends AbstractSimiScreen implements ScissorArea {
 			this::onClose
 		).tooltip(Component.translatable("gui.cancel")));
 		addRenderableWidget(new ReplenishButton(
-			windowXOffset + 161, windowYOffset + panelH - ReplenishLayout.FOOTER_H + 7,
+			windowXOffset + 161,
+			windowYOffset + panelH - ReplenishLayout.FOOTER_H + 7,
 			75,
 			18,
 			null,
@@ -346,8 +350,7 @@ public class ReplenishScreen extends AbstractSimiScreen implements ScissorArea {
 		Font font = ClientUtil.mc.font;
 		if (groups.isEmpty()) {
 			Component empty = autoReplenish("empty");
-			gui.drawString(font, empty, (ReplenishLayout.PANEL_W - font.width(empty)) / 2, ReplenishLayout.BODY_TOP + 4, 0xFFC8B688,
-				false);
+			gui.drawString(font, empty, (ReplenishLayout.PANEL_W - font.width(empty)) / 2, ReplenishLayout.BODY_TOP + 4, 0xFFC8B688, false);
 		}
 		int viewBottom = ReplenishLayout.BODY_TOP + viewH;
 		var offset = (int) scroll;
@@ -443,8 +446,7 @@ public class ReplenishScreen extends AbstractSimiScreen implements ScissorArea {
 			// 无法合成时绘制目标产出
 			int craftTimes = n.craftTimes();
 			int totalOut = (craftTimes > 0 ? craftTimes : n.wantTimes()) * outPer(n.recipe());
-			int cellX =
-				ReplenishLayout.CONTENT_L + ReplenishLayout.BP_PAD + i % ReplenishLayout.NODES_PER_ROW * ReplenishLayout.CELL_W + 2;
+			int cellX = ReplenishLayout.CONTENT_L + ReplenishLayout.BP_PAD + i % ReplenishLayout.NODES_PER_ROW * ReplenishLayout.CELL_W + 2;
 			int iconY = gridTop + ReplenishLayout.BP_PAD + i / ReplenishLayout.NODES_PER_ROW * ReplenishLayout.NODE_H + 2;
 			boolean hov = hover.mouseX() >= windowXOffset + cellX
 				&& hover.mouseX() < windowXOffset + cellX + 18
@@ -473,11 +475,11 @@ public class ReplenishScreen extends AbstractSimiScreen implements ScissorArea {
 	}
 	private void drawItemBox(GuiGraphics gui, List<ItemStack> items, int blockTop) {
 		int lines = Math.max(1, (items.size() + ReplenishLayout.NODES_PER_ROW - 1) / ReplenishLayout.NODES_PER_ROW);
-		CCGGuiTextures.BOX.render(
+		CCGGuiTextures.SEND_BOX.render(
 			gui,
 			ReplenishLayout.CONTENT_L,
 			blockTop,
-			CCGGuiTextures.BOX.width(),
+			CCGGuiTextures.SEND_BOX.width(),
 			ReplenishLayout.SEND_UP_H + (lines - 1) * ReplenishLayout.SEND_MID_H + ReplenishLayout.SEND_DOWN_H
 		);
 		int x = ReplenishLayout.CONTENT_L + 5;

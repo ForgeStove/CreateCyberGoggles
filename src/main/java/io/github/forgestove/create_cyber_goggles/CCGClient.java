@@ -29,6 +29,7 @@ import io.github.forgestove.create_cyber_goggles.foundation.events.ContraptionRo
 import io.github.forgestove.create_cyber_goggles.foundation.events.KeyInputEvents;
 import io.github.forgestove.create_cyber_goggles.foundation.events.MouseInputEvents;
 import io.github.forgestove.create_cyber_goggles.foundation.events.PlayerInteractionEvents;
+import io.github.forgestove.create_cyber_goggles.foundation.gui.SlicedPanel;
 import io.github.forgestove.create_cyber_goggles.foundation.util.CatnipConfigLocalization;
 import io.github.forgestove.create_cyber_goggles.foundation.util.Mods;
 import net.neoforged.api.distmarker.Dist;
@@ -55,6 +56,7 @@ public class CCGClient {
 		mod.addListener(ClientFluidListTooltipComponent::register);
 		mod.addListener(ClientSchematicPreviewTooltipComponent::register);
 		mod.addListener(DraftingShaders::register);
+		mod.addListener(SlicedPanel::register);
 		Mods.simulated.executeIfInstalled(() -> mod.addListener(ForceTooltipOverlay::register));
 		IEventBus game = NeoForge.EVENT_BUS;
 		game.addListener(KeyInputEvents::key);

@@ -5,16 +5,24 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
+
+import java.util.Locale;
 public enum CCGGuiTextures {
-	HEADER("replenish/header"),
-	BODY("replenish/body"),
-	FOOTER("replenish/footer"),
-	ADDRESS("replenish/address"),
-	BLUEPRINT("replenish/blueprint"),
-	BOX("replenish/box");
-	private final ResourceLocation sprite;
-	CCGGuiTextures(String name) {
-		sprite = Mods.ccg.rl(name);
+	HEADER,
+	BODY,
+	FOOTER,
+	ADDRESS,
+	BLUEPRINT,
+	BOX,
+	SEND_BOX;
+	public final ResourceLocation sprite;
+	CCGGuiTextures() {
+		sprite = Mods.ccg.rl(name().toLowerCase(Locale.ROOT));
+	}
+	public @NotNull SlicedPanel panel() {
+		SlicedPanel panel = SlicedPanel.of(sprite);
+		if (panel == null) throw new IllegalStateException("Missing panel metadata for " + sprite);
+		return panel;
 	}
 	public void render(@NotNull GuiGraphics gui, int x, int y) {
 		gui.blitSprite(sprite, x, y, width(), height());

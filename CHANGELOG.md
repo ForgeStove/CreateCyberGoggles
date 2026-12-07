@@ -1,1 +1,2 @@
-- Update flexConfig to 0.4.2
+- 优化物品信息显示
+- 新增 fixGuiBlockPreview 配置项以修复 GUI 方块预览的渲染问题

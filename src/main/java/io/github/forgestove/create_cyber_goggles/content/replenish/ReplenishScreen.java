@@ -24,6 +24,7 @@ import io.github.forgestove.create_cyber_goggles.mixin.accessor.AddressEditBoxAc
 import io.github.forgestove.create_cyber_goggles.mixin.accessor.DestinationSuggestionsAccessor;
 import io.github.forgestove.flexconfig.foundation.ui.core.UiBounds;
 import io.github.forgestove.flexconfig.foundation.ui.core.UiContext;
+import io.github.forgestove.flexconfig.foundation.ui.core.UiPainter;
 import net.createmod.catnip.gui.AbstractSimiScreen;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -64,22 +65,16 @@ public class ReplenishScreen extends AbstractSimiScreen implements ScissorArea {
 	private final List<ReplenishGroup> groups;
 	private final List<AddressEditBox> addrBoxes = new ArrayList<>();
 	private final List<String> groupAddress = new ArrayList<>();
-	/**
-	 * 每组待发送的原料，按 {@link Item} 合并。
-	 * <p>
-	 * 数量 = 单次用量 × 可合成次数。
-	 */
 	private final List<List<ItemStack>> sendItems = new ArrayList<>();
 	private final Set<Integer> hiddenGroups = new HashSet<>();
 	private final ReplenishScrollPane scrollPane = new ReplenishScrollPane();
 	private final UiContext ui = new UiContext();
 	private final ReplenishHover hover = new ReplenishHover();
 	private ReplenishLayout layout;
-	/** 内容区裁剪范围，绝对屏幕坐标。 */
 	private int scissorL, scissorT, scissorR, scissorB;
 	private int panelH;
 	private int viewH;
-	private int restoreScroll = -1; // 重建界面后恢复的滚动位置，-1 表示顶部
+	private int restoreScroll = -1;
 	public ReplenishScreen(Screen parent, ReplenishTree host, List<ReplenishGroup> groups) {
 		this.parent = parent;
 		this.host = host;
@@ -89,7 +84,6 @@ public class ReplenishScreen extends AbstractSimiScreen implements ScissorArea {
 		rebuildLayout();
 		ClientUtil.mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1));
 	}
-	/** 地址框优先拿到字符，只有消费成功才取消。 */
 	public static void onCharTyped(Pre event) {
 		if (!(event.getScreen() instanceof ReplenishScreen screen)) return;
 		if (!(screen.getFocused() instanceof CCGAddressEditBox box)) return;
@@ -180,7 +174,6 @@ public class ReplenishScreen extends AbstractSimiScreen implements ScissorArea {
 		layout = new ReplenishLayout(groups, sendItems, hiddenGroups);
 		scrollPane.setContentHeight(layout.contentH() - ReplenishLayout.BODY_TOP);
 	}
-	/** 按配方类型汇总待发送的原料，与 {@link #sendAll()} 同源。 */
 	private void buildSendItems() {
 		sendItems.clear();
 		for (ReplenishGroup g : groups) {
@@ -318,7 +311,7 @@ public class ReplenishScreen extends AbstractSimiScreen implements ScissorArea {
 		scissorT = windowYOffset + ReplenishLayout.BODY_TOP;
 		scissorR = windowXOffset + ReplenishLayout.CONTENT_R;
 		scissorB = windowYOffset + ReplenishLayout.BODY_TOP + Math.max(1, viewH);
-		ui.beginFrame(gui, ClientUtil.mc.getTimer().getRealtimeDeltaTicks() / 20F, mouseX, mouseY);
+		ui.beginFrame(new UiPainter(gui), ClientUtil.mc.getTimer().getRealtimeDeltaTicks() / 20F, mouseX, mouseY);
 		scrollPane.render(ui, gui);
 	}
 	@Override
@@ -370,7 +363,6 @@ public class ReplenishScreen extends AbstractSimiScreen implements ScissorArea {
 				}
 			}
 		}
-		// 只处理刚滚出视口的框；每帧重建 SuggestionsList 会把滚动位置重置为 0。
 		for (var i = 0; i < addrBoxes.size(); i++) {
 			if (onScreen[i]) continue;
 			AddressEditBox box = addrBoxes.get(i);
@@ -667,7 +659,6 @@ public class ReplenishScreen extends AbstractSimiScreen implements ScissorArea {
 			return true;
 		}
 		if (scrollPane.mouseClicked(ui, mouseX, mouseY, button)) return true;
-		// 点组头三角切换展开/收起
 		if (button == 0) {
 			var clamped = (int) scrollPane.scroll();
 			int iconX = windowXOffset + ReplenishLayout.CONTENT_L + ReplenishLayout.GROUP_INDENT;

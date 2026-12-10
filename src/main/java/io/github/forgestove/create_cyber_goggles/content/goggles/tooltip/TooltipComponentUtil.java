@@ -1,4 +1,5 @@
 package io.github.forgestove.create_cyber_goggles.content.goggles.tooltip;
+import com.google.common.cache.CacheBuilder;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientFluidEntryTooltipComponent.FluidEntryTooltipComponent;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientFluidListTooltipComponent.FluidListTooltipComponent;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientItemEntryTooltipComponent.ItemEntryTooltipComponent;
@@ -12,15 +13,19 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentMap;
 public class TooltipComponentUtil {
-	public static final IdentityHashMap<Component, ItemListTooltipComponent> ITEM_LIST_MAP = new IdentityHashMap<>();
-	public static final IdentityHashMap<Component, ItemEntryTooltipComponent> ITEM_ENTRY_MAP = new IdentityHashMap<>();
-	public static final IdentityHashMap<Component, ItemRowTooltipComponent> ITEM_ROW_MAP = new IdentityHashMap<>();
-	public static final IdentityHashMap<Component, FluidListTooltipComponent> FLUID_LIST_MAP = new IdentityHashMap<>();
-	public static final IdentityHashMap<Component, FluidEntryTooltipComponent> FLUID_ENTRY_MAP = new IdentityHashMap<>();
-	public static final IdentityHashMap<Component, SchematicPreviewTooltip> SCHEMATIC_PREVIEW_MAP = new IdentityHashMap<>();
+	public static final ConcurrentMap<Component, ItemListTooltipComponent> ITEM_LIST_MAP = createWeakIdentityMap();
+	public static final ConcurrentMap<Component, ItemEntryTooltipComponent> ITEM_ENTRY_MAP = createWeakIdentityMap();
+	public static final ConcurrentMap<Component, ItemRowTooltipComponent> ITEM_ROW_MAP = createWeakIdentityMap();
+	public static final ConcurrentMap<Component, FluidListTooltipComponent> FLUID_LIST_MAP = createWeakIdentityMap();
+	public static final ConcurrentMap<Component, FluidEntryTooltipComponent> FLUID_ENTRY_MAP = createWeakIdentityMap();
+	public static final ConcurrentMap<Component, SchematicPreviewTooltip> SCHEMATIC_PREVIEW_MAP = createWeakIdentityMap();
+	private static <T> @NotNull ConcurrentMap<Component, T> createWeakIdentityMap() {
+		return CacheBuilder.newBuilder().weakKeys().<Component, T>build().asMap();
+	}
 	private static int spacesOnlyCount(@NotNull Component component) {
 		String text = component.getString();
 		if (text.isEmpty()) return 0;
@@ -30,13 +35,13 @@ public class TooltipComponentUtil {
 	}
 	private static <T extends TooltipComponent> @Nullable MarkerResult<T> removeMarker(
 		@NotNull Component component,
-		@NotNull IdentityHashMap<Component, T> map
+		@NotNull Map<Component, T> map
 	) {
 		return findMarker(component, map, 0, true);
 	}
 	private static <T extends TooltipComponent> @Nullable MarkerResult<T> findMarker(
 		@NotNull Component component,
-		@NotNull IdentityHashMap<Component, T> map,
+		@NotNull Map<Component, T> map,
 		int indent,
 		boolean consume
 	) {
@@ -50,7 +55,7 @@ public class TooltipComponentUtil {
 		}
 		return null;
 	}
-	public static <T> boolean hasMarker(@NotNull Component component, @NotNull IdentityHashMap<Component, T> map) {
+	public static <T> boolean hasMarker(@NotNull Component component, @NotNull Map<Component, T> map) {
 		if (map.containsKey(component)) return true;
 		for (Component sibling : component.getSiblings())
 			if (hasMarker(sibling, map)) return true;

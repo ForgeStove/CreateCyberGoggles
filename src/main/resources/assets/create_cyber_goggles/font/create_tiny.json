@@ -2,9 +2,7 @@
 	"providers": [
 		{
 			"type": "space",
-			"advances": {
-				" ": 3
-			}
+			"advances": {" ": 3}
 		},
 		{
 			"type": "ttf",

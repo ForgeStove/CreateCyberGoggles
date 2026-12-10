@@ -18,7 +18,7 @@ public class FluidEntryMarker implements MarkerKind<FluidEntryTooltipComponent> 
 		return new FluidEntryTooltipComponent(data.fluid(), indent, data.capacityMb(), 0, data.label());
 	}
 	public @Nullable FluidEntryTooltipComponent peek(@NotNull Component component) {
-		MarkerResult<FluidEntryTooltipComponent> result = MarkerRegistry.find(component, this, false);
+		MarkerResult<FluidEntryTooltipComponent> result = MarkerTraversal.find(this, component, false);
 		if (result == null) return null;
 		FluidEntryTooltipComponent data = result.data();
 		return new FluidEntryTooltipComponent(data.fluid(), result.indent(), data.capacityMb(), 0, data.label());

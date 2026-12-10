@@ -19,7 +19,8 @@ import io.github.forgestove.create_cyber_goggles.compat.simulated.NavigationDist
 import io.github.forgestove.create_cyber_goggles.content.goggles.FanProcessingTracker;
 import io.github.forgestove.create_cyber_goggles.content.goggles.FanProcessingTracker.ProcessingInfo;
 import io.github.forgestove.create_cyber_goggles.content.goggles.GoggleTooltipUtil;
-import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.TooltipComponentUtil.MarkerSplit;
+import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.marker.MarkerSplit;
+import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.marker.SchematicPreviewMarker;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.TooltipRendererDispatcher.Session;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientFluidEntryTooltipComponent;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientFluidEntryTooltipComponent.FluidEntryTooltipComponent;
@@ -176,7 +177,7 @@ public class ItemTooltip {
 			preview.sidePanelWidth
 		);
 		int height = Mth.clamp(ClientUtil.mc.getWindow().getGuiScaledHeight() - PREVIEW_TEXT_HEIGHT, PREVIEW_MIN_SIZE, preview.maxHeight);
-		TooltipComponentUtil.SCHEMATIC_PREVIEW_MAP.put(marker, new SchematicPreviewTooltip(fileName, width, height));
+		SchematicPreviewMarker.INSTANCE.put(marker, new SchematicPreviewTooltip(fileName, width, height));
 		tooltip.add(index + 1, marker);
 	}
 	public static void gatherComponents(@NotNull GatherComponents event) {

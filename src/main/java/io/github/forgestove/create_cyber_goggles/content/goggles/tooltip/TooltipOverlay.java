@@ -8,7 +8,7 @@ import com.simibubi.create.infrastructure.config.CClient;
 import io.github.forgestove.create_cyber_goggles.CCG;
 import io.github.forgestove.create_cyber_goggles.CCGConfig.Overlay;
 import io.github.forgestove.create_cyber_goggles.api.ItemRenderable;
-import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.TooltipComponentUtil.MarkerSplit;
+import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.marker.MarkerSplit;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.TooltipTheme.Theme;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientFluidEntryTooltipComponent;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientFluidEntryTooltipComponent.FluidEntryTooltipComponent;

@@ -1,12 +1,16 @@
 package io.github.forgestove.create_cyber_goggles.foundation.lang;
 import com.demonwav.mcdev.annotations.Translatable;
 import io.github.forgestove.create_cyber_goggles.CCG;
-import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.TooltipComponentUtil;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientFluidEntryTooltipComponent.FluidEntryTooltipComponent;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientFluidListTooltipComponent.FluidListTooltipComponent;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientItemEntryTooltipComponent.ItemEntryTooltipComponent;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientItemListTooltipComponent.ItemListTooltipComponent;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientItemRowTooltipComponent.ItemRowTooltipComponent;
+import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.marker.FluidEntryMarker;
+import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.marker.FluidListMarker;
+import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.marker.ItemEntryMarker;
+import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.marker.ItemListMarker;
+import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.marker.ItemRowMarker;
 import io.github.forgestove.create_cyber_goggles.foundation.gui.BoxGrid;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import joptsimple.internal.Strings;
@@ -208,12 +212,12 @@ public class CCGLangBuilder {
 	}
 	public CCGLangBuilder itemEntry(ItemStack stack, Component label) {
 		MutableComponent marker = Component.empty();
-		TooltipComponentUtil.ITEM_ENTRY_MAP.put(marker, new ItemEntryTooltipComponent(stack.copy(), 0, label.copy()));
+		ItemEntryMarker.INSTANCE.put(marker, new ItemEntryTooltipComponent(stack.copy(), 0, label.copy()));
 		return add(marker);
 	}
 	public CCGLangBuilder itemRow(ItemStack stack, Component left, Component right) {
 		MutableComponent marker = Component.empty();
-		TooltipComponentUtil.ITEM_ROW_MAP.put(marker, new ItemRowTooltipComponent(stack.copy(), 0, left.copy(), right.copy()));
+		ItemRowMarker.INSTANCE.put(marker, new ItemRowTooltipComponent(stack.copy(), 0, left.copy(), right.copy()));
 		return add(marker);
 	}
 	public CCGLangBuilder itemList(List<ItemStack> items, int maxColumns) {
@@ -225,7 +229,7 @@ public class CCGLangBuilder {
 	private CCGLangBuilder itemList(List<ItemStack> items, int maxColumns, boolean box) {
 		MutableComponent marker = Component.empty();
 		List<ItemStack> copied = items.stream().map(ItemStack::copy).toList();
-		TooltipComponentUtil.ITEM_LIST_MAP.put(marker, new ItemListTooltipComponent(copied, 0, maxColumns, box));
+		ItemListMarker.INSTANCE.put(marker, new ItemListTooltipComponent(copied, 0, maxColumns, box));
 		return add(marker);
 	}
 	public CCGLangBuilder fluidEntry(FluidStack fluid, int capacityMb) {
@@ -233,7 +237,7 @@ public class CCGLangBuilder {
 	}
 	public CCGLangBuilder fluidEntry(FluidStack fluid, int capacityMb, @Nullable Component label) {
 		MutableComponent marker = Component.empty();
-		TooltipComponentUtil.FLUID_ENTRY_MAP.put(
+		FluidEntryMarker.INSTANCE.put(
 			marker,
 			new FluidEntryTooltipComponent(fluid.copy(), 0, Math.max(1, capacityMb), 0, label)
 		);
@@ -243,7 +247,7 @@ public class CCGLangBuilder {
 	public CCGLangBuilder fluidList(List<FluidStack> fluids, int maxColumns) {
 		MutableComponent marker = Component.empty();
 		List<FluidStack> copied = fluids.stream().map(FluidStack::copy).toList();
-		TooltipComponentUtil.FLUID_LIST_MAP.put(marker, new FluidListTooltipComponent(copied, 0, maxColumns));
+		FluidListMarker.INSTANCE.put(marker, new FluidListTooltipComponent(copied, 0, maxColumns));
 		return add(marker);
 	}
 }

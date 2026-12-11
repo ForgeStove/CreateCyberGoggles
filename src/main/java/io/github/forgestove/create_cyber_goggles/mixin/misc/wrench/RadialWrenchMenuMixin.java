@@ -14,6 +14,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -28,11 +29,11 @@ public abstract class RadialWrenchMenuMixin {
 			cir.setReturnValue(Optional.empty());
 			return;
 		}
-		List<Entry<Property<?>, String>> properties = state.getProperties()
-			.stream()
-			.<Entry<Property<?>, String>>map(property -> Map.entry(property, property.getName()))
-			.filter(entry -> isCreative || !WrenchMenuUtil.PROPERTIES_BLACKLIST.contains(entry.getKey()))
-			.toList();
+		List<Entry<Property<?>, String>> properties = new ArrayList<>();
+		for (Property<?> property : state.getProperties()) {
+			Entry<Property<?>, String> entry = Map.entry(property, property.getName());
+			if (isCreative || !WrenchMenuUtil.PROPERTIES_BLACKLIST.contains(entry.getKey())) properties.add(entry);
+		}
 		if (properties.isEmpty()) {
 			cir.setReturnValue(Optional.empty());
 			return;

@@ -23,6 +23,7 @@ import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.FastColor.ARGB32;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
@@ -36,9 +37,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class GuiBlockEntityRenderBuilderMixin {
 	@SuppressWarnings("deprecation")
 	@Unique
-	private static void ccg$renderBlockEntity(BlockEntity blockEntity, BlockState state, PoseStack ms, BufferSource buffer) {
+	private static boolean ccg$renderBlockEntity(BlockEntity blockEntity, BlockState state, PoseStack ms, BufferSource buffer) {
 		BlockEntityRenderer<BlockEntity> renderer = ClientUtil.mc.getBlockEntityRenderDispatcher().getRenderer(blockEntity);
-		if (renderer == null) return;
+		if (renderer == null) return false;
 		BlockState before = blockEntity.getBlockState();
 		blockEntity.setBlockState(state);
 		try {
@@ -46,6 +47,7 @@ public abstract class GuiBlockEntityRenderBuilderMixin {
 		} finally {
 			blockEntity.setBlockState(before);
 		}
+		return true;
 	}
 	@SuppressWarnings("UnstableApiUsage")
 	@Unique
@@ -100,7 +102,14 @@ public abstract class GuiBlockEntityRenderBuilderMixin {
 		var self = (GuiBlockModelRenderBuilderAccessor) this;
 		BlockEntity blockEntity = self.getBlockEntity();
 		BlockState state = self.getBlockState();
-		if (blockEntity == null || !(state.getBlock() instanceof AbstractSimpleShaftBlock)) return;
+		if (blockEntity == null) return;
+		if (state.getRenderShape() == RenderShape.ENTITYBLOCK_ANIMATED) {
+			if (!ccg$renderBlockEntity(blockEntity, state, ms, buffer)) return;
+			ccg$renderFluidState(buffer, ms, state);
+			ci.cancel();
+			return;
+		}
+		if (!(state.getBlock() instanceof AbstractSimpleShaftBlock)) return;
 		ccg$renderBlockEntity(blockEntity, state, ms, buffer);
 		var accessor = (GuiRenderBuilderAccessor) this;
 		ccg$renderStaticModel(blockRenderer, buffer, ms, state, blockEntity, self.getBlockModel(), accessor.getColor());

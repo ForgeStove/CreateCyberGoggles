@@ -18,13 +18,18 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-public class CCGMixinPlugin implements IMixinConfigPlugin {
+public class MixinPlugin implements IMixinConfigPlugin {
 	private static final Logger LOGGER = LogUtils.getLogger();
 	private static final String DESCRIPTOR = Type.getDescriptor(MixinCondition.class);
 	private static final Map<String, Boolean> CACHE = new ConcurrentHashMap<>();
 	private static boolean satisfiesModCondition(String mixinClassName) {
 		ModConditions condition = readModCondition(mixinClassName);
 		if (condition == null) return true;
+		List<String> overlap = condition.require().stream().filter(condition.conflict()::contains).toList();
+		if (!overlap.isEmpty()) {
+			LOGGER.error("Conditional Mixin {} has the same mods in require and conflict: {}", mixinClassName, overlap);
+			return false;
+		}
 		boolean applied = condition.require().stream().allMatch(id -> LoadingModList.get().getModFileById(id) != null)
 			&& condition.conflict().stream().noneMatch(id -> LoadingModList.get().getModFileById(id) != null);
 		LOGGER.info(
@@ -37,17 +42,37 @@ public class CCGMixinPlugin implements IMixinConfigPlugin {
 		return applied;
 	}
 	private static @Nullable ModConditions readModCondition(String mixinClassName) {
-		String path = "/" + mixinClassName.replace('.', '/') + ".class";
-		try (InputStream in = CCGMixinPlugin.class.getResourceAsStream(path)) {
+		ModConditions own = readAnnotation(mixinClassName, true);
+		int separator = mixinClassName.lastIndexOf('.');
+		ModConditions fromPackage = separator < 0 ? null : readAnnotation(mixinClassName.substring(0, separator) + ".package-info", false);
+		if (own == null) return fromPackage;
+		if (fromPackage == null) return own;
+		return new ModConditions(
+			mergeConditions(own.require(), fromPackage.require()),
+			mergeConditions(own.conflict(), fromPackage.conflict())
+		);
+	}
+	private static List<String> mergeConditions(List<String> own, List<String> inherited) {
+		if (inherited.isEmpty()) return own;
+		if (own.isEmpty()) return inherited;
+		var merged = new ArrayList<>(own);
+		for (var id : inherited)
+			if (!merged.contains(id)) merged.add(id);
+		return merged;
+	}
+	private static @Nullable ModConditions readAnnotation(String className, boolean warnIfMissing) {
+		String path = "/" + className.replace('.', '/') + ".class";
+		try (InputStream in = MixinPlugin.class.getResourceAsStream(path)) {
 			if (in == null) {
-				LOGGER.warn("Failed to read mixin class bytes: {}", mixinClassName);
+				if (warnIfMissing) LOGGER.warn("Failed to read mixin class bytes: {}", className);
 				return null;
 			}
 			var node = new ClassNode();
 			new ClassReader(in).accept(node, ClassReader.SKIP_CODE | ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
 			if (node.visibleAnnotations == null) return null;
 			for (AnnotationNode annotation : node.visibleAnnotations) {
-				if (!DESCRIPTOR.equals(annotation.desc) || annotation.values == null) continue;
+				if (!DESCRIPTOR.equals(annotation.desc)) continue;
+				if (annotation.values == null) return new ModConditions(List.of(), List.of());
 				Map<String, List<String>> values = new HashMap<>(annotation.values.size() / 2);
 				for (var i = 0; i < annotation.values.size(); i += 2)
 					values.put((String) annotation.values.get(i), enumConstants(annotation.values.get(i + 1)));
@@ -55,7 +80,7 @@ public class CCGMixinPlugin implements IMixinConfigPlugin {
 			}
 			return null;
 		} catch (IOException e) {
-			LOGGER.warn("Failed to read mixin class bytes: {}", mixinClassName, e);
+			LOGGER.warn("Failed to read mixin class bytes: {}", className, e);
 			return null;
 		}
 	}
@@ -75,7 +100,7 @@ public class CCGMixinPlugin implements IMixinConfigPlugin {
 	}
 	@Override
 	public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-		return CACHE.computeIfAbsent(mixinClassName, CCGMixinPlugin::satisfiesModCondition);
+		return CACHE.computeIfAbsent(mixinClassName, MixinPlugin::satisfiesModCondition);
 	}
 	@Override
 	public void acceptTargets(Set<String> myTargets, Set<String> otherTargets) {}

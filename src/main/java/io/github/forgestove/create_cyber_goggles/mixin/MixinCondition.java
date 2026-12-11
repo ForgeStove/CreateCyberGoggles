@@ -13,7 +13,7 @@ import java.lang.annotation.Target;
  * {@link #conflict()} 中的模组全部未安装
  */
 @Retention(RetentionPolicy.RUNTIME)
-@Target(ElementType.TYPE)
+@Target({ElementType.TYPE, ElementType.PACKAGE})
 public @interface MixinCondition {
 	Mods[] require() default {};
 	Mods[] conflict() default {};

@@ -1,7 +1,7 @@
 {
 	"required": false,
 	"minVersion": "0",
-	"plugin": "io.github.forgestove.create_cyber_goggles.mixin.CCGMixinPlugin",
+	"plugin": "io.github.forgestove.create_cyber_goggles.mixin.MixinPlugin",
 	"package": "io.github.forgestove.create_cyber_goggles.mixin",
 	"client": [
 		"accessor.AddressEditBoxAccessor",

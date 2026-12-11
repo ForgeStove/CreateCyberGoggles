@@ -1,2 +1,3 @@
-- 优化物品信息显示
-- 新增 fixGuiBlockPreview 配置项以修复 GUI 方块预览的渲染问题
+- Add item tooltip blacklist
+- Fix missing rendering of entity-rendered blocks in the GUI
+- Update flexconfig to 0.5.0

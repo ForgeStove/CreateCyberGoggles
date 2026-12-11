@@ -1,4 +1,8 @@
-![Logo](https://cdn.modrinth.com/data/cached_images/9f1d22babad387de4381b095c41a0a1713be25da.png)
+<!--suppress HtmlDeprecatedAttribute -->
+<p align="center">
+  <!--suppress CheckImageSize -->
+  <img src=".idea/icon.png" alt="Logo" width="200">
+</p>
 
 [![CurseForge](https://img.shields.io/curseforge/dt/1233804?logo=curseforge&label=&suffix=%20&style=flat&color=242629&labelColor=e04e14&logoColor=1c1c1c)](https://www.curseforge.com/minecraft/mc-mods/create-cyber-goggles)
 [![Modrinth](https://img.shields.io/modrinth/dt/create-cyber-goggles?logo=modrinth&label=&suffix=%20&style=flat&color=242629&labelColor=5ca424&logoColor=1c1c1c)](https://modrinth.com/mod/create-cyber-goggles)

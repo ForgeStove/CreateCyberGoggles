@@ -29,6 +29,7 @@ import io.github.forgestove.create_cyber_goggles.foundation.events.CCGKey;
 import io.github.forgestove.create_cyber_goggles.foundation.lang.CCGCreateLang;
 import io.github.forgestove.create_cyber_goggles.foundation.lang.CCGLang;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
+import io.github.forgestove.create_cyber_goggles.foundation.util.ItemListUtil;
 import io.github.forgestove.create_cyber_goggles.foundation.util.Mods;
 import io.github.forgestove.create_cyber_goggles.mixin.accessor.DepotBehaviourAccessor;
 import net.minecraft.ChatFormatting;
@@ -135,7 +136,7 @@ public class ItemTooltip {
 			.addTo(1, tooltip);
 	}
 	private static void fluidContainer(@NotNull ItemStack stack, List<Component> tooltip) {
-		if (!CCG.config.tooltip.fluidContainer) return;
+		if (!CCG.config.tooltip.fluidContainer || ItemListUtil.matches(stack, CCG.config.tooltip.fluidContainerBlacklist)) return;
 		IFluidHandlerItem handler = FluidUtil.getFluidHandler(stack).orElse(null);
 		if (handler == null || handler.getTanks() == 0) return;
 		var entries = new ArrayList<FluidStack>();

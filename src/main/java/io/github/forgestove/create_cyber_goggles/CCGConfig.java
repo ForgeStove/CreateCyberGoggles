@@ -7,10 +7,8 @@ import io.github.forgestove.flexconfig.api.annotation.Category;
 import io.github.forgestove.flexconfig.api.annotation.ColorValue;
 import io.github.forgestove.flexconfig.api.annotation.Condition;
 import io.github.forgestove.flexconfig.api.annotation.Config;
-import io.github.forgestove.flexconfig.api.annotation.DoubleRange;
-import io.github.forgestove.flexconfig.api.annotation.FloatRange;
-import io.github.forgestove.flexconfig.api.annotation.IntRange;
 import io.github.forgestove.flexconfig.api.annotation.OnChange;
+import io.github.forgestove.flexconfig.api.annotation.Range;
 import io.github.forgestove.flexconfig.api.annotation.WarnCheat;
 import io.github.forgestove.flexconfig.api.registration.ConfigChangeHandler;
 
@@ -24,7 +22,9 @@ public class CCGConfig {
 	@Category public Overlay overlay = new Overlay();
 	@Category public Outliner outliner = new Outliner();
 	@Category public Schematic schematic = new Schematic();
-	@Category @Condition("simulated") public Aeronautics aeronautics = new Aeronautics();
+	@Category
+	@Condition("simulated")
+	public Aeronautics aeronautics = new Aeronautics();
 	@Category public Misc misc = new Misc();
 	public static class Goggles {
 		@Category public GameMode gameMode = new GameMode();
@@ -40,7 +40,7 @@ public class CCGConfig {
 		public boolean canRenderOnValueBox = false;
 		public boolean enableFadeOut = true;
 		public boolean preciseNumber = true;
-		@IntRange(min = 0) public int maxFractionDigits = 2;
+		@Range("[0,)") public int maxFractionDigits = 2;
 		public static class GameMode {
 			public boolean enableGoggles = true;
 			public boolean enableInSurvival = true;
@@ -53,8 +53,10 @@ public class CCGConfig {
 		public boolean extraItemTooltip = true;
 		public boolean fanProcessing = true;
 		public boolean container = true;
+		public List<String> containerBlacklist = new ArrayList<>();
 		public boolean chute = true;
 		public boolean fluidContainer = true;
+		public List<String> fluidContainerBlacklist = new ArrayList<>();
 		public boolean clipboard = true;
 		public boolean map = true;
 		public boolean toolbox = true;
@@ -91,9 +93,9 @@ public class CCGConfig {
 		@Category public DraftingView draftingView = new DraftingView();
 		public static class DraftingView {
 			public boolean draftingViewEnabled = false;
-			@DoubleRange(min = 0, max = 1, slider = true) public double paletteOffset = 0.25;
+			@Range(value = "[0,1]", slider = true) public double paletteOffset = 0.25;
 			public boolean pixelate = true;
-			@DoubleRange(min = 1, max = 16, slider = true) public double pixelScale = 4;
+			@Range(value = "[1,16]", slider = true) public double pixelScale = 4;
 			@ColorValue public int lineColor = 0x2E3032;
 			@ColorValue public int lineShadowColor = 0x696965;
 		}
@@ -101,7 +103,7 @@ public class CCGConfig {
 	public static class Outliner {
 		public boolean renderAnalogBox = true;
 		public boolean betterLine = true;
-		@IntRange(min = 0) public int delayRenderDuration = 60;
+		@Range("[0,)") public int delayRenderDuration = 60;
 		@ColorValue public int outColor = 0xDDC166;
 		@ColorValue public int inColor = 0x7FCDE0;
 		public boolean rainbowDebug = false;
@@ -115,18 +117,18 @@ public class CCGConfig {
 		public static class Preview {
 			public boolean previewEnabled = true;
 			public boolean tooltipPreview = true;
-			@IntRange(min = 1) public int maxBlockVolume = 216000;
-			@IntRange(min = 48, max = 512) public int sidePanelWidth = 156;
-			@IntRange(min = 48, max = 512) public int maxHeight = 156;
-			@IntRange(min = 0, max = 5000, slider = true) public int loadDelayMs = 0;
-			@FloatRange(min = 0.5F, max = 3F, slider = true) public float defaultZoom = 1F;
-			@FloatRange(min = -180F, max = 180F) public float defaultYaw = 45F;
-			@FloatRange(min = -90F, max = 90F) public float defaultPitch = 30F;
+			@Range("[1,)") public int maxBlockVolume = 216000;
+			@Range("[48,512]") public int sidePanelWidth = 156;
+			@Range("[48,512]") public int maxHeight = 156;
+			@Range(value = "[0,5000]", slider = true) public int loadDelayMs = 0;
+			@Range(value = "[0.5,3]", slider = true) public float defaultZoom = 1F;
+			@Range("[-180,180]") public float defaultYaw = 45F;
+			@Range("[-90,90]") public float defaultPitch = 30F;
 		}
 		public static class Image {
-			@IntRange(min = 64, max = 8192) public int defaultWidth = 1024;
-			@IntRange(min = 64, max = 8192) public int alternateWidth = 2048;
-			@IntRange(min = 1, max = 4, slider = true, step = 1) public int defaultAntialiasing = 2;
+			@Range("[64,8192]") public int defaultWidth = 1024;
+			@Range("[64,8192]") public int alternateWidth = 2048;
+			@Range(value = "[1,4]", slider = true, step = 1) public int defaultAntialiasing = 2;
 			public boolean usePreviewRotation = true;
 		}
 	}
@@ -143,16 +145,16 @@ public class CCGConfig {
 			public boolean hudPanelEnabled = true;
 			public Point forceOverlayPos = new Point();
 			public boolean useWorldLabels = true;
-			@DoubleRange(min = 0, max = 10) public double worldLabelScale = 1.0;
-			@DoubleRange(min = 0) public double clusterAngleRadians = 0.1;
-			@IntRange(min = 1, max = 512) public int maxClustersPerGroup = 128;
-			@DoubleRange(min = 0, max = 1) public double smoothingFactor = 0.5;
-			@DoubleRange(min = 0, max = 1) public double gravityArrowFraction = 0.5;
-			@DoubleRange(min = 1) public double arrowSaturation = 3;
-			@DoubleRange(min = 0) public double minArrowLength = 0.1;
-			@IntRange(min = 1, max = 64) public int targetingChunks = 4;
-			@IntRange(min = 1) public int heartbeatIntervalTicks = 10;
-			@DoubleRange(min = 0) public double minOverlayPixelSize = 0;
+			@Range("[0,10]") public double worldLabelScale = 1.0;
+			@Range("[0,)") public double clusterAngleRadians = 0.1;
+			@Range("[1,512]") public int maxClustersPerGroup = 128;
+			@Range("[0,1]") public double smoothingFactor = 0.5;
+			@Range("[0,1]") public double gravityArrowFraction = 0.5;
+			@Range("[1,)") public double arrowSaturation = 3;
+			@Range("[0,)") public double minArrowLength = 0.1;
+			@Range("[1,64]") public int targetingChunks = 4;
+			@Range("[1,)") public int heartbeatIntervalTicks = 10;
+			@Range("[0,)") public double minOverlayPixelSize = 0;
 			public boolean showCenterOfMass = true;
 			public boolean showGravity = true;
 			public boolean showDrag = true;
@@ -201,7 +203,9 @@ public class CCGConfig {
 		@WarnCheat public boolean enableNegativeInfThrottle = false;
 		public boolean forcedBackend = false;
 		public boolean nbtFix = false;
-		@OnChange(SoundReloadHandler.class) @IntRange(min = 255, max = 8191, slider = true, step = 128) public int soundPoolLimit = 255;
+		@OnChange(SoundReloadHandler.class)
+		@Range(value = "[255,8191]", slider = true, step = 128)
+		public int soundPoolLimit = 255;
 		public static class ChainConveyor {
 			@WarnCheat public boolean alwaysAllowRidingChain = false;
 			public boolean preventFalling = false;

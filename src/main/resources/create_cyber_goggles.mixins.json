@@ -82,6 +82,7 @@
 		"goggles.provider.PackageEntityMixin",
 		"goggles.provider.PackagePortBlockEntityMixin",
 		"goggles.provider.PackagePortTargetSelectionHandlerMixin",
+		"goggles.provider.PackagerBlockEntityGoggleMixin",
 		"goggles.provider.PackagerBlockEntityMixin",
 		"goggles.provider.PlacardBlockEntityMixin",
 		"goggles.provider.PumpBlockEntityMixin",

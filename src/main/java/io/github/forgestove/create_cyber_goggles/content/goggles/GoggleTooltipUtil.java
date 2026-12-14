@@ -30,6 +30,9 @@ import com.simibubi.create.content.logistics.depot.DepotBehaviour;
 import com.simibubi.create.content.logistics.depot.DepotBlockEntity;
 import com.simibubi.create.content.logistics.depot.DepotItemHandler;
 import com.simibubi.create.content.logistics.packager.InventorySummary;
+import com.simibubi.create.content.logistics.packager.PackagerBlock;
+import com.simibubi.create.content.logistics.packager.PackagerBlockEntity;
+import com.simibubi.create.content.logistics.packager.repackager.RepackagerBlockEntity;
 import com.simibubi.create.content.logistics.redstoneRequester.RedstoneRequesterBlockEntity;
 import com.simibubi.create.content.logistics.stockTicker.StockTickerBlockEntity;
 import com.simibubi.create.content.logistics.tunnel.BrassTunnelBlockEntity;
@@ -67,6 +70,7 @@ import io.github.forgestove.create_cyber_goggles.foundation.util.Index;
 import io.github.forgestove.create_cyber_goggles.foundation.util.Mods;
 import io.github.forgestove.create_cyber_goggles.mixin.accessor.KineticBlockEntityAccessor;
 import io.github.forgestove.create_cyber_goggles.mixin.accessor.RotationPropagatorAccessor;
+import net.createmod.catnip.data.Iterate;
 import net.createmod.catnip.lang.LangBuilder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Direction;
@@ -79,6 +83,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -362,6 +367,34 @@ public class GoggleTooltipUtil {
 		CCGLang.of().translate("tooltip.content").forGoggles(tooltip);
 		CCGLang.of().boxItemList(stacks).forGoggles(tooltip);
 		return true;
+	}
+	public static boolean packager(List<Component> tooltip, PackagerBlockEntity be) {
+		if (!CCG.config.tooltip.packager) return false;
+		if (be instanceof RepackagerBlockEntity) return false;
+		if (be.getBlockState().getOptionalValue(PackagerBlock.LINKED).orElse(false)) return false;
+		String address = scanSignAddress(be);
+		if (address.isBlank()) address = be.signBasedAddress;
+		if (address.isBlank()) return false;
+		CCGLang.of().translate("tooltip.packagerTitle", ChatFormatting.WHITE).forGoggles(tooltip);
+		CCGLang.of().translate("tooltip.packagerAddress", ChatFormatting.GRAY).forGoggles(tooltip);
+		CCGLang.of().text(address, ChatFormatting.GOLD).forGoggles(tooltip, 1);
+		return true;
+	}
+	private static String scanSignAddress(PackagerBlockEntity be) {
+		Level level = be.getLevel();
+		if (level == null) return "";
+		for (Direction side : Iterate.directions) {
+			if (!(level.getBlockEntity(be.getBlockPos().relative(side)) instanceof SignBlockEntity sign)) continue;
+			for (boolean front : Iterate.trueAndFalse) {
+				var address = new StringBuilder();
+				for (Component line : sign.getText(front).getMessages(false)) {
+					String text = line.getString();
+					if (!text.isBlank()) address.append(text.trim()).append(' ');
+				}
+				if (!address.isEmpty()) return address.toString().trim();
+			}
+		}
+		return "";
 	}
 	public static boolean basin(List<Component> tooltip, BasinBlockEntity be) {
 		var data = (BasinTooltipData) be;

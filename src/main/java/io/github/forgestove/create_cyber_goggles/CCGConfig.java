@@ -71,6 +71,7 @@ public class CCGConfig {
 		public boolean attributeFilter = true;
 		public boolean packageItem = true;
 		public boolean packageEntity = true;
+		public boolean packager = true;
 		public boolean placard = true;
 		public boolean itemEntity = true;
 		public boolean deployer = true;

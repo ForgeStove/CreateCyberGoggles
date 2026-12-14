@@ -17,6 +17,7 @@ import com.simibubi.create.content.kinetics.millstone.MillstoneBlockEntity;
 import com.simibubi.create.content.kinetics.saw.SawBlockEntity;
 import com.simibubi.create.content.logistics.chute.ChuteBlockEntity;
 import com.simibubi.create.content.logistics.depot.DepotBlockEntity;
+import com.simibubi.create.content.logistics.packager.PackagerBlockEntity;
 import com.simibubi.create.content.logistics.redstoneRequester.RedstoneRequesterBlockEntity;
 import com.simibubi.create.content.logistics.stockTicker.StockTickerBlockEntity;
 import com.simibubi.create.content.logistics.tunnel.BrassTunnelBlockEntity;
@@ -65,6 +66,7 @@ public class CCGGoggleEntries {
 		GoggleTooltip.register(BasinBlockEntity.class, Mods.ccg.rl("basin"), GoggleTooltipUtil::basin);
 		GoggleTooltip.register(BrassTunnelBlockEntity.class, Mods.ccg.rl("brass_tunnel"), GoggleTooltipUtil::brassTunnel);
 		GoggleTooltip.register(ChuteBlockEntity.class, Mods.ccg.rl("chute"), GoggleTooltipUtil::chute);
+		GoggleTooltip.register(PackagerBlockEntity.class, Mods.ccg.rl("packager"), GoggleTooltipUtil::packager);
 		GoggleTooltip.register(StockTickerBlockEntity.class, Mods.ccg.rl("stock_ticker"), GoggleTooltipUtil::stockTicker);
 		GoggleTooltip.registerNative(HosePulleyBlockEntity.class);
 		GoggleTooltip.registerAfter(

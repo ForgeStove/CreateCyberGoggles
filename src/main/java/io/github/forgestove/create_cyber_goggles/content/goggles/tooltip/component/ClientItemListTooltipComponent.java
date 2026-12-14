@@ -68,8 +68,10 @@ public class ClientItemListTooltipComponent implements ClientTooltipComponent {
 	private void renderItem(GuiGraphics gui, Font font, ItemStack stack, int x, int y) {
 		gui.renderItem(stack, x, y);
 		int count = stack.getCount();
-		if (PackageTankHelper.isCFLCompressedTank(stack)) gui.renderItemDecorations(font, stack, x, y, AmountUtil.formatFluidAmount(count));
-		else if (count > 1) gui.renderItemDecorations(font, stack, x, y, AmountUtil.formatItemCountIfEnabled(count));
+		String text = PackageTankHelper.isCFLCompressedTank(stack)
+			? AmountUtil.formatFluidAmount(count)
+			: count > 1 ? AmountUtil.formatItemCountIfEnabled(count) : null;
+		gui.renderItemDecorations(font, stack, x, y, text);
 	}
 	public record ItemListTooltipComponent(List<ItemStack> items, int indent, int maxColumns, boolean box) implements TooltipComponent {}
 }

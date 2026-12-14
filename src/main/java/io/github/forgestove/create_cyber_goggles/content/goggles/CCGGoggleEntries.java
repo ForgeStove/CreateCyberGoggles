@@ -30,12 +30,12 @@ import io.github.forgestove.create_cyber_goggles.foundation.util.Mods;
 public class CCGGoggleEntries {
 	public static void register() {
 		GoggleTooltip.register(BlazeBurnerBlockEntity.class, Mods.ccg.rl("burner"), GoggleTooltipUtil::burner);
-		GoggleTooltip.register(RedstoneRequesterBlockEntity.class, Mods.ccg.rl("redstone_requester"),
-			GoggleTooltipUtil::redstoneRequester);
+		GoggleTooltip.register(RedstoneRequesterBlockEntity.class, Mods.ccg.rl("redstone_requester"), GoggleTooltipUtil::redstoneRequester);
 		GoggleTooltip.register(NozzleBlockEntity.class, Mods.ccg.rl("nozzle"), GoggleTooltipUtil::nozzle);
 		GoggleTooltip.register(BrassDiodeBlockEntity.class, Mods.ccg.rl("pulse"), GoggleTooltipUtil::pulse);
 		GoggleTooltip.register(
-			CrushingWheelControllerBlockEntity.class, Mods.ccg.rl("crushing_controller"),
+			CrushingWheelControllerBlockEntity.class,
+			Mods.ccg.rl("crushing_controller"),
 			GoggleTooltipUtil::crushingController
 		);
 		GoggleTooltip.register(DepotBlockEntity.class, Mods.ccg.rl("depot"), GoggleTooltipUtil::depot);
@@ -57,7 +57,9 @@ public class CCGGoggleEntries {
 		GoggleTooltip.register(FluidValveBlockEntity.class, Mods.ccg.rl("fluid_valve"), GoggleTooltipUtil::fluidTransport);
 		GoggleTooltip.registerNative(FluidTankBlockEntity.class);
 		GoggleTooltip.registerAfter(
-			FluidTankBlockEntity.class, GoggleTooltip.NATIVE, Mods.ccg.rl("fluid_tank"),
+			FluidTankBlockEntity.class,
+			GoggleTooltip.NATIVE,
+			Mods.ccg.rl("fluid_tank"),
 			GoggleTooltipUtil::fluidTank
 		);
 		GoggleTooltip.register(BasinBlockEntity.class, Mods.ccg.rl("basin"), GoggleTooltipUtil::basin);
@@ -72,12 +74,7 @@ public class CCGGoggleEntries {
 			GoggleTooltipUtil::hosePulley
 		);
 		GoggleTooltip.registerNative(DeployerBlockEntity.class);
-		GoggleTooltip.registerBefore(
-			DeployerBlockEntity.class,
-			GoggleTooltip.NATIVE,
-			Mods.ccg.rl("deployer"),
-			GoggleTooltipUtil::deployer
-		);
+		GoggleTooltip.registerBefore(DeployerBlockEntity.class, GoggleTooltip.NATIVE, Mods.ccg.rl("deployer"), GoggleTooltipUtil::deployer);
 		GoggleTooltip.register(KineticBlockEntity.class, Mods.ccg.rl("kinetic"), GoggleTooltipUtil::kinetic);
 		GoggleTooltip.registerNative(SawBlockEntity.class);
 		GoggleTooltip.registerAfter(SawBlockEntity.class, GoggleTooltip.NATIVE, Mods.ccg.rl("saw"), GoggleTooltipUtil::saw);

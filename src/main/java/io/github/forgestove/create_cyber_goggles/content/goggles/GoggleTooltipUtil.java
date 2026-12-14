@@ -501,6 +501,7 @@ public class GoggleTooltipUtil {
 	}
 	public static boolean hosePulley(List<Component> tooltip, HosePulleyBlockEntity be) {
 		var data = (HosePulleyTooltipData) be;
+		CCGCreateLang.translate("gui.goggles.fluid_container").forGoggles(tooltip);
 		CCGLang.of().fluidEntry(data.ccg$getTankFluid(), data.ccg$getTankCapacity()).forGoggles(tooltip);
 		return true;
 	}

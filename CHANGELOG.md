@@ -1,3 +1,4 @@
-- Add item tooltip blacklist
-- Fix missing rendering of entity-rendered blocks in the GUI
-- Update flexconfig to 0.5.0
+- New Crowdin translations by GitHub Action
+- Add missing information of the hose pulley
+- Fix the issue where ClientItemListTooltipComponent does not render ItemDecorations
+- Add packager information prompts compatible with Create: FluidLogistics

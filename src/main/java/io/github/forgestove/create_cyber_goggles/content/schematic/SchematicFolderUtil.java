@@ -66,6 +66,42 @@ public class SchematicFolderUtil {
 	}
 	public static @NotNull String normalizeUploadName(String schematic) {
 		String normalized = schematic == null ? "" : schematic.replace('\\', '/').trim();
+		while (normalized.startsWith("/")) normalized = normalized.substring(1);
+		if (normalized.isEmpty() || normalized.endsWith("/")) normalized = normalized + "upload.nbt";
+		if (!normalized.endsWith(".nbt")) normalized = normalized + ".nbt";
+		var encoded = new StringBuilder(normalized.length());
+		for (var i = 0; i < normalized.length(); i++) {
+			char c = normalized.charAt(i);
+			if (c == '%' || c < 0x20 || "\"/:*<>?\\|".indexOf(c) >= 0) encoded.append(String.format("%%%02X", (int) c));
+			else encoded.append(c);
+		}
+		return encoded.toString();
+	}
+	private static @Nullable String decodeUploadName(String uploadName) {
+		var decoded = new StringBuilder(uploadName.length());
+		for (var i = 0; i < uploadName.length(); i++) {
+			char c = uploadName.charAt(i);
+			if (c != '%') {
+				decoded.append(c);
+				continue;
+			}
+			if (i + 2 >= uploadName.length()) return null;
+			try {
+				decoded.append((char) Integer.parseInt(uploadName.substring(i + 1, i + 3), 16));
+			} catch (NumberFormatException e) {
+				return null;
+			}
+			i += 2;
+		}
+		return decoded.toString();
+	}
+	public static @NotNull String displayUploadName(String uploadName) {
+		String raw = uploadName == null ? "" : uploadName;
+		String decoded = decodeUploadName(raw);
+		return decoded == null ? raw : decoded;
+	}
+	private static @NotNull String legacyUploadName(String schematic) {
+		String normalized = schematic == null ? "" : schematic.replace('\\', '/').trim();
 		if (normalized.isEmpty()) return "upload.nbt";
 		int slash = normalized.lastIndexOf('/');
 		String dir = slash >= 0 ? normalized.substring(0, slash) : "";
@@ -77,14 +113,22 @@ public class SchematicFolderUtil {
 		if (!uploadName.endsWith(".nbt")) return uploadName + ".nbt";
 		return uploadName;
 	}
-	public static @Nullable Path denormalizeUploadName(String uploadName) {
+	public static @Nullable Path resolveUploadPath(String uploadName) {
 		String normalized = uploadName == null ? "" : uploadName.replace('\\', '/').trim();
 		if (normalized.isEmpty()) return null;
-		int underscore = normalized.indexOf('_');
-		if (underscore < 0) return null;
-		String dir = normalized.substring(0, underscore);
-		String file = normalized.substring(underscore + 1);
-		if (file.isEmpty()) return null;
-		return Path.of(CreatePaths.SCHEMATICS_DIR.toString(), dir, file);
+		String decoded = decodeUploadName(normalized);
+		if (decoded != null) {
+			Path direct = CreatePaths.SCHEMATICS_DIR.resolve(decoded).normalize();
+			if (direct.startsWith(CreatePaths.SCHEMATICS_DIR) && Files.isRegularFile(direct)) return direct;
+		}
+		try (Stream<@NotNull Path> paths = Files.walk(CreatePaths.SCHEMATICS_DIR)) {
+			return paths.filter(Files::isRegularFile)
+				.filter(path -> path.getFileName().toString().endsWith(".nbt"))
+				.filter(path -> legacyUploadName(CreatePaths.SCHEMATICS_DIR.relativize(path).toString()).equals(normalized))
+				.findFirst()
+				.orElse(null);
+		} catch (IOException ignored) {
+			return null;
+		}
 	}
 }

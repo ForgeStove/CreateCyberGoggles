@@ -4,6 +4,8 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.simibubi.create.content.schematics.SchematicItem;
 import com.simibubi.create.foundation.utility.CreatePaths;
 import io.github.forgestove.create_cyber_goggles.content.schematic.SchematicFolderUtil;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
@@ -22,10 +24,17 @@ public abstract class SchematicItemMixin {
 	private static InputStream openInputWithFallback(Path path, OpenOption[] options, Operation<InputStream> original) {
 		if (Files.exists(path)) return original.call(path, options);
 		if (!path.startsWith(CreatePaths.SCHEMATICS_DIR)) return original.call(path, options);
-		String uploadName = path.getFileName().toString();
-		Path fallback = SchematicFolderUtil.denormalizeUploadName(uploadName);
-		if (fallback == null) return original.call(path, options);
-		if (Files.exists(fallback)) return original.call(fallback, options);
-		return original.call(path, options);
+		Path resolved = SchematicFolderUtil.resolveUploadPath(path.getFileName().toString());
+		return original.call(resolved == null ? path : resolved, options);
+	}
+	@WrapOperation(
+		method = "appendHoverText", at = @At(
+		value = "INVOKE",
+		target = "Lnet/minecraft/world/item/ItemStack;get(Lnet/minecraft/core/component/DataComponentType;)Ljava/lang/Object;"
+	)
+	)
+	private static Object displayDecodedName(ItemStack stack, DataComponentType<?> type, Operation<Object> original) {
+		Object value = original.call(stack, type);
+		return value instanceof String name ? SchematicFolderUtil.displayUploadName(name) : value;
 	}
 }

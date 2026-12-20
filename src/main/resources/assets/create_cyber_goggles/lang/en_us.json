@@ -112,6 +112,8 @@
 	"create_cyber_goggles.config.option.goggles.gameMode.enableInSurvival.tooltip": "Always enable goggles in Survival mode",
 	"create_cyber_goggles.config.option.goggles.hideStaticKineticInfo": "Hide Static Kinetic Info",
 	"create_cyber_goggles.config.option.goggles.hideStaticKineticInfo.tooltip": "Hide kinetic information for static blocks in goggles",
+	"create_cyber_goggles.config.option.goggles.jadeTakeover": "Take Over Jade",
+	"create_cyber_goggles.config.option.goggles.jadeTakeover.tooltip": "Show Jade's content in the Cyber Goggles style and hide Jade's box",
 	"create_cyber_goggles.config.option.goggles.maxFractionDigits": "Max Fraction Digits",
 	"create_cyber_goggles.config.option.goggles.maxFractionDigits.tooltip": "The maximum fraction digits used for precise number",
 	"create_cyber_goggles.config.option.goggles.onlyOnWithGoggles": "Only On With Goggles",

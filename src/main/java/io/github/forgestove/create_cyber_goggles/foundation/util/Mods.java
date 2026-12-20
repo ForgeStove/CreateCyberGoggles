@@ -19,6 +19,7 @@ public enum Mods {
 	extra_gauges,
 	fluidlogistics,
 	flywheel,
+	jade,
 	jei,
 	minecraft,
 	modernui,

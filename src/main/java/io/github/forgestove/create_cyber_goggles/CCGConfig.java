@@ -27,7 +27,6 @@ public class CCGConfig {
 	public Aeronautics aeronautics = new Aeronautics();
 	@Category public Misc misc = new Misc();
 	public static class Goggles {
-		@Category public GameMode gameMode = new GameMode();
 		public boolean enhancedInfo = true;
 		public boolean hideStaticKineticInfo = false;
 		public boolean fluidTransport = true;
@@ -40,7 +39,9 @@ public class CCGConfig {
 		public boolean canRenderOnValueBox = false;
 		public boolean enableFadeOut = true;
 		public boolean preciseNumber = true;
+		public boolean jadeTakeover = false;
 		@Range("[0,)") public int maxFractionDigits = 2;
+		@Category public GameMode gameMode = new GameMode();
 		public static class GameMode {
 			public boolean enableGoggles = true;
 			public boolean enableInSurvival = true;

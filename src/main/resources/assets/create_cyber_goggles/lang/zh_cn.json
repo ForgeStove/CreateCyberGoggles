@@ -112,6 +112,8 @@
 	"create_cyber_goggles.config.option.goggles.gameMode.enableInSurvival.tooltip": "在生存模式下始终启用护目镜",
 	"create_cyber_goggles.config.option.goggles.hideStaticKineticInfo": "隐藏静态旋转信息",
 	"create_cyber_goggles.config.option.goggles.hideStaticKineticInfo.tooltip": "在护目镜中隐藏静态方块的旋转信息",
+	"create_cyber_goggles.config.option.goggles.jadeTakeover": "接管 Jade",
+	"create_cyber_goggles.config.option.goggles.jadeTakeover.tooltip": "用护目镜风格显示 Jade 收集的内容并隐藏 Jade 的悬浮框",
 	"create_cyber_goggles.config.option.goggles.maxFractionDigits": "最大分数位数",
 	"create_cyber_goggles.config.option.goggles.maxFractionDigits.tooltip": "精确数值所使用的最大分数位数",
 	"create_cyber_goggles.config.option.goggles.onlyOnWithGoggles": "仅在护目镜启用时启用",

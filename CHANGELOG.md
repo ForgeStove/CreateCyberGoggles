@@ -1,6 +1,1 @@
-- New Crowdin translations by GitHub Action
-- Fix blueprint export
-- Update flexConfig to 0.5.1
-- Fix schematics in subdirectories failing to load
-- Add Jade tooltip takeover [#124](https://github.com/ForgeStove/CreateCyberGoggles/issues/124)
-- Optimize blueprint preview
+- Optimize built-in config i18n

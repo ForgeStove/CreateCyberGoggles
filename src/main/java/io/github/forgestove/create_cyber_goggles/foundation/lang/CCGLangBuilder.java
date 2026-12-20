@@ -208,7 +208,7 @@ public class CCGLangBuilder {
 		return add(stack.getHoverName().copy().setStyle(stack.getDisplayName().getStyle()));
 	}
 	public CCGLangBuilder itemEntry(ItemStack stack) {
-		return itemEntry(stack, itemName(stack).component().copy());
+		return itemEntry(stack, new CCGLangBuilder(namespace).itemName(stack).component().copy());
 	}
 	public CCGLangBuilder itemEntry(ItemStack stack, Component label) {
 		MutableComponent marker = Component.empty();

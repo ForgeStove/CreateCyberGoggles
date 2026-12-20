@@ -119,6 +119,7 @@ public class CCGConfig {
 		public static class Preview {
 			public boolean previewEnabled = true;
 			public boolean tooltipPreview = true;
+			public boolean alwaysTooltipPreview = true;
 			@Range("[1,)") public int maxBlockVolume = 216000;
 			@Range("[48,512]") public int sidePanelWidth = 156;
 			@Range("[48,512]") public int maxHeight = 156;

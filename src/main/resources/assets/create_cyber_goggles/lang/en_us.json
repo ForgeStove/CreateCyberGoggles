@@ -252,6 +252,8 @@
 	"create_cyber_goggles.config.option.schematic.image.defaultWidth.tooltip": "Default width of a rendered schematic image [Pixels]",
 	"create_cyber_goggles.config.option.schematic.image.usePreviewRotation": "Use Preview Rotation",
 	"create_cyber_goggles.config.option.schematic.image.usePreviewRotation.tooltip": "Render the image from the 3D preview panel's current angle instead of an isometric one",
+	"create_cyber_goggles.config.option.schematic.preview.alwaysTooltipPreview": "Always Preview In Tooltip",
+	"create_cyber_goggles.config.option.schematic.preview.alwaysTooltipPreview.tooltip": "Show the 3D preview on hover without holding ALT",
 	"create_cyber_goggles.config.option.schematic.preview.defaultPitch": "Default Pitch",
 	"create_cyber_goggles.config.option.schematic.preview.defaultPitch.tooltip": "Initial vertical tilt of a selected schematic [Degrees]",
 	"create_cyber_goggles.config.option.schematic.preview.defaultYaw": "Default Yaw",

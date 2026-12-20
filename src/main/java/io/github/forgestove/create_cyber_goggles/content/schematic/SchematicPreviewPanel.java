@@ -37,7 +37,8 @@ public class SchematicPreviewPanel {
 	private static final int CHECKER_SIZE = 10;
 	private static final int CHECKER_LIGHT = 0xFF7E90BD;
 	private static final int CHECKER_DARK = 0xFF6874AD;
-	private static final int FRAME_COLOR = 0xFFFFFFFF;
+	private static final int FRAME_OUTER_COLOR = 0xFF000000;
+	private static final int FRAME_INNER_COLOR = 0xFFFFFFFF;
 	private String currentFile;
 	private String pendingFile;
 	private long pendingSince;
@@ -111,18 +112,22 @@ public class SchematicPreviewPanel {
 		lastW = w;
 		lastH = h;
 		tickLoad();
-		int innerX = x + BORDER;
-		int innerY = y + BORDER;
-		int innerW = w - 2 * BORDER;
-		int innerH = h - 2 * BORDER;
-		drawCheckerboard(graphics, innerX, innerY, innerW, innerH);
-		graphics.fill(x, y, x + w, y + BORDER, FRAME_COLOR);
-		graphics.fill(x, y + h - BORDER, x + w, y + h, FRAME_COLOR);
-		graphics.fill(x, y, x + BORDER, y + h, FRAME_COLOR);
-		graphics.fill(x + w - BORDER, y, x + w, y + h, FRAME_COLOR);
+		int innerX = x + BORDER + 1;
+		int innerY = y + BORDER + 1;
+		int innerW = w - (BORDER + 1) * 2;
+		int innerH = h - (BORDER + 1) * 2;
+		drawCheckerboard(graphics, x + BORDER, y + BORDER, w - 2 * BORDER, h - 2 * BORDER);
+		drawFrame(graphics, x, y, w, h, FRAME_OUTER_COLOR);
+		drawFrame(graphics, x + BORDER, y + BORDER, w - 2 * BORDER, h - 2 * BORDER, FRAME_INNER_COLOR);
 		Minecraft mc = ClientUtil.mc;
 		if (state == State.OK && renderer != null && schematicLevel != null) renderPreview(graphics, innerX, innerY, innerW, innerH);
 		else drawCenteredStatus(graphics, mc, innerX, innerY, innerW, innerH);
+	}
+	private void drawFrame(GuiGraphics graphics, int x, int y, int w, int h, int color) {
+		graphics.fill(x, y, x + w, y + 1, color);
+		graphics.fill(x, y + h - 1, x + w, y + h, color);
+		graphics.fill(x, y, x + 1, y + h, color);
+		graphics.fill(x + w - 1, y, x + w, y + h, color);
 	}
 	private void tickLoad() {
 		int loadDelay = CCG.config.schematic.preview.loadDelayMs;

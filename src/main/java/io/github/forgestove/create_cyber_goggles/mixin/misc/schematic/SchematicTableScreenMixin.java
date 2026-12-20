@@ -1,4 +1,5 @@
 package io.github.forgestove.create_cyber_goggles.mixin.misc.schematic;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.simibubi.create.content.schematics.table.SchematicTableMenu;
 import com.simibubi.create.content.schematics.table.SchematicTableScreen;
 import com.simibubi.create.foundation.gui.AllGuiTextures;
@@ -11,6 +12,7 @@ import io.github.forgestove.create_cyber_goggles.CCG;
 import io.github.forgestove.create_cyber_goggles.content.schematic.SchematicExportButton;
 import io.github.forgestove.create_cyber_goggles.content.schematic.SchematicExportController;
 import io.github.forgestove.create_cyber_goggles.content.schematic.SchematicFolderSelector;
+import io.github.forgestove.create_cyber_goggles.content.schematic.SchematicFolderUtil;
 import io.github.forgestove.create_cyber_goggles.content.schematic.SchematicImageUtil;
 import io.github.forgestove.create_cyber_goggles.content.schematic.SchematicLang;
 import io.github.forgestove.create_cyber_goggles.content.schematic.SchematicPreviewAccess;
@@ -22,6 +24,7 @@ import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
+import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -33,11 +36,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.ArrayList;
 import java.util.List;
-/**
- * 蓝图桌界面的本模组增强：递归扫描文件夹选择器（原有）、旁挂 3D 预览面板
- * （来自 Create: Schematic Preview，titlo10，MIT）、导出渲染图按钮与长文件名截断
- * （来自 Create: Blueprinted，MIT）。
- */
 @Mixin(SchematicTableScreen.class)
 public abstract class SchematicTableScreenMixin extends AbstractSimiContainerScreen<SchematicTableMenu> implements SchematicPreviewAccess {
 	@Shadow protected AllGuiTextures background;
@@ -46,7 +44,9 @@ public abstract class SchematicTableScreenMixin extends AbstractSimiContainerScr
 	@Shadow private IconButton refreshButton;
 	@Shadow private Label schematicsLabel;
 	@Shadow private List<Rect2i> extraAreas;
-	@Shadow @Final private Component availableSchematicsTitle;
+	@Shadow
+	@Final
+	private Component availableSchematicsTitle;
 	@Unique private SchematicFolderSelector ccg$folderSelector;
 	@Unique private SchematicTablePreviewController ccg$previewController;
 	@Unique private SchematicExportController ccg$exportController;
@@ -129,13 +129,21 @@ public abstract class SchematicTableScreenMixin extends AbstractSimiContainerScr
 		}
 		cir.setReturnValue(List.copyOf(areas));
 	}
-	// endregion
+	@ModifyExpressionValue(
+		method = "containerTick", at = @At(
+		value = "FIELD",
+		target = "Lcom/simibubi/create/content/schematics/table/SchematicTableBlockEntity;uploadingSchematic:Ljava/lang/String;",
+		opcode = Opcodes.GETFIELD
+	)
+	)
+	private String ccg$decodeUploadingName(String uploadingSchematic) {
+		return uploadingSchematic == null ? null : SchematicFolderUtil.displayUploadName(uploadingSchematic);
+	}
 	@Inject(method = "containerTick", at = @At("TAIL"))
 	private void containerTickTail(CallbackInfo ci) {
 		if (ccg$folderSelector != null) ccg$folderSelector.reassertVisibility();
 		if (ccg$exportController != null) ccg$exportController.refreshTooltip();
 	}
-	/** 截断过长的文件名。 */
 	@Inject(method = "renderBg", at = @At("HEAD"))
 	private void truncateSchematicName(GuiGraphics graphics, float partialTicks, int mouseX, int mouseY, CallbackInfo ci) {
 		if (!CCG.config.schematic.truncateSchematicName) return;

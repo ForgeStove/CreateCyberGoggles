@@ -8,7 +8,6 @@ import com.simibubi.create.infrastructure.config.CClient;
 import io.github.forgestove.create_cyber_goggles.CCG;
 import io.github.forgestove.create_cyber_goggles.CCGConfig.Overlay;
 import io.github.forgestove.create_cyber_goggles.api.ItemRenderable;
-import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.marker.MarkerSplit;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.TooltipTheme.Theme;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientFluidEntryTooltipComponent;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientFluidEntryTooltipComponent.FluidEntryTooltipComponent;
@@ -20,8 +19,7 @@ import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.compone
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientItemListTooltipComponent.ItemListTooltipComponent;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientItemRowTooltipComponent;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientItemRowTooltipComponent.ItemRowTooltipComponent;
-import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientSchematicPreviewTooltipComponent;
-import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientSchematicPreviewTooltipComponent.SchematicPreviewTooltip;
+import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.marker.MarkerSplit;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import io.github.forgestove.create_cyber_goggles.foundation.util.Mods;
 import net.createmod.catnip.gui.element.BoxElement;
@@ -200,7 +198,6 @@ public class TooltipOverlay {
 					components.add(new ClientItemListTooltipComponent(new ItemListTooltipComponent(items, indent, maxColumns, box)));
 				case FluidListTooltipComponent(var fluids, var indent, var maxColumns) ->
 					components.add(new ClientFluidListTooltipComponent(new FluidListTooltipComponent(fluids, indent, maxColumns)));
-				case SchematicPreviewTooltip preview -> components.add(new ClientSchematicPreviewTooltipComponent(preview));
 				case FormattedCharSequence text -> components.add(ClientTooltipComponent.create(text));
 				default -> {}
 			}
@@ -228,7 +225,8 @@ public class TooltipOverlay {
 			y,
 			width,
 			height,
-			components, ClientUtil.mc.font,
+			components,
+			ClientUtil.mc.font,
 			DefaultTooltipPositioner.INSTANCE
 		);
 		if (preEvent.isCanceled()) return;

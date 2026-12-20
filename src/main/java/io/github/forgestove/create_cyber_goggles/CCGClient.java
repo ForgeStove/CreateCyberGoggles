@@ -16,7 +16,6 @@ import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.compone
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientItemEntryTooltipComponent;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientItemListTooltipComponent;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientItemRowTooltipComponent;
-import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientSchematicPreviewTooltipComponent;
 import io.github.forgestove.create_cyber_goggles.content.kinetic.KineticDebugger;
 import io.github.forgestove.create_cyber_goggles.content.kinetic.KineticParticle;
 import io.github.forgestove.create_cyber_goggles.content.replenish.ReplenishScreen;
@@ -53,7 +52,6 @@ public class CCGClient {
 		mod.addListener(ClientItemRowTooltipComponent::register);
 		mod.addListener(ClientFluidEntryTooltipComponent::register);
 		mod.addListener(ClientFluidListTooltipComponent::register);
-		mod.addListener(ClientSchematicPreviewTooltipComponent::register);
 		mod.addListener(DraftingShaders::register);
 		Mods.simulated.executeIfInstalled(() -> mod.addListener(ForceTooltipOverlay::register));
 		IEventBus game = NeoForge.EVENT_BUS;

@@ -252,6 +252,8 @@
 	"create_cyber_goggles.config.option.schematic.image.defaultWidth.tooltip": "渲染图片的默认宽度 [像素]",
 	"create_cyber_goggles.config.option.schematic.image.usePreviewRotation": "沿用预览朝向",
 	"create_cyber_goggles.config.option.schematic.image.usePreviewRotation.tooltip": "沿用 3D 预览面板的当前角度渲染，而不是等轴视角",
+	"create_cyber_goggles.config.option.schematic.preview.alwaysTooltipPreview": "始终显示提示框预览",
+	"create_cyber_goggles.config.option.schematic.preview.alwaysTooltipPreview.tooltip": "无需按住 ALT，悬停蓝图即显示 3D 预览",
 	"create_cyber_goggles.config.option.schematic.preview.defaultPitch": "默认俯仰角",
 	"create_cyber_goggles.config.option.schematic.preview.defaultPitch.tooltip": "选中蓝图时的初始俯仰角 [度]",
 	"create_cyber_goggles.config.option.schematic.preview.defaultYaw": "默认偏航角",

@@ -20,11 +20,9 @@ import io.github.forgestove.create_cyber_goggles.content.goggles.FanProcessingTr
 import io.github.forgestove.create_cyber_goggles.content.goggles.FanProcessingTracker.ProcessingInfo;
 import io.github.forgestove.create_cyber_goggles.content.goggles.GoggleTooltipUtil;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.marker.MarkerSplit;
-import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.marker.SchematicPreviewMarker;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.TooltipRendererDispatcher.Session;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientFluidEntryTooltipComponent;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientFluidEntryTooltipComponent.FluidEntryTooltipComponent;
-import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientSchematicPreviewTooltipComponent.SchematicPreviewTooltip;
 import io.github.forgestove.create_cyber_goggles.foundation.events.CCGKey;
 import io.github.forgestove.create_cyber_goggles.foundation.lang.CCGCreateLang;
 import io.github.forgestove.create_cyber_goggles.foundation.lang.CCGLang;
@@ -39,8 +37,6 @@ import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
-import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.ItemStack;
@@ -57,9 +53,6 @@ import org.joml.Vector2ic;
 import java.util.ArrayList;
 import java.util.List;
 public class ItemTooltip {
-	private static final int PREVIEW_MIN_SIZE = 48;
-	private static final int PREVIEW_EDGE_PADDING = 16;
-	private static final int PREVIEW_TEXT_HEIGHT = 48;
 	private static final int PREVIEW_TOOLTIP_INDEX = 1;
 	public static void itemTooltip(@NotNull ItemTooltipEvent event) {
 		if (!CCG.config.tooltip.extraItemTooltip) return;
@@ -167,19 +160,9 @@ public class ItemTooltip {
 		if (!AllItems.SCHEMATIC.isIn(stack) || !stack.has(AllDataComponents.SCHEMATIC_FILE)) return;
 		String fileName = stack.get(AllDataComponents.SCHEMATIC_FILE);
 		if (fileName == null || fileName.isBlank()) return;
-		boolean alt = Screen.hasAltDown();
+		if (preview.alwaysTooltipPreview) return;
 		int index = Math.min(PREVIEW_TOOLTIP_INDEX, tooltip.size());
-		tooltip.add(index, CCGKey.hint(CCGLang.translateDirect("gui.schematicPreview.altHint", CCGKey.keyName("Alt", alt))));
-		if (!alt) return;
-		MutableComponent marker = Component.empty();
-		int width = Mth.clamp(
-			ClientUtil.mc.getWindow().getGuiScaledWidth() - PREVIEW_EDGE_PADDING,
-			PREVIEW_MIN_SIZE,
-			preview.sidePanelWidth
-		);
-		int height = Mth.clamp(ClientUtil.mc.getWindow().getGuiScaledHeight() - PREVIEW_TEXT_HEIGHT, PREVIEW_MIN_SIZE, preview.maxHeight);
-		SchematicPreviewMarker.INSTANCE.put(marker, new SchematicPreviewTooltip(fileName, width, height));
-		tooltip.add(index + 1, marker);
+		tooltip.add(index, CCGKey.hint(CCGLang.translateDirect("gui.schematicPreview.altHint", CCGKey.keyName("Alt", Screen.hasAltDown()))));
 	}
 	public static void gatherComponents(@NotNull GatherComponents event) {
 		List<Either<FormattedText, TooltipComponent>> elements = event.getTooltipElements();

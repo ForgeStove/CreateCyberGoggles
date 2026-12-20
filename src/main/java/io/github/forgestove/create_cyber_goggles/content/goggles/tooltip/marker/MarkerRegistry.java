@@ -9,7 +9,6 @@ import java.util.List;
 public class MarkerRegistry {
 	private static final List<MarkerKind<?>> KINDS = new ArrayList<>();
 	static {
-		register(SchematicPreviewMarker.INSTANCE);
 		register(ItemEntryMarker.INSTANCE);
 		register(ItemRowMarker.INSTANCE);
 		register(ItemListMarker.INSTANCE);

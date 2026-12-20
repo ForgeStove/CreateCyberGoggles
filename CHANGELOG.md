@@ -1,4 +1,6 @@
 - New Crowdin translations by GitHub Action
-- Add missing information of the hose pulley
-- Fix the issue where ClientItemListTooltipComponent does not render ItemDecorations
-- Add packager information prompts compatible with Create: FluidLogistics
+- Fix blueprint export
+- Update flexConfig to 0.5.1
+- Fix schematics in subdirectories failing to load
+- Add Jade tooltip takeover [#124](https://github.com/ForgeStove/CreateCyberGoggles/issues/124)
+- Optimize blueprint preview

@@ -26,6 +26,7 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -89,8 +90,7 @@ public class SchematicImageUtil {
 		var tempFile = new File(directory, fileName + ".tmp");
 		try {
 			Files.write(tempFile.toPath(), imageByteArray);
-			if (!tempFile.renameTo(outputFile))
-				throw new IOException("Failed to rename temporary image file: " + tempFile.getAbsolutePath());
+			Files.move(tempFile.toPath(), outputFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
 			return outputFile;
 		} catch (IOException e) {
 			if (!tempFile.delete()) LOGGER.warn("Failed to delete temporary image file: {}", tempFile.getAbsolutePath());

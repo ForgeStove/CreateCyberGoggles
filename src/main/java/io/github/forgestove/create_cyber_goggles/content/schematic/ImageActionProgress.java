@@ -81,7 +81,7 @@ public enum ImageActionProgress {
 		var bar = new StringBuilder();
 		for (var i = 0; i < BAR_SEGMENTS; i++) bar.append(i < filled ? '█' : '▒');
 		boolean failed = progress.type == Type.FAIL;
-		MutableComponent message = CCGLang.translateDirect(progress.messageKey, state.fileName)
+		MutableComponent message = CCGLang.translateDirect("message.actionProgress." + progress.messageKey, state.fileName)
 			.withColor(failed ? SchematicLang.ERROR_DARKER : SchematicLang.DARK_BLUE)
 			.append(Component.literal(" " + bar).withStyle(Style.EMPTY.withColor(progress.barColor)));
 		if (!failed) message.append(Component.literal(" " + Math.round(clamped * 100F) + "%").withColor(SchematicLang.LIGHT_BLUE));

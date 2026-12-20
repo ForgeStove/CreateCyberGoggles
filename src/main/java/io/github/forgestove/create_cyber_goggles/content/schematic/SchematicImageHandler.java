@@ -103,7 +103,6 @@ public class SchematicImageHandler {
 		}
 	}
 	private void onExportFinish(@Nullable File outputFile, @Nullable Throwable e, Minecraft client) {
-		if (outputFile == null) return;
 		Throwable cause = getExceptionCause(e);
 		if (cause != null) {
 			if (cause instanceof IOException) client.execute(() -> source.sendFailure(EXPORT_ERROR));
@@ -111,6 +110,7 @@ public class SchematicImageHandler {
 			LOGGER.error("Failed to export schematic image: {}", schematicName, e);
 			return;
 		}
+		if (outputFile == null) return;
 		client.execute(() -> {
 			MutableComponent finalMessage = CCGLang.translateDirect("command.schematicExport.success")
 				.withColor(SchematicLang.LIGHT_BLUE)

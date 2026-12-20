@@ -1,1 +1,1 @@
-- Optimize built-in config i18n
+- Fix schematic cannon repeated item display

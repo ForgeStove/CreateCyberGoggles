@@ -112,6 +112,7 @@
 	"create_cyber_goggles.config.option.goggles.gameMode.enableInSurvival.tooltip": "Всегда включать очки в режиме выживания",
 	"create_cyber_goggles.config.option.goggles.hideStaticKineticInfo": "Скрыть кинетическую информацию для статических блоков в очках",
 	"create_cyber_goggles.config.option.goggles.hideStaticKineticInfo.tooltip": "Скрыть кинетическую информацию для статических блоков в очках",
+	"create_cyber_goggles.config.option.goggles.jadeTakeover.tooltip": "Показывать содержимое Jade в стиле Cyber Coggles и скрывать окно Jade",
 	"create_cyber_goggles.config.option.goggles.maxFractionDigits": "Макс. количество знаков после запятой",
 	"create_cyber_goggles.config.option.goggles.maxFractionDigits.tooltip": "Максимальное количество знаков после запятой, используемое для точных чисел",
 	"create_cyber_goggles.config.option.goggles.onlyOnWithGoggles": "Только в очках",

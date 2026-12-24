@@ -4,6 +4,7 @@
 	"plugin": "io.github.forgestove.create_cyber_goggles.mixin.MixinPlugin",
 	"package": "io.github.forgestove.create_cyber_goggles.mixin",
 	"client": [
+		"accessor.ActorVisualAccessor",
 		"accessor.AddressEditBoxAccessor",
 		"accessor.DepotBehaviourAccessor",
 		"accessor.DestinationSuggestionsAccessor",
@@ -110,7 +111,10 @@
 		"misc.config.ValueEntryMixin",
 		"misc.contraption.ContinuousOBBColliderMixin",
 		"misc.contraption.ContraptionColliderMixin",
+		"misc.contraption.ContraptionEntityRendererMixin",
 		"misc.contraption.ContraptionHandlerClientMixin",
+		"misc.contraption.DeployerActorVisualMixin",
+		"misc.contraption.DeployerRendererMixin",
 		"misc.contraption.LocalPlayerViewRotationMixin",
 		"misc.contraption.PlayerEdgeProtectionMixin",
 		"misc.equipment.CardboardArmorStealthOverlayMixin",

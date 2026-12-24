@@ -146,6 +146,8 @@
 	"create_cyber_goggles.config.option.misc.expressionInput.tooltip": "Allow typing simple arithmetic expressions in quantity input boxes",
 	"create_cyber_goggles.config.option.misc.fixContraptionRender": "Fix Missing Contraption Rendering",
 	"create_cyber_goggles.config.option.misc.fixContraptionRender.tooltip": "Fix the Deployer not rendering its held item, filter item and holding hand pose on contraptions",
+	"create_cyber_goggles.config.option.misc.selectContraptionBlock": "Select Blocks on Contraptions",
+	"create_cyber_goggles.config.option.misc.selectContraptionBlock.tooltip": "Make the block selection box target contraption blocks instead of passing through; hold the interact-through key to pass through",
 	"create_cyber_goggles.config.option.misc.fixGuiBlockPreview": "Fix GUI Block Preview",
 	"create_cyber_goggles.config.option.misc.fixGuiBlockPreview.tooltip": "Fix missing fluids and duplicated models in GUI block previews",
 	"create_cyber_goggles.config.option.misc.followContraptionRotation": "Camera Follows Contraption Rotation",

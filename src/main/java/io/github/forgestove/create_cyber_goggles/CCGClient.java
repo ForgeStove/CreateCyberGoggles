@@ -1,5 +1,6 @@
 package io.github.forgestove.create_cyber_goggles;
 import io.github.forgestove.create_cyber_goggles.content.chainConveyor.ChainConveyorFlowHandler;
+import io.github.forgestove.create_cyber_goggles.content.contraption.ContraptionSelection;
 import io.github.forgestove.create_cyber_goggles.content.drafting.DraftingShaders;
 import io.github.forgestove.create_cyber_goggles.content.drafting.DraftingViewHandler;
 import io.github.forgestove.create_cyber_goggles.content.forceOverlay.ForceOverlay;
@@ -36,6 +37,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.client.event.RenderHighlightEvent.Block;
 @Mod(value = CCG.ID, dist = Dist.CLIENT)
 public class CCGClient {
 	public CCGClient(ModContainer container) {
@@ -69,6 +71,7 @@ public class CCGClient {
 		game.addListener(KineticDebugger::tick);
 		game.addListener(Outliner::tick);
 		game.addListener(ChainConveyorFlowHandler::render);
+		game.addListener(Block.class, ContraptionSelection::renderHighlight);
 		game.addListener(TipOverlay::tick);
 		game.addListener(DraftingViewHandler::render);
 		game.addListener(EnderChestTooltipUtil::clear);

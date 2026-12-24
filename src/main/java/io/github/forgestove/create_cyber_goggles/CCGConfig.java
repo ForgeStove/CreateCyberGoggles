@@ -189,6 +189,7 @@ public class CCGConfig {
 		public boolean autoReplenishStock = true;
 		public boolean fixGuiBlockPreview = true;
 		public boolean fixContraptionRender = true;
+		public boolean selectContraptionBlock = true;
 		public List<String> replenishTypeOrder = new ArrayList<>(List.of(
 			"create:crushing",
 			"create:milling",

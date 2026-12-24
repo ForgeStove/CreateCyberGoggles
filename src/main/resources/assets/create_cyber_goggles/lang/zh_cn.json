@@ -146,6 +146,8 @@
 	"create_cyber_goggles.config.option.misc.expressionInput.tooltip": "允许在数量输入框中输入简单的运算",
 	"create_cyber_goggles.config.option.misc.fixContraptionRender": "修复动态结构渲染缺失",
 	"create_cyber_goggles.config.option.misc.fixContraptionRender.tooltip": "修复机械手在动态结构上不显示手持物品、过滤槽物品和握持手型的问题",
+	"create_cyber_goggles.config.option.misc.selectContraptionBlock": "选择动态结构上的方块",
+	"create_cyber_goggles.config.option.misc.selectContraptionBlock.tooltip": "让方块选择框选中动态结构上的方块而不是直接穿透，按住穿透交互按键时仍然穿透",
 	"create_cyber_goggles.config.option.misc.fixGuiBlockPreview": "修复界面方块预览",
 	"create_cyber_goggles.config.option.misc.fixGuiBlockPreview.tooltip": "修复界面方块预览中不渲染流体和模型重复渲染",
 	"create_cyber_goggles.config.option.misc.followContraptionRotation": "视角跟随动态结构旋转",

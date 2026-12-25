@@ -15,7 +15,7 @@ public class CCGJeiPlugin implements IModPlugin {
 	}
 	@Override
 	public void registerRecipeTransferHandlers(@NotNull IRecipeTransferRegistration registration) {
-		if (CCG.config.misc.jei.redstoneRequesterJEIRequest)
+		if (CCG.config.recipeViewer.redstoneRequesterJEIRequest)
 			registration.addUniversalRecipeTransferHandler(new RedstoneRequesterTransferHandler());
 	}
 }

@@ -14,6 +14,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -21,7 +22,8 @@ import java.util.concurrent.ConcurrentHashMap;
 public class MixinPlugin implements IMixinConfigPlugin {
 	private static final Logger LOGGER = LogUtils.getLogger();
 	private static final String DESCRIPTOR = Type.getDescriptor(MixinCondition.class);
-	private static final Map<String, Boolean> CACHE = new ConcurrentHashMap<>();
+	private static final Map<String, Result> CACHE = new ConcurrentHashMap<>();
+	private final Map<GroupKey, List<String>> groups = new LinkedHashMap<>();
 	private String mixinPackage;
 	private static List<String> dedupe(List<String> values) {
 		var result = new ArrayList<String>();
@@ -61,24 +63,17 @@ public class MixinPlugin implements IMixinConfigPlugin {
 			if (element instanceof String[] constant) constants.add(constant[1]);
 		return constants;
 	}
-	private boolean satisfiesModCondition(String mixinClassName) {
+	private Result evaluate(String mixinClassName) {
 		ModConditions condition = readModCondition(mixinClassName);
-		if (condition == null) return true;
+		if (condition == null) return new Result(true, null);
 		List<String> overlap = condition.require().stream().filter(condition.conflict()::contains).toList();
 		if (!overlap.isEmpty()) {
 			LOGGER.error("Conditional Mixin {} has the same mods in require and conflict: {}", mixinClassName, overlap);
-			return false;
+			return new Result(false, condition);
 		}
 		boolean applied = condition.require().stream().allMatch(id -> LoadingModList.get().getModFileById(id) != null)
 			&& condition.conflict().stream().noneMatch(id -> LoadingModList.get().getModFileById(id) != null);
-		LOGGER.info(
-			"Conditional Mixin {} {}: require={} conflict={}",
-			mixinClassName,
-			applied ? "applied" : "skipped",
-			condition.require(),
-			condition.conflict()
-		);
-		return applied;
+		return new Result(applied, condition);
 	}
 	private @Nullable ModConditions readModCondition(String mixinClassName) {
 		var require = new ArrayList<String>();
@@ -105,6 +100,32 @@ public class MixinPlugin implements IMixinConfigPlugin {
 		if (!found) return null;
 		return new ModConditions(dedupe(require), dedupe(conflict));
 	}
+	private synchronized void record(String mixinClassName, @Nullable ModConditions condition, boolean applied) {
+		String shortName = mixinPackage != null && mixinClassName.startsWith(mixinPackage + ".")
+			? mixinClassName.substring(mixinPackage.length() + 1)
+			: mixinClassName;
+		int dot = shortName.lastIndexOf('.');
+		String pkg = dot < 0 ? "" : shortName.substring(0, dot);
+		String name = shortName.substring(dot + 1);
+		List<String> require = condition == null ? List.of() : condition.require();
+		List<String> conflict = condition == null ? List.of() : condition.conflict();
+		List<String> names = groups.computeIfAbsent(new GroupKey(pkg, require, conflict, applied), key -> new ArrayList<>());
+		if (!names.contains(name)) names.add(name);
+	}
+	private synchronized void flush() {
+		if (groups.isEmpty()) return;
+		var snapshot = new LinkedHashMap<>(groups);
+		groups.clear();
+		snapshot.forEach((key, names) -> {
+			String summary = names.size() == 1 ? names.getFirst() : names.size() + " mixins";
+			String conditions = key.require().isEmpty() && key.conflict().isEmpty()
+				? ""
+				: " (require=" + key.require() + " conflict=" + key.conflict() + ")";
+			String line = "Mixin [" + key.pkg() + "] " + (key.applied() ? "applied" : "skipped") + conditions + ": " + summary;
+			if (key.applied()) LOGGER.debug(line);
+			else LOGGER.info(line);
+		});
+	}
 	@Override
 	public void onLoad(String mixinPackage) {
 		this.mixinPackage = mixinPackage;
@@ -115,17 +136,25 @@ public class MixinPlugin implements IMixinConfigPlugin {
 	}
 	@Override
 	public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-		return CACHE.computeIfAbsent(mixinClassName, this::satisfiesModCondition);
+		Result result = CACHE.computeIfAbsent(mixinClassName, this::evaluate);
+		record(mixinClassName, result.condition(), result.applied());
+		return result.applied();
 	}
 	@Override
-	public void acceptTargets(Set<String> myTargets, Set<String> otherTargets) {}
+	public void acceptTargets(Set<String> myTargets, Set<String> otherTargets) {
+		flush();
+	}
 	@Override
 	public List<String> getMixins() {
 		return null;
 	}
 	@Override
-	public void preApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {}
+	public void preApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {
+		flush();
+	}
 	@Override
 	public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {}
 	private record ModConditions(List<String> require, List<String> conflict) {}
+	private record Result(boolean applied, @Nullable ModConditions condition) {}
+	private record GroupKey(String pkg, List<String> require, List<String> conflict, boolean applied) {}
 }

@@ -23,7 +23,7 @@ import java.util.Optional;
 public abstract class RadialWrenchMenuMixin {
 	@Inject(method = "tryCreateFor", at = @At("HEAD"), cancellable = true)
 	private static void tryCreateFor(BlockState state, BlockPos pos, Level level, CallbackInfoReturnable<Optional<RadialWrenchMenu>> cir) {
-		if (!CCG.config.misc.wrench.enchancedRotationMenu) return;
+		if (!CCG.config.wrench.enchancedRotationMenu) return;
 		boolean isCreative = ClientUtil.mc.player != null && ClientUtil.mc.player.isCreative();
 		if (!isCreative && RadialWrenchMenu.BLOCK_BLACKLIST.contains(RegisteredObjectsHelper.getKeyOrThrow(state.getBlock()))) {
 			cir.setReturnValue(Optional.empty());

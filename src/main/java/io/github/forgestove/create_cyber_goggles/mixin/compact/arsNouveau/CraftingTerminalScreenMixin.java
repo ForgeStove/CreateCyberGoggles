@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class CraftingTerminalScreenMixin {
 	@Inject(method = "drawStackSize", at = @At("HEAD"), cancellable = true)
 	public void drawStackSize(GuiGraphics gui, Font font, long size, int x, int y, CallbackInfo ci) {
-		if (!CCG.config.misc.createStackCount.enableCreateStyleStackCount) return;
+		if (!CCG.config.ui.enableCreateStyleStackCount) return;
 		ItemCountFontUtil.renderSizeLabel(gui, font, x, y, ItemCountFontUtil.getStyledAmount(NumberFormatUtil.formatNumber(size)));
 		ci.cancel();
 	}

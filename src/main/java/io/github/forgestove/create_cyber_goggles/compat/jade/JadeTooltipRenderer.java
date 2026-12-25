@@ -3,7 +3,7 @@ import com.simibubi.create.content.equipment.goggles.GoggleOverlayRenderer;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 import com.simibubi.create.infrastructure.config.CClient;
 import io.github.forgestove.create_cyber_goggles.CCG;
-import io.github.forgestove.create_cyber_goggles.CCGConfig.Overlay;
+import io.github.forgestove.create_cyber_goggles.CCGConfig.UI;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.OverlayLayoutManager;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.TooltipOverlay;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.TooltipTheme.Theme;
@@ -20,7 +20,7 @@ import snownee.jade.overlay.OverlayRenderer;
 
 import java.util.ArrayList;
 import java.util.List;
-class JadeTooltipRenderer {
+public class JadeTooltipRenderer {
 	private static final int LINE_GAP = 2;
 	private static final int PANEL_PADDING = 3;
 	private static final int PANEL_GAP = 6;
@@ -52,10 +52,10 @@ class JadeTooltipRenderer {
 		var height = Math.round(Math.max(contentHeight, iconHeight));
 		var guiWidth = gui.guiWidth();
 		var guiHeight = gui.guiHeight();
-		Overlay overlay = CCG.config.overlay;
+		UI ui = CCG.config.ui;
 		CClient cfg = AllConfigs.client();
-		var contentX = Mth.clamp(guiWidth / 2 + cfg.overlayOffsetX.get() + overlay.overlayPos.x + 12, 0, Math.max(0, guiWidth - width));
-		var contentY = guiHeight / 2 + cfg.overlayOffsetY.get() + overlay.overlayPos.y - 12;
+		var contentX = Mth.clamp(guiWidth / 2 + cfg.overlayOffsetX.get() + ui.overlayPos.x + 12, 0, Math.max(0, guiWidth - width));
+		var contentY = guiHeight / 2 + cfg.overlayOffsetY.get() + ui.overlayPos.y - 12;
 		if (GoggleOverlayRenderer.hoverTicks > 0) contentY -= height + 10;
 		var panelX = contentX - PANEL_PADDING;
 		var panelW = width + PANEL_PADDING * 2;

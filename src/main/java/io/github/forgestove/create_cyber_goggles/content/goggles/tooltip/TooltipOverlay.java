@@ -6,7 +6,7 @@ import com.simibubi.create.content.equipment.goggles.GoggleOverlayRenderer;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 import com.simibubi.create.infrastructure.config.CClient;
 import io.github.forgestove.create_cyber_goggles.CCG;
-import io.github.forgestove.create_cyber_goggles.CCGConfig.Overlay;
+import io.github.forgestove.create_cyber_goggles.CCGConfig.UI;
 import io.github.forgestove.create_cyber_goggles.api.ItemRenderable;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.TooltipTheme.Theme;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientFluidEntryTooltipComponent;
@@ -54,7 +54,7 @@ public class TooltipOverlay {
 		event.registerAbove(VanillaGuiLayers.HOTBAR, Mods.ccg.rl("tooltip_overlay"), TooltipOverlay::renderOverlay);
 	}
 	public static void renderOverlay(GuiGraphics gui, DeltaTracker deltaTracker) {
-		if (!CCG.config.overlay.renderItemOverlay || !CCG.config.goggles.gameMode.enableGoggles) return;
+		if (!CCG.config.ui.renderItemOverlay || !CCG.config.goggles.gameMode.enableGoggles) return;
 		if (ClientUtil.shouldSuppressInfo()) return;
 		if (ClientUtil.mc.isPaused() || ClientUtil.isInGUI() || ClientUtil.mc.options.hideGui) {
 			hoverTicks = 0;
@@ -87,7 +87,7 @@ public class TooltipOverlay {
 		if (itemStack.isEmpty()) return;
 		PoseStack pose = gui.pose();
 		pose.pushPose();
-		Overlay overlay = CCG.config.overlay;
+		UI ui = CCG.config.ui;
 		CClient cfg = AllConfigs.client();
 		Theme theme = getTheme();
 		Color back = theme.backColor();
@@ -102,13 +102,13 @@ public class TooltipOverlay {
 		}
 		int width = gui.guiWidth();
 		int height = gui.guiHeight();
-		int x = width / 2 + cfg.overlayOffsetX.get() + overlay.overlayPos.x;
-		int y = height / 2 + cfg.overlayOffsetY.get() + overlay.overlayPos.y;
-		if (overlay.tooltipFlagType == null) overlay.tooltipFlagType = TooltipFlagType.Default;
+		int x = width / 2 + cfg.overlayOffsetX.get() + ui.overlayPos.x;
+		int y = height / 2 + cfg.overlayOffsetY.get() + ui.overlayPos.y;
+		if (ui.tooltipFlagType == null) ui.tooltipFlagType = TooltipFlagType.Default;
 		List<Component> tooltipLines = itemStack.getTooltipLines(
 			TooltipContext.of(ClientUtil.mc.level),
 			ClientUtil.mc.player,
-			overlay.tooltipFlagType.getFlag()
+			ui.tooltipFlagType.getFlag()
 		);
 		List<ClientTooltipComponent> components = buildTooltipComponents(tooltipLines, width - x - 16, true);
 		ClientTooltipComponent itemEntryComponent = ClientTooltipComponent.create(new ItemEntryTooltipComponent(
@@ -130,11 +130,11 @@ public class TooltipOverlay {
 		pose.popPose();
 	}
 	public static @NotNull Theme getTheme() {
-		Overlay overlay = CCG.config.overlay;
-		boolean useCCGCustom = overlay.useCustomColor;
+		UI ui = CCG.config.ui;
+		boolean useCCGCustom = ui.useCustomColor;
 		if (!useCCGCustom) {
-			if (overlay.tooltipTheme == null) overlay.tooltipTheme = TooltipTheme.Default;
-			Theme theme = overlay.tooltipTheme.theme;
+			if (ui.tooltipTheme == null) ui.tooltipTheme = TooltipTheme.Default;
+			Theme theme = ui.tooltipTheme.theme;
 			if (theme != null) return theme;
 			CClient cfg = AllConfigs.client();
 			Boolean useCreateCustom = cfg.overlayCustomColor.get();
@@ -145,7 +145,7 @@ public class TooltipOverlay {
 			Color bot = useCreateCustom ? new Color(cfg.overlayBorderColorBot.get()) : BoxElement.COLOR_VANILLA_BORDER.getSecond().copy();
 			return new Theme(back, top, bot);
 		}
-		return new Theme(overlay.backgroundColor, overlay.borderTopColor, overlay.borderBottomColor);
+		return new Theme(ui.backgroundColor, ui.borderTopColor, ui.borderBottomColor);
 	}
 	public static @NotNull List<ClientTooltipComponent> buildTooltipComponents(
 		@NotNull List<Component> tooltipLines,

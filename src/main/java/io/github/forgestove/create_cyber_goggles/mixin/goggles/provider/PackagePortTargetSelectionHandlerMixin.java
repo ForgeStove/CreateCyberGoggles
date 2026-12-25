@@ -88,6 +88,6 @@ public abstract class PackagePortTargetSelectionHandlerMixin {
 	)
 	)
 	private static boolean removeDownLimit(boolean original) {
-		return original || CCG.config.misc.removePackagePortDownLimit;
+		return original || CCG.config.requests.removePackagePortDownLimit;
 	}
 }

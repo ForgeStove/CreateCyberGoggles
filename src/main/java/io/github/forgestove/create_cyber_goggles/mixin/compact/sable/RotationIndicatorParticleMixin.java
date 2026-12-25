@@ -1,15 +1,12 @@
-package io.github.forgestove.create_cyber_goggles.mixin.misc.kinetic;
+package io.github.forgestove.create_cyber_goggles.mixin.compact.sable;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.simibubi.create.content.kinetics.base.RotationIndicatorParticle;
 import dev.ryanhcode.sable.Sable;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
-import io.github.forgestove.create_cyber_goggles.foundation.util.Mods;
-import io.github.forgestove.create_cyber_goggles.mixin.MixinCondition;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-@MixinCondition(require = Mods.sable)
 @Mixin(RotationIndicatorParticle.class)
 public abstract class RotationIndicatorParticleMixin {
 	@WrapOperation(

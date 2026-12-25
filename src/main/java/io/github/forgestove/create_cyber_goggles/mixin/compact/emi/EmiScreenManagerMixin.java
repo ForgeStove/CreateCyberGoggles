@@ -20,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class EmiScreenManagerMixin {
 	@Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
 	private static void ccg$altFillRedstoneRequester(double mouseX, double mouseY, int button, CallbackInfoReturnable<Boolean> cir) {
-		if (!CCG.config.misc.jei.redstoneRequesterJEIRequest || button != 0 || !Screen.hasAltDown()) return;
+		if (!CCG.config.recipeViewer.redstoneRequesterJEIRequest || button != 0 || !Screen.hasAltDown()) return;
 		AbstractContainerScreen<?> base = EmiApi.getHandledScreen();
 		if (!(base instanceof RedstoneRequesterScreen screen)) return;
 		EmiStackInteraction hovered = EmiScreenManager.getHoveredStack((int) mouseX, (int) mouseY, false);

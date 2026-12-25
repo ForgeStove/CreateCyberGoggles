@@ -79,7 +79,7 @@ public class ContraptionSelection {
 		return Direction.getNearest(worldNormal.x, worldNormal.y, worldNormal.z);
 	}
 	public static void renderHighlight(Block event) {
-		if (!CCG.config.misc.selectContraptionBlock) return;
+		if (!CCG.config.contraption.selectContraptionBlock) return;
 		if (!(event.getTarget() instanceof ContraptionHitResult hit)) return;
 		BlockState state = hit.getLocalState();
 		if (state == null) return;

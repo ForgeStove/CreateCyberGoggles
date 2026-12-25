@@ -342,7 +342,7 @@ public class ReplenishPlanner {
 	public static List<RecipeHolder<?>> candidatesFor(ItemStack target, InventorySummary summary) {
 		if (ClientUtil.mc.level == null) return List.of();
 		RegistryAccess registry = ClientUtil.mc.level.registryAccess();
-		List<String> typeOrder = CCG.config.misc.replenishTypeOrder;
+		List<String> typeOrder = CCG.config.requests.replenishTypeOrder;
 		List<Candidate> found = new ArrayList<>();
 		outer:
 		for (RecipeHolder<?> holder : ClientUtil.mc.level.getRecipeManager().getRecipes()) {

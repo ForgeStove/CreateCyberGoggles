@@ -20,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class ChainConveyorInteractionHandlerMixin {
 	@Inject(method = "isActive", at = @At("HEAD"), cancellable = true)
 	private static void isActive(CallbackInfoReturnable<Boolean> cir) {
-		if (!CCG.config.misc.chainConveyor.alwaysAllowRidingChain) return;
+		if (!CCG.config.chainConveyor.alwaysAllowRidingChain) return;
 		if (ClientUtil.mc.player == null) {
 			cir.setReturnValue(false);
 			return;
@@ -34,11 +34,11 @@ public abstract class ChainConveyorInteractionHandlerMixin {
 		at = @At(value = "INVOKE", target = "Lcom/simibubi/create/AllTags$AllItemTags;matches(Lnet/minecraft/world/item/ItemStack;)Z")
 	)
 	private static boolean onUse(AllItemTags instance, ItemStack stack, Operation<Boolean> original) {
-		return !CCG.config.misc.chainConveyor.alwaysAllowRidingChain && original.call(instance, stack);
+		return !CCG.config.chainConveyor.alwaysAllowRidingChain && original.call(instance, stack);
 	}
 	@Inject(method = "onUse", at = @At("TAIL"))
 	private static void injectTail(CallbackInfoReturnable<Boolean> cir) {
-		if (!CCG.config.misc.chainConveyor.alwaysAllowRidingChain) return;
+		if (!CCG.config.chainConveyor.alwaysAllowRidingChain) return;
 		if (ClientUtil.mc.player == null) return;
 		if (!ClientUtil.mc.player.isShiftKeyDown()) {
 			ChainConveyorRidingHandler.embark(

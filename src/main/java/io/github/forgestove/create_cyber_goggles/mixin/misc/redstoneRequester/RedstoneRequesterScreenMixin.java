@@ -30,7 +30,7 @@ public abstract class RedstoneRequesterScreenMixin extends AbstractSimiContainer
 	)
 	)
 	public <E> E mouseScrolled(List<Integer> instance, int i, E e, Operation<E> original, @Local(name = "scrollY") double scrollY) {
-		if (!CCG.config.misc.removeRequestLimit) return original.call(instance, i, e);
+		if (!CCG.config.requests.removeRequestLimit) return original.call(instance, i, e);
 		Integer current = instance.get(i);
 		int amount = ClientUtil.getModifiedScrollAmount();
 		// 值恰为 1 时修正步进：shift +63 / ctrl +9

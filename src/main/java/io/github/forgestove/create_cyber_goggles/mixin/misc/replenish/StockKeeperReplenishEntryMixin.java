@@ -44,7 +44,7 @@ public abstract class StockKeeperReplenishEntryMixin extends AbstractSimiContain
 	}
 	@Inject(method = "init", at = @At("TAIL"))
 	private void addAutoReplenishButton(CallbackInfo ci) {
-		if (!CCG.config.misc.autoReplenishStock || !thiz().isSchematicListMode()) return;
+		if (!CCG.config.requests.autoReplenishStock || !thiz().isSchematicListMode()) return;
 		var btn = new IconButton(leftPos + imageWidth - 10, topPos + 20, AllIcons.I_ADD);
 		btn.withCallback(() -> {
 			List<ReplenishGroup> groups = ccg$buildGroups();

@@ -53,7 +53,7 @@ public abstract class StockKeeperRequestScreenMixin extends AbstractSimiContaine
 	), index = 1
 	)
 	private List<CraftingEntry> plainRequest(List<CraftingEntry> orderedCrafts) {
-		if (!CCG.config.misc.jei.allowLargeCrafting) return orderedCrafts;
+		if (!CCG.config.requests.allowLargeCrafting) return orderedCrafts;
 		return ccg$plainRequest ? List.of() : orderedCrafts;
 	}
 	@ModifyArg(
@@ -64,7 +64,7 @@ public abstract class StockKeeperRequestScreenMixin extends AbstractSimiContaine
 	), index = 0
 	)
 	private PackageOrder orderedByRecipe(PackageOrder orderedStacks) {
-		if (!CCG.config.misc.jei.allowLargeCrafting || !ccg$plainRequest) return orderedStacks;
+		if (!CCG.config.requests.allowLargeCrafting || !ccg$plainRequest) return orderedStacks;
 		List<BigItemStack> groups = ccg$recipeGroups();
 		return groups.isEmpty() ? orderedStacks : new PackageOrder(groups);
 	}
@@ -116,7 +116,7 @@ public abstract class StockKeeperRequestScreenMixin extends AbstractSimiContaine
 		int newTypeLimit,
 		Operation<Pair<Integer, List<List<BigItemStack>>>> original
 	) {
-		if (!CCG.config.misc.jei.optimizeRecipeProcessing)
+		if (!CCG.config.recipeViewer.optimizeRecipeProcessing)
 			return original.call(instance, cbis, availableItems, countModifier, newTypeLimit);
 		Set<Item> items = new HashSet<>();
 		for (Ingredient ingredient : cbis.getIngredients()) {
@@ -134,7 +134,7 @@ public abstract class StockKeeperRequestScreenMixin extends AbstractSimiContaine
 	}
 	@Inject(method = "resolveIngredientAmounts", at = @At("HEAD"), cancellable = true)
 	private void fastResolve(List<List<BigItemStack>> validIngredients, CallbackInfoReturnable<List<List<BigItemStack>>> cir) {
-		if (!CCG.config.misc.jei.optimizeRecipeProcessing) return;
+		if (!CCG.config.recipeViewer.optimizeRecipeProcessing) return;
 		Map<BigItemStack, Integer> shareCount = new IdentityHashMap<>();
 		for (List<BigItemStack> list : validIngredients)
 			for (BigItemStack entry : list)
@@ -150,7 +150,7 @@ public abstract class StockKeeperRequestScreenMixin extends AbstractSimiContaine
 	}
 	@Inject(method = "init", at = @At("TAIL"))
 	private void addPlainRequestButton(CallbackInfo ci) {
-		if (!CCG.config.misc.jei.allowLargeCrafting) return;
+		if (!CCG.config.requests.allowLargeCrafting) return;
 		StockKeeperRequestScreen thiz = thiz();
 		var button = new IconButton(thiz.getGuiLeft() + windowWidth - 29, thiz.getGuiTop() + windowHeight - 21, AllIcons.I_3x3);
 		button.green = !ccg$plainRequest;

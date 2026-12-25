@@ -52,12 +52,12 @@ public class RequestAmountScreen extends AbstractSimiScreen {
 		super.init();
 		var confirmButton = new IconButton(x + 185, y + 55, AllIcons.I_CONFIRM);
 		confirmButton.withCallback(this::apply);
-		confirmButton.setToolTip(Component.translatable("flexconfig.quit.confirm"));
+		confirmButton.setToolTip(Component.translatable("flexconfig.done"));
 		var cancelButton = new IconButton(x + 155, y + 55, AllIcons.I_CONFIG_BACK);
 		cancelButton.withCallback(this::onClose);
 		cancelButton.setToolTip(Component.translatable("gui.cancel"));
 		amountInput = new EditBox(ClientUtil.mc.font, x + 44, y + 28, 129, 9, stack.getHoverName());
-		amountInput.setFilter(CCG.config.misc.expressionInput
+		amountInput.setFilter(CCG.config.requests.expressionInput
 			? ExpressionParser::isAllowed
 			: value -> value.chars().allMatch(Character::isDigit));
 		amountInput.setResponder(text -> {
@@ -106,7 +106,7 @@ public class RequestAmountScreen extends AbstractSimiScreen {
 		pose.pushPose();
 		pose.translate(windowXOffset, windowYOffset, 0);
 		if (amountInput.getValue().isEmpty()) gui.drawString(ClientUtil.mc.font, String.valueOf(max), 44, 28, 0x808080, false);
-		if (CCG.config.misc.expressionInput) renderPreview(gui);
+		if (CCG.config.requests.expressionInput) renderPreview(gui);
 		GuiGameElement.of(stack).at(16, 24).render(gui);
 		MutableComponent title = CCGLang.of().itemName(stack).component();
 		gui.drawString(ClientUtil.mc.font, title, (210 - ClientUtil.mc.font.width(title)) / 2, 4, 0x303030, false);

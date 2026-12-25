@@ -126,7 +126,7 @@ public class RedstoneRequesterInteractions extends GhostItemInteractions {
 			screen,
 			stack,
 			amounts.get(index),
-			CCG.config.misc.removeRequestLimit ? Integer.MAX_VALUE : 256,
+			CCG.config.requests.removeRequestLimit ? Integer.MAX_VALUE : 256,
 			count -> amounts.set(index, count)
 		));
 		return true;

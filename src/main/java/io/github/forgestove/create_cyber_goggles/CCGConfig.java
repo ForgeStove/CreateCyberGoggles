@@ -3,6 +3,7 @@ import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.Tooltip
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.TooltipTheme;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import io.github.forgestove.create_cyber_goggles.foundation.util.CommonUtil;
+import io.github.forgestove.flexconfig.api.ConfigType;
 import io.github.forgestove.flexconfig.api.annotation.Category;
 import io.github.forgestove.flexconfig.api.annotation.ColorValue;
 import io.github.forgestove.flexconfig.api.annotation.Condition;
@@ -15,16 +16,21 @@ import io.github.forgestove.flexconfig.api.registration.ConfigChangeHandler;
 import java.awt.Point;
 import java.util.ArrayList;
 import java.util.List;
-@Config(CCG.ID)
+@Config(value = CCG.ID, type = ConfigType.CLIENT)
 public class CCGConfig {
 	@Category public Goggles goggles = new Goggles();
 	@Category public Tooltip tooltip = new Tooltip();
-	@Category public Overlay overlay = new Overlay();
+	@Category public UI ui = new UI();
 	@Category public Outliner outliner = new Outliner();
 	@Category public Schematic schematic = new Schematic();
 	@Category
 	@Condition("simulated")
 	public Aeronautics aeronautics = new Aeronautics();
+	@Category public Requests requests = new Requests();
+	@Category public RecipeViewer recipeViewer = new RecipeViewer();
+	@Category public Contraption contraption = new Contraption();
+	@Category public Wrench wrench = new Wrench();
+	@Category public ChainConveyor chainConveyor = new ChainConveyor();
 	@Category public Misc misc = new Misc();
 	public static class Goggles {
 		public boolean enhancedInfo = true;
@@ -39,7 +45,6 @@ public class CCGConfig {
 		public boolean canRenderOnValueBox = false;
 		public boolean enableFadeOut = true;
 		public boolean preciseNumber = true;
-		public boolean jadeTakeover = false;
 		@Range("[0,)") public int maxFractionDigits = 2;
 		@Category public GameMode gameMode = new GameMode();
 		public static class GameMode {
@@ -83,7 +88,7 @@ public class CCGConfig {
 		public boolean crushingController = true;
 		public boolean millstone = true;
 	}
-	public static class Overlay {
+	public static class UI {
 		public boolean renderItemOverlay = true;
 		public Point overlayPos = new Point();
 		public TooltipFlagType tooltipFlagType = TooltipFlagType.Default;
@@ -92,15 +97,9 @@ public class CCGConfig {
 		@ColorValue(true) public int backgroundColor = 0x00000000;
 		@ColorValue(true) public int borderTopColor = 0x00000000;
 		@ColorValue(true) public int borderBottomColor = 0x00000000;
-		@Category public DraftingView draftingView = new DraftingView();
-		public static class DraftingView {
-			public boolean draftingViewEnabled = false;
-			@Range(value = "[0,1]", slider = true) public double paletteOffset = 0.25;
-			public boolean pixelate = true;
-			@Range(value = "[1,16]", slider = true) public double pixelScale = 4;
-			@ColorValue public int lineColor = 0x2E3032;
-			@ColorValue public int lineShadowColor = 0x696965;
-		}
+		@Condition("jade") public boolean jadeTakeover = false;
+		public boolean enableCreateStyleStackCount = false;
+		@ColorValue(true) public int countOutlineColor = 0xFF383838;
 	}
 	public static class Outliner {
 		public boolean renderAnalogBox = true;
@@ -113,6 +112,7 @@ public class CCGConfig {
 	public static class Schematic {
 		@Category public Preview preview = new Preview();
 		@Category public Image image = new Image();
+		@Category public DraftingView draftingView = new DraftingView();
 		public boolean truncateSchematicName = true;
 		public boolean fixSchematicName = true;
 		public boolean recursiveSchematicScan = true;
@@ -133,6 +133,14 @@ public class CCGConfig {
 			@Range("[64,8192]") public int alternateWidth = 2048;
 			@Range(value = "[1,4]", slider = true, step = 1) public int defaultAntialiasing = 2;
 			public boolean usePreviewRotation = true;
+		}
+		public static class DraftingView {
+			public boolean draftingViewEnabled = false;
+			@Range(value = "[0,1]", slider = true) public double paletteOffset = 0.25;
+			public boolean pixelate = true;
+			@Range(value = "[1,16]", slider = true) public double pixelScale = 4;
+			@ColorValue public int lineColor = 0x2E3032;
+			@ColorValue public int lineShadowColor = 0x696965;
 		}
 	}
 	public static class Aeronautics {
@@ -168,28 +176,14 @@ public class CCGConfig {
 			public boolean showMagneticForce = true;
 		}
 	}
-	public static class Misc {
-		@Category public ChainConveyor chainConveyor = new ChainConveyor();
-		@Category public Wrench wrench = new Wrench();
-		@Category public CreateStackCount createStackCount = new CreateStackCount();
-		@Category public Jei jei = new Jei();
+	public static class Requests {
+		public boolean allowLargeCrafting = true;
 		public boolean quickRequestActions = true;
+		public boolean removeRequestLimit = true;
 		public boolean expressionInput = true;
 		public boolean multiplyAllValues = true;
 		public boolean abbreviateCounts = true;
-		public boolean removeRequestLimit = true;
-		@WarnCheat public boolean removeMechanicalArmLimit = false;
-		@WarnCheat public boolean removePackagePortDownLimit = false;
-		public boolean infEditBoxLength = false;
-		public boolean removeCardboardOverlay = true;
-		public boolean removeNetheriteFirstPerson = false;
-		public boolean preventSelectionDiscard = true;
-		public boolean preventAutoCloseFilter = false;
-		public boolean allowDivingBoot = true;
 		public boolean autoReplenishStock = true;
-		public boolean fixGuiBlockPreview = true;
-		public boolean fixContraptionRender = true;
-		public boolean selectContraptionBlock = true;
 		public List<String> replenishTypeOrder = new ArrayList<>(List.of(
 			"create:crushing",
 			"create:milling",
@@ -202,41 +196,53 @@ public class CCGConfig {
 			"create:deploying",
 			"create:item_application"
 		));
-		@WarnCheat public boolean removeTrainDamage = false;
+		@WarnCheat public boolean removeMechanicalArmLimit = false;
+		@WarnCheat public boolean removePackagePortDownLimit = false;
+	}
+	public static class RecipeViewer {
+		public boolean redstoneRequesterJEIRequest = true;
+		public boolean showScrapContent = true;
+		public boolean optimizeRecipeProcessing = true;
+	}
+	public static class Contraption {
+		public boolean fixContraptionRender = true;
+		public boolean selectContraptionBlock = true;
+		public boolean jadeContraptionCoordinates = true;
+		public boolean jadeContraptionStorage = true;
 		public boolean allowSneakWalkOnContraption = true;
 		public boolean followContraptionRotation = true;
+	}
+	public static class Wrench {
+		public boolean betterEncasedCogwheel = true;
+		public boolean betterEncasedPipe = true;
+		public boolean betterChassis = true;
+		public boolean alwaysShowScrollValue = true;
+		public boolean leftClickFastDismantle = true;
+		public boolean removeCooldown = true;
+		@WarnCheat public boolean alwaysAllowRotating = true;
+		@WarnCheat public boolean enchancedRotationMenu = false;
+	}
+	public static class ChainConveyor {
+		@WarnCheat public boolean alwaysAllowRidingChain = false;
+		public boolean preventFalling = false;
+		@WarnCheat public boolean enhancedConnection = true;
+		public boolean cardBoardedYourself = false;
+	}
+	public static class Misc {
+		public boolean infEditBoxLength = false;
+		public boolean removeCardboardOverlay = true;
+		public boolean removeNetheriteFirstPerson = false;
+		public boolean preventSelectionDiscard = true;
+		public boolean preventAutoCloseFilter = false;
+		public boolean allowDivingBoot = true;
+		public boolean fixGuiBlockPreview = true;
+		@WarnCheat public boolean removeTrainDamage = false;
 		@WarnCheat public boolean enableNegativeInfThrottle = false;
 		public boolean forcedBackend = false;
 		public boolean nbtFix = false;
 		@OnChange(SoundReloadHandler.class)
 		@Range(value = "[255,8191]", slider = true, step = 128)
 		public int soundPoolLimit = 255;
-		public static class ChainConveyor {
-			@WarnCheat public boolean alwaysAllowRidingChain = false;
-			public boolean preventFalling = false;
-			@WarnCheat public boolean enhancedConnection = true;
-			public boolean cardBoardedYourself = false;
-		}
-		public static class Wrench {
-			public boolean betterEncasedCogwheel = true;
-			public boolean betterEncasedPipe = true;
-			public boolean betterChassis = true;
-			public boolean alwaysShowScrollValue = true;
-			public boolean leftClickFastDismantle = true;
-			public boolean removeCooldown = true;
-			@WarnCheat public boolean alwaysAllowRotating = true;
-			@WarnCheat public boolean enchancedRotationMenu = false;
-		}
-		public static class CreateStackCount {
-			public boolean enableCreateStyleStackCount = false;
-			@ColorValue(true) public int countOutlineColor = 0xFF383838;
-		}
-		public static class Jei {
-			public boolean allowLargeCrafting = true;
-			public boolean optimizeRecipeProcessing = true;
-			public boolean redstoneRequesterJEIRequest = true;
-			public boolean showScrapContent = true;
-		}
 	}
 	public static class SoundReloadHandler implements ConfigChangeHandler {
 		@Override

@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class EmiRenderHelperMixin {
 	@Inject(method = "renderAmount", at = @At("HEAD"), cancellable = true)
 	private static void renderAmount(EmiDrawContext context, int x, int y, Component amount, CallbackInfo ci) {
-		if (!CCG.config.misc.createStackCount.enableCreateStyleStackCount) return;
+		if (!CCG.config.ui.enableCreateStyleStackCount) return;
 		ItemCountFontUtil.renderSizeLabel(context.raw(), ClientUtil.mc.font, x, y, ItemCountFontUtil.getStyledAmount(amount));
 		ci.cancel();
 	}

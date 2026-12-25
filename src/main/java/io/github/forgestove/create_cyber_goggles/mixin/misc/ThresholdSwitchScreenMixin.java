@@ -36,7 +36,7 @@ public abstract class ThresholdSwitchScreenMixin extends AbstractSimiScreen {
 	}
 	@Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
 	public void openPopup(double mouseX, double mouseY, int button, CallbackInfoReturnable<Boolean> cir) {
-		if (button != InputConstants.MOUSE_BUTTON_MIDDLE || !CCG.config.misc.quickRequestActions || !CCGKey.stockRequestSetter.isDown())
+		if (button != InputConstants.MOUSE_BUTTON_MIDDLE || !CCG.config.requests.quickRequestActions || !CCGKey.stockRequestSetter.isDown())
 			return;
 		if (ccg$openPopupForHoveredInput(mouseX, mouseY)) cir.setReturnValue(true);
 	}
@@ -85,7 +85,7 @@ public abstract class ThresholdSwitchScreenMixin extends AbstractSimiScreen {
 	)
 	)
 	public ScrollInput modifyScrollStep(ScrollInput instance, Function<StepContext, Integer> step, Operation<ScrollInput> original) {
-		if (!CCG.config.misc.quickRequestActions) return original.call(instance, step);
+		if (!CCG.config.requests.quickRequestActions) return original.call(instance, step);
 		Function<StepContext, Integer> modified = sc -> {
 			int amount = ClientUtil.getModifiedScrollAmount();
 			int valueStep = getValueStep();
@@ -96,12 +96,12 @@ public abstract class ThresholdSwitchScreenMixin extends AbstractSimiScreen {
 	}
 	@Inject(method = "init", at = @At("TAIL"))
 	public void addMultiplier(CallbackInfo ci) {
-		if (!CCG.config.misc.multiplyAllValues) return;
+		if (!CCG.config.requests.multiplyAllValues) return;
 		addRenderableWidget(MultiplyScreen.createButton(guiLeft + 35, guiTop + 79, this::ccg$multiplyAll));
 	}
 	@Inject(method = "updateInputBoxes", at = @At("TAIL"))
 	public void alignShiftStep(CallbackInfo ci) {
-		if (!CCG.config.misc.quickRequestActions) return;
+		if (!CCG.config.requests.quickRequestActions) return;
 		int valueStep = getValueStep();
 		onAbove.withShiftStep(valueStep);
 		offBelow.withShiftStep(valueStep);

@@ -51,7 +51,7 @@ public abstract class CreateRecipeCategoryMixin<T extends Recipe<?>> implements 
 	) {
 		T t = holder.value();
 		if (!(t instanceof SequencedAssemblyRecipe recipe)) return;
-		if (!CCG.config.misc.jei.showScrapContent || recipe.getOutputChance() == 1 || !SequencedAssemblyUtil.isOverJunkSlot(mouseX,
+		if (!CCG.config.recipeViewer.showScrapContent || recipe.getOutputChance() == 1 || !SequencedAssemblyUtil.isOverJunkSlot(mouseX,
 			mouseY))
 			return;
 		int junkCount = SequencedAssemblyUtil.getJunkCount(recipe);
@@ -96,7 +96,7 @@ public abstract class CreateRecipeCategoryMixin<T extends Recipe<?>> implements 
 	) {
 		T t = holder.value();
 		if (!(t instanceof SequencedAssemblyRecipe recipe)) return;
-		if (!CCG.config.misc.jei.showScrapContent || recipe.getOutputChance() == 1) return;
+		if (!CCG.config.recipeViewer.showScrapContent || recipe.getOutputChance() == 1) return;
 		int junkCount = SequencedAssemblyUtil.getJunkCount(recipe);
 		if (junkCount <= 0) return;
 		long[] state = SequencedAssemblyUtil.getState(recipe);
@@ -117,7 +117,7 @@ public abstract class CreateRecipeCategoryMixin<T extends Recipe<?>> implements 
 	@Override
 	public void createRecipeExtras(@NotNull IRecipeExtrasBuilder builder, @NotNull RecipeHolder<T> holder, @NotNull IFocusGroup focuses) {
 		IRecipeCategory.super.createRecipeExtras(builder, holder, focuses);
-		if (!CCG.config.misc.jei.showScrapContent) return;
+		if (!CCG.config.recipeViewer.showScrapContent) return;
 		T t = holder.value();
 		if (!(t instanceof SequencedAssemblyRecipe recipe)) return;
 		if (!SequencedAssemblyUtil.shouldEnable(recipe)) return;

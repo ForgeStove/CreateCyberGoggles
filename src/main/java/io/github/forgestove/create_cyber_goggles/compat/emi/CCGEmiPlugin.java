@@ -15,7 +15,7 @@ import java.util.List;
 public class CCGEmiPlugin implements EmiPlugin {
 	@Override
 	public void register(EmiRegistry registry) {
-		if (!CCG.config.misc.jei.redstoneRequesterJEIRequest) return;
+		if (!CCG.config.recipeViewer.redstoneRequesterJEIRequest) return;
 		MenuType<RedstoneRequesterMenu> type = AllMenuTypes.REDSTONE_REQUESTER.get();
 		registry.addRecipeHandler(type, RedstoneRequesterEmiHandler.INSTANCE);
 		List<EmiRecipeHandler<?>> handlers = EmiRecipeFiller.handlers.get(type);

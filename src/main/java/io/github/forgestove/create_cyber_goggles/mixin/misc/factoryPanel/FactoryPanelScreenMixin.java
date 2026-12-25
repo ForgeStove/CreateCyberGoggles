@@ -31,7 +31,7 @@ public abstract class FactoryPanelScreenMixin extends AbstractSimiScreen impleme
 	@Shadow private BigItemStack outputConfig;
 	@ModifyConstant(method = "mouseScrolled", constant = @Constant(intValue = 64))
 	public int modifyMaxScrollAmount(int original) {
-		return CCG.config.misc.removeRequestLimit ? Integer.MAX_VALUE : original;
+		return CCG.config.requests.removeRequestLimit ? Integer.MAX_VALUE : original;
 	}
 	@ModifyArg(method = "mouseScrolled", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;clamp(III)I"), index = 0)
 	public int modifyScrollAmount(
@@ -39,7 +39,7 @@ public abstract class FactoryPanelScreenMixin extends AbstractSimiScreen impleme
 		@Local(name = "itemStack") BigItemStack itemStack,
 		@Local(name = "scrollY") double scrollY
 	) {
-		if (!CCG.config.misc.removeRequestLimit) return original;
+		if (!CCG.config.requests.removeRequestLimit) return original;
 		int amount = ClientUtil.getModifiedScrollAmount();
 		if (itemStack.count == 1 && amount > 1) amount--;
 		return (int) (itemStack.count + Math.signum(scrollY) * amount);
@@ -53,10 +53,10 @@ public abstract class FactoryPanelScreenMixin extends AbstractSimiScreen impleme
 	}
 	@Inject(method = "init", at = @At("TAIL"))
 	public void addMultiplyButton(CallbackInfo ci) {
-		if (!CCG.config.misc.multiplyAllValues || restocker) return;
+		if (!CCG.config.requests.multiplyAllValues || restocker) return;
 		addRenderableWidget(MultiplyScreen.createButton(
 			guiLeft + 31, guiTop + 87, factor -> {
-				int max = CCG.config.misc.removeRequestLimit ? Integer.MAX_VALUE : 64;
+				int max = CCG.config.requests.removeRequestLimit ? Integer.MAX_VALUE : 64;
 				if (!outputConfig.stack.isEmpty()) outputConfig.count = MultiplyScreen.scale(outputConfig.count, factor, 1, max);
 				for (BigItemStack stack : inputConfig)
 					if (!stack.stack.isEmpty()) stack.count = MultiplyScreen.scale(stack.count, factor, 1, max);
@@ -75,7 +75,7 @@ public abstract class FactoryPanelScreenMixin extends AbstractSimiScreen impleme
 	}
 	@Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
 	public void openPopup(double mouseX, double mouseY, int button, CallbackInfoReturnable<Boolean> cir) {
-		if (CCG.config.misc.quickRequestActions && CCGKey.stockRequestSetter.isDown()) {
+		if (CCG.config.requests.quickRequestActions && CCGKey.stockRequestSetter.isDown()) {
 			var result = false;
 			var finished = false;
 			if (!craftingActive) {
@@ -83,7 +83,7 @@ public abstract class FactoryPanelScreenMixin extends AbstractSimiScreen impleme
 					int outputX = guiLeft + 160;
 					int outputY = guiTop + 48;
 					if (mouseX >= outputX && mouseX < outputX + 16 && mouseY >= outputY && mouseY < outputY + 16) {
-						int max = CCG.config.misc.removeRequestLimit ? Integer.MAX_VALUE : 64;
+						int max = CCG.config.requests.removeRequestLimit ? Integer.MAX_VALUE : 64;
 						ClientUtil.mc.setScreen(new RequestAmountScreen(
 							thiz(),
 							outputConfig.stack,
@@ -101,7 +101,7 @@ public abstract class FactoryPanelScreenMixin extends AbstractSimiScreen impleme
 					if (mouseX < inputX || mouseX >= inputX + 16 || mouseY < inputY || mouseY >= inputY + 16) continue;
 					BigItemStack itemStack = inputConfig.get(i);
 					if (itemStack.stack.isEmpty()) break;
-					int max = CCG.config.misc.removeRequestLimit ? Integer.MAX_VALUE : 64;
+					int max = CCG.config.requests.removeRequestLimit ? Integer.MAX_VALUE : 64;
 					ClientUtil.mc.setScreen(new RequestAmountScreen(
 						thiz(),
 						itemStack.stack,

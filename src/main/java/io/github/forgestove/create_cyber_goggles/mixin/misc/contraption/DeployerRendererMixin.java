@@ -17,7 +17,7 @@ public abstract class DeployerRendererMixin {
 	)
 	)
 	private static PartialModel handPose(PartialModel original, @Local(argsOnly = true) MovementContext context) {
-		if (!CCG.config.misc.fixContraptionRender) return original;
+		if (!CCG.config.contraption.fixContraptionRender) return original;
 		return DeployerSupplementRenderer.getHandPose(context);
 	}
 }

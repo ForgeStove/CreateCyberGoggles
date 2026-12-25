@@ -9,7 +9,7 @@ public class ContraptionRotationEvents {
 		var player = ClientUtil.mc.player;
 		if (player == null) return;
 		ContraptionRotationTracker.refreshPose(player);
-		if (!CCG.config.misc.followContraptionRotation) {
+		if (!CCG.config.contraption.followContraptionRotation) {
 			ContraptionRotationTracker.reset();
 			return;
 		}

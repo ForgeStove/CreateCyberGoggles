@@ -18,7 +18,7 @@ public abstract class ValueSettingsInputHandlerMixin {
 	)
 	private static boolean tick(ItemStack instance, TagKey<Item> tag, Operation<Boolean> original) {
 		if (CommonUtil.isServer()) return original.call(instance, tag);
-		return CCG.config.misc.wrench.alwaysShowScrollValue || original.call(instance, tag);
+		return CCG.config.wrench.alwaysShowScrollValue || original.call(instance, tag);
 	}
 	@WrapOperation(
 		method = "onBlockActivated", at = @At(
@@ -27,6 +27,6 @@ public abstract class ValueSettingsInputHandlerMixin {
 	)
 	private static boolean tick(ValueSettingsBehaviour instance, Operation<Boolean> original) {
 		if (CommonUtil.isServer()) return original.call(instance);
-		return CCG.config.misc.wrench.alwaysShowScrollValue || original.call(instance);
+		return CCG.config.wrench.alwaysShowScrollValue || original.call(instance);
 	}
 }

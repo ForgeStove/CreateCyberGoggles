@@ -89,7 +89,7 @@ public class PlayerInteractionEvents {
 		lastPlayerPos = pos;
 	}
 	private static void encasedCogWheel() {
-		if (!CCG.config.misc.wrench.betterEncasedCogwheel) return;
+		if (!CCG.config.wrench.betterEncasedCogwheel) return;
 		EncasedCogwheelBlock ecb = ClientUtil.getBlock(EncasedCogwheelBlock.class);
 		if (ecb == null) return;
 		BlockHitResult bhr = ClientUtil.getBlockHitResult();
@@ -98,12 +98,12 @@ public class PlayerInteractionEvents {
 		showCommonTip(CCGLang.translateDirect("message.openState"));
 	}
 	private static void enacesdPipe() {
-		if (!CCG.config.misc.wrench.betterEncasedPipe) return;
+		if (!CCG.config.wrench.betterEncasedPipe) return;
 		if (ClientUtil.getBlock(EncasedPipeBlock.class) == null) return;
 		showCommonTip(CCGLang.translateDirect("message.openState"));
 	}
 	private static void chassis() {
-		if (!CCG.config.misc.wrench.betterChassis) return;
+		if (!CCG.config.wrench.betterChassis) return;
 		if (ClientUtil.mc.level == null) return;
 		AbstractChassisBlock acb = ClientUtil.getBlock(AbstractChassisBlock.class);
 		if (acb == null) return;
@@ -138,7 +138,7 @@ public class PlayerInteractionEvents {
 		wrench(event);
 	}
 	private static void wrench(LeftClickBlock event) {
-		if (!CCG.config.misc.wrench.leftClickFastDismantle) return;
+		if (!CCG.config.wrench.leftClickFastDismantle) return;
 		LeftClickBlock.Action action = event.getAction();
 		if (!(action == LeftClickBlock.Action.START || action == LeftClickBlock.Action.CLIENT_HOLD)) return;
 		LocalPlayer player = ClientUtil.mc.player;
@@ -175,7 +175,7 @@ public class PlayerInteractionEvents {
 		chassis(event);
 	}
 	private static void enacesdPipe(RightClickBlock event) {
-		if (!CCG.config.misc.wrench.betterEncasedPipe) return;
+		if (!CCG.config.wrench.betterEncasedPipe) return;
 		BlockPos pos = event.getPos();
 		BlockState state = event.getLevel().getBlockState(pos);
 		if (!(state.getBlock() instanceof EncasedPipeBlock)
@@ -189,7 +189,7 @@ public class PlayerInteractionEvents {
 		ClientUtil.mc.player.swing(ClientUtil.mc.player.getUsedItemHand());
 	}
 	private static void encasedCogWheel(RightClickBlock event) {
-		if (!CCG.config.misc.wrench.betterEncasedCogwheel) return;
+		if (!CCG.config.wrench.betterEncasedCogwheel) return;
 		BlockPos pos = event.getPos();
 		BlockState state = event.getLevel().getBlockState(pos);
 		if (!(state.getBlock() instanceof EncasedCogwheelBlock)
@@ -207,7 +207,7 @@ public class PlayerInteractionEvents {
 		ClientUtil.mc.player.swing(ClientUtil.mc.player.getUsedItemHand());
 	}
 	private static void chassis(RightClickBlock event) {
-		if (!CCG.config.misc.wrench.betterChassis) return;
+		if (!CCG.config.wrench.betterChassis) return;
 		if (ClientUtil.hasActivedValueBox()) return;
 		BlockPos pos = event.getPos();
 		BlockState state = event.getLevel().getBlockState(pos);

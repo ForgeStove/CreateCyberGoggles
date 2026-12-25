@@ -62,7 +62,7 @@ public class ContraptionSupplements {
 		ContraptionMatrices matrices,
 		MultiBufferSource buffers
 	) {
-		if (!CCG.config.misc.fixContraptionRender) return;
+		if (!CCG.config.contraption.fixContraptionRender) return;
 		float partialTicks = AnimationTickHolder.getPartialTicks();
 		var ms = new PoseStack();
 		ms.last().pose().mul(matrices.getViewProjection().last().pose());

@@ -59,7 +59,7 @@ public class KeyInputEvents {
 				return;
 			}
 		}
-		if (!CCG.config.overlay.renderItemOverlay || !CCG.config.goggles.gameMode.enableGoggles) return;
+		if (!CCG.config.ui.renderItemOverlay || !CCG.config.goggles.gameMode.enableGoggles) return;
 		if (ClientUtil.shouldSuppressInfo()) return;
 		Object target = ClientUtil.getBlockEntity();
 		if (target == null) target = ClientUtil.getEntity();

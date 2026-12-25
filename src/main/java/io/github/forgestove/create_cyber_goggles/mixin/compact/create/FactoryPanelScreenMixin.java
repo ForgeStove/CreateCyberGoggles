@@ -1,4 +1,4 @@
-package io.github.forgestove.create_cyber_goggles.mixin.compact.jei;
+package io.github.forgestove.create_cyber_goggles.mixin.compact.create;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.simibubi.create.AllRecipeTypes;
@@ -6,8 +6,6 @@ import com.simibubi.create.content.logistics.BigItemStack;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelScreen;
 import io.github.forgestove.create_cyber_goggles.CCG;
 import io.github.forgestove.create_cyber_goggles.foundation.lang.CCGLang;
-import io.github.forgestove.create_cyber_goggles.foundation.util.Mods;
-import io.github.forgestove.create_cyber_goggles.mixin.MixinCondition;
 import net.createmod.catnip.gui.AbstractSimiScreen;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -28,7 +26,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.ArrayList;
 import java.util.List;
-@MixinCondition(conflict = Mods.extra_gauges)
 @Mixin(FactoryPanelScreen.class)
 public abstract class FactoryPanelScreenMixin extends AbstractSimiScreen {
 	@Shadow private boolean craftingActive;
@@ -46,14 +43,14 @@ public abstract class FactoryPanelScreenMixin extends AbstractSimiScreen {
 		RecipeType<Recipe<RecipeInput>> type,
 		Operation<List<RecipeHolder<Recipe<RecipeInput>>>> original
 	) {
-		if (!CCG.config.misc.jei.allowLargeCrafting) return original.call(instance, type);
+		if (!CCG.config.requests.allowLargeCrafting) return original.call(instance, type);
 		var recipes = new ArrayList<>(original.call(instance, type));
 		recipes.addAll(instance.getAllRecipesFor(AllRecipeTypes.MECHANICAL_CRAFTING.getType()));
 		return recipes;
 	}
 	@Inject(method = "renderInputItem", at = @At("HEAD"), cancellable = true)
 	private void renderLargeTotals(GuiGraphics gui, int slot, BigItemStack itemStack, int mouseX, int mouseY, CallbackInfo ci) {
-		if (!CCG.config.misc.jei.allowLargeCrafting) return;
+		if (!CCG.config.requests.allowLargeCrafting) return;
 		if (!(craftingActive && availableCraftingRecipe instanceof ShapedRecipe shaped && shaped.getWidth() > 3)) return;
 		List<BigItemStack> totals = ccg$totals();
 		if (slot >= totals.size()) {

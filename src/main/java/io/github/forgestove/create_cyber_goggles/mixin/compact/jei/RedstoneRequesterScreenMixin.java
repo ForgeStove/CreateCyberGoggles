@@ -36,7 +36,7 @@ public abstract class RedstoneRequesterScreenMixin extends AbstractSimiContainer
 	private void linkScreen(CallbackInfo ci) {
 		RedstoneRequesterMenu requesterMenu = thiz().getMenu();
 		((ScreenReferenced) requesterMenu).ccg$setScreenReference(thiz());
-		if (CCG.config.misc.jei.redstoneRequesterJEIRequest && requesterMenu.contentHolder != null)
+		if (CCG.config.recipeViewer.redstoneRequesterJEIRequest && requesterMenu.contentHolder != null)
 			CatnipServices.NETWORK.sendToServer(new LogisticalStockRequestPacket(requesterMenu.contentHolder.getBlockPos()));
 	}
 	@Inject(method = "init", at = @At("TAIL"))
@@ -56,39 +56,39 @@ public abstract class RedstoneRequesterScreenMixin extends AbstractSimiContainer
 	}
 	@Inject(method = "init", at = @At("TAIL"))
 	private void addMultiplier(CallbackInfo ci) {
-		if (!CCG.config.misc.multiplyAllValues) return;
+		if (!CCG.config.requests.multiplyAllValues) return;
 		addRenderableWidget(MultiplyScreen.createButton(getGuiLeft() + 48, getGuiTop() + 95, this::ccg$multiplyAll));
 	}
 	@Unique
 	private void ccg$multiplyAll(double factor) {
 		List<Integer> amounts = ((RedstoneRequesterScreenAccessor) thiz()).getAmounts();
 		ItemStackHandler ghost = thiz().getMenu().ghostInventory;
-		int max = CCG.config.misc.removeRequestLimit ? Integer.MAX_VALUE : 256;
+		int max = CCG.config.requests.removeRequestLimit ? Integer.MAX_VALUE : 256;
 		for (var i = 0; i < amounts.size(); i++)
 			if (!ghost.getStackInSlot(i).isEmpty()) amounts.set(i, MultiplyScreen.scale(amounts.get(i), factor, 1, max));
 	}
 	@Override
 	public boolean mouseClicked(double mouseX, double mouseY, int button) {
-		if (!CCG.config.misc.quickRequestActions) return super.mouseClicked(mouseX, mouseY, button);
+		if (!CCG.config.requests.quickRequestActions) return super.mouseClicked(mouseX, mouseY, button);
 		if (CCGKey.stockRequestSetter.isDown() && ccg$interactions.openPopupForHoveredSlot()) return true;
 		if (button == 0 && ccg$interactions.onPress(mouseX, mouseY)) return true;
 		return super.mouseClicked(mouseX, mouseY, button);
 	}
 	@Override
 	public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
-		if (!CCG.config.misc.quickRequestActions) return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+		if (!CCG.config.requests.quickRequestActions) return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
 		if (button == 0 && ccg$interactions.onDrag(mouseX, mouseY)) return true;
 		return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
 	}
 	@Override
 	public boolean mouseReleased(double mouseX, double mouseY, int button) {
-		if (!CCG.config.misc.quickRequestActions) return super.mouseReleased(mouseX, mouseY, button);
+		if (!CCG.config.requests.quickRequestActions) return super.mouseReleased(mouseX, mouseY, button);
 		if (button == 0 && ccg$interactions.onRelease()) return true;
 		return super.mouseReleased(mouseX, mouseY, button);
 	}
 	@Inject(method = "renderForeground", at = @At("TAIL"))
 	private void renderPicked(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks, CallbackInfo ci) {
-		if (!CCG.config.misc.quickRequestActions) return;
+		if (!CCG.config.requests.quickRequestActions) return;
 		ccg$interactions.tickUndoActive();
 		ccg$interactions.renderPicked(graphics, font, mouseX, mouseY);
 	}

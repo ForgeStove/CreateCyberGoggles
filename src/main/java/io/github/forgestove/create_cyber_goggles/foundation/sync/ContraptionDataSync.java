@@ -25,7 +25,6 @@ public class ContraptionDataSync {
 		PROVIDERS.put(blockType, provider);
 	}
 	public static void onServerTick(Post event) {
-		if (!CCG.config.misc.fixContraptionRender) return;
 		int tick = event.getServer().getTickCount();
 		boolean periodic = tick % 20 == 0;
 		for (ServerLevel level : event.getServer().getAllLevels())

@@ -1,4 +1,4 @@
-package io.github.forgestove.create_cyber_goggles.mixin.accessor;
+package io.github.forgestove.create_cyber_goggles.mixin.compact.emi;
 import dev.emi.emi.api.recipe.EmiRecipe;
 import dev.emi.emi.widget.RecipeButtonWidget;
 import org.spongepowered.asm.mixin.Mixin;

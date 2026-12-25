@@ -20,7 +20,7 @@ public abstract class RecipeScreenMixin {
 	@Shadow private List<WidgetGroup> currentPage;
 	@Inject(method = "mouseScrolled", at = @At("HEAD"), cancellable = true)
 	private void mouseScrolled(double mouseX, double mouseY, double horizontal, double amount, CallbackInfoReturnable<Boolean> cir) {
-		if (!CCG.config.misc.jei.showScrapContent || amount == 0) return;
+		if (!CCG.config.recipeViewer.showScrapContent || amount == 0) return;
 		for (WidgetGroup group : currentPage) {
 			if (!(group.recipe instanceof JemiRecipe<?> jemi)) continue;
 			if (!(jemi.recipe instanceof RecipeHolder<?> holder)) continue;

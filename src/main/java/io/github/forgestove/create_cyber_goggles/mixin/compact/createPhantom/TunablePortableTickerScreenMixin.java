@@ -48,7 +48,7 @@ public abstract class TunablePortableTickerScreenMixin extends AbstractSimiConta
 	private void portableReplenishInit(CallbackInfo ci) {
 		if (ReplenishPlanner.clipboardOf(ClientUtil.mc.player) == null) return;
 		ccg$schematicPending = true;
-		if (!CCG.config.misc.autoReplenishStock) return;
+		if (!CCG.config.requests.autoReplenishStock) return;
 		var btn = new IconButton(leftPos + imageWidth - 10, topPos + 14, AllIcons.I_ADD);
 		btn.withCallback(() -> {
 			List<ReplenishGroup> groups = ccg$buildGroups();

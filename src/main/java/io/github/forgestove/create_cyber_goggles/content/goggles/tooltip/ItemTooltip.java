@@ -123,9 +123,9 @@ public class ItemTooltip {
 		if (!CCG.config.tooltip.wrench) return;
 		if (!(stack.getItem() instanceof WrenchItem)) return;
 		CCGLang.of()
-			.translate("config.option.misc.wrench.leftClickFastDismantle")
+			.translate("config.option.wrench.leftClickFastDismantle")
 			.space()
-			.enabled(CCG.config.misc.wrench.leftClickFastDismantle)
+			.enabled(CCG.config.wrench.leftClickFastDismantle)
 			.addTo(1, tooltip);
 	}
 	private static void fluidContainer(@NotNull ItemStack stack, List<Component> tooltip) {

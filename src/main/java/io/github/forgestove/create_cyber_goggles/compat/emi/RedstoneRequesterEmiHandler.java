@@ -13,7 +13,7 @@ import dev.emi.emi.api.widget.RecipeFillButtonWidget;
 import dev.emi.emi.registry.EmiRecipeFiller;
 import io.github.forgestove.create_cyber_goggles.compat.RedstoneRequesterFill;
 import io.github.forgestove.create_cyber_goggles.foundation.lang.CCGLang;
-import io.github.forgestove.create_cyber_goggles.mixin.accessor.RecipeButtonWidgetAccessor;
+import io.github.forgestove.create_cyber_goggles.mixin.compact.emi.RecipeButtonWidgetAccessor;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.Font.DisplayMode;

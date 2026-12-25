@@ -9,7 +9,7 @@ import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat.Mode;
 import io.github.forgestove.create_cyber_goggles.CCG;
-import io.github.forgestove.create_cyber_goggles.CCGConfig.Overlay.DraftingView;
+import io.github.forgestove.create_cyber_goggles.CCGConfig.Schematic.DraftingView;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import io.github.forgestove.create_cyber_goggles.foundation.util.Mods;
 import net.minecraft.client.renderer.ShaderInstance;
@@ -34,7 +34,7 @@ public class DraftingViewHandler {
 	@SuppressWarnings("resource")
 	public static void render(RenderLevelStageEvent event) {
 		if (event.getStage() != Stage.AFTER_TRIPWIRE_BLOCKS) return;
-		if (!CCG.config.overlay.draftingView.draftingViewEnabled) return;
+		if (!CCG.config.schematic.draftingView.draftingViewEnabled) return;
 		ShaderInstance view = DraftingShaders.draftingView();
 		ShaderInstance upscale = DraftingShaders.draftingUpscale();
 		if (view == null || upscale == null) return;
@@ -42,7 +42,7 @@ public class DraftingViewHandler {
 		Window window = ClientUtil.mc.getWindow();
 		if (framebuffer == null) framebuffer = new DraftingFramebuffer(main.width, main.height);
 		else framebuffer.resizeIfNeeded(main.width, main.height);
-		DraftingView cfg = CCG.config.overlay.draftingView;
+		DraftingView cfg = CCG.config.schematic.draftingView;
 		Vector3f lineColor = unpackColor(cfg.lineColor);
 		Vector3f lineShadow = unpackColor(cfg.lineShadowColor);
 		var paletteOffset = (float) cfg.paletteOffset;

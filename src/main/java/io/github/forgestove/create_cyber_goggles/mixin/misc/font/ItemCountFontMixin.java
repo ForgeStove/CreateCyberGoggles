@@ -29,7 +29,7 @@ public abstract class ItemCountFontMixin {
 		Operation<Integer> original,
 		@Local(ordinal = 0, argsOnly = true) int itemX
 	) {
-		if (!CCG.config.misc.createStackCount.enableCreateStyleStackCount)
+		if (!CCG.config.ui.enableCreateStyleStackCount)
 			return original.call(gui, font, text, strX, strY, color, dropShadow);
 		Component styled = ItemCountFontUtil.getStyledAmount(text);
 		int x = itemX + 16 - font.width(styled);

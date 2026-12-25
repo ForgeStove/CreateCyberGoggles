@@ -53,12 +53,12 @@ public class MultiplyScreen extends AbstractSimiScreen {
 		super.init();
 		var confirmButton = new IconButton(x + 185, y + 55, AllIcons.I_CONFIRM);
 		confirmButton.withCallback(this::apply);
-		confirmButton.setToolTip(Component.translatable("flexconfig.quit.confirm"));
+		confirmButton.setToolTip(Component.translatable("flexconfig.done"));
 		var cancelButton = new IconButton(x + 155, y + 55, AllIcons.I_CONFIG_BACK);
 		cancelButton.withCallback(this::onClose);
 		cancelButton.setToolTip(Component.translatable("gui.cancel"));
 		factorInput = new EditBox(ClientUtil.mc.font, x + 44, y + 28, 129, 9, Component.empty());
-		factorInput.setFilter(CCG.config.misc.expressionInput
+		factorInput.setFilter(CCG.config.requests.expressionInput
 			? ExpressionParser::isAllowed
 			: value -> value.chars().allMatch(c -> Character.isDigit(c) || c == '.'));
 		factorInput.setBordered(false);

@@ -19,7 +19,7 @@ public abstract class GameRendererMixin {
 		float partialTick,
 		CallbackInfoReturnable<HitResult> cir
 	) {
-		if (!CCG.config.misc.selectContraptionBlock) return;
+		if (!CCG.config.contraption.selectContraptionBlock) return;
 		if (CCGKey.clickPenetrate.isDown()) return;
 		HitResult result = ContraptionSelection.pick(entity, blockInteractionRange, partialTick, cir.getReturnValue());
 		if (result != null) cir.setReturnValue(result);

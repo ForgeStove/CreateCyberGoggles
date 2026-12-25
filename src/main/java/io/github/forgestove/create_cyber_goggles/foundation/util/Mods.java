@@ -12,10 +12,16 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.function.Supplier;
 public enum Mods {
+	ae2,
 	aeronautics,
+	ars_nouveau,
 	ccg(CCG.ID),
 	create,
 	create_enchantment_industry,
+	create_hypertube,
+	create_mobile_packages,
+	createphantom,
+	emi,
 	extra_gauges,
 	fluidlogistics,
 	flywheel,
@@ -28,9 +34,9 @@ public enum Mods {
 	ponder,
 	sable,
 	simulated,
+	sophisticatedcore,
 	thirst;
 	private final String id;
-	private volatile boolean loaded;
 	Mods() {
 		id = name().toLowerCase(Locale.ROOT);
 	}
@@ -55,8 +61,7 @@ public enum Mods {
 		return RegisteredObjectsHelper.getKeyOrThrow(asItem).getNamespace().equals(id);
 	}
 	public boolean isLoaded() {
-		if (!loaded) loaded = LoadingModList.get().getModFileById(id) != null;
-		return loaded;
+		return LoadingModList.get().getModFileById(id) != null;
 	}
 	public <T> Optional<T> runIfInstalled(Supplier<T> toRun) {
 		if (isLoaded()) return Optional.ofNullable(toRun.get());

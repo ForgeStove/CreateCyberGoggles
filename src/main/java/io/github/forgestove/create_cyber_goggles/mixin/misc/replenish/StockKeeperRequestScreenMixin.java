@@ -60,7 +60,7 @@ public abstract class StockKeeperRequestScreenMixin extends AbstractSimiContaine
 		int transfer,
 		Operation<Void> original
 	) {
-		if (!CCG.config.misc.quickRequestActions) {
+		if (!CCG.config.requests.quickRequestActions) {
 			original.call(thiz, cbis, transfer);
 			return;
 		}
@@ -70,7 +70,7 @@ public abstract class StockKeeperRequestScreenMixin extends AbstractSimiContaine
 	}
 	@Inject(method = "init", at = @At("TAIL"))
 	private void addMultiplier(CallbackInfo ci) {
-		if (!CCG.config.misc.multiplyAllValues) return;
+		if (!CCG.config.requests.multiplyAllValues) return;
 		addRenderableWidget(MultiplyScreen.createButton(getGuiLeft() + 179, getGuiTop() + windowHeight - 21, this::ccg$multiplyAll));
 	}
 	@Unique
@@ -94,17 +94,17 @@ public abstract class StockKeeperRequestScreenMixin extends AbstractSimiContaine
 		at = @At(value = "INVOKE", target = "Lcom/simibubi/create/content/logistics/stockTicker/StockKeeperRequestScreen;hasShiftDown()Z")
 	)
 	private boolean modifyMaxScroll(Operation<Boolean> original) {
-		if (!CCG.config.misc.quickRequestActions) return original.call();
+		if (!CCG.config.requests.quickRequestActions) return original.call();
 		return hasControlDown() || original.call() || hasAltDown();
 	}
 	@ModifyVariable(method = "mouseScrolled", at = @At("STORE"), name = "transfer")
 	private int modifyScrollAmount(int transfer, @Local(name = "scrollY") double scrollY) {
-		if (!CCG.config.misc.quickRequestActions) return transfer;
+		if (!CCG.config.requests.quickRequestActions) return transfer;
 		return Mth.ceil(Math.abs(scrollY)) * ClientUtil.getModifiedScrollAmount();
 	}
 	@WrapOperation(method = "mouseScrolled", at = @At(value = "INVOKE", target = "Ljava/lang/Math;min(II)I"))
 	private int adjustFromOne(int transfer, int stockAvailable, Operation<Integer> original, @Local(name = "current") int current) {
-		if (!CCG.config.misc.quickRequestActions) return original.call(transfer, stockAvailable);
+		if (!CCG.config.requests.quickRequestActions) return original.call(transfer, stockAvailable);
 		if (current == 1 && transfer > 1) transfer--;
 		return original.call(transfer, stockAvailable);
 	}

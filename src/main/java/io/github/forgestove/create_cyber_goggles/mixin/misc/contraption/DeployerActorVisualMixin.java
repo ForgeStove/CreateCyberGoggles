@@ -29,7 +29,7 @@ public abstract class DeployerActorVisualMixin {
 	)
 	)
 	private static PartialModel handPose(PartialModel original, @Local(argsOnly = true) MovementContext context) {
-		if (!CCG.config.misc.fixContraptionRender) return original;
+		if (!CCG.config.contraption.fixContraptionRender) return original;
 		return DeployerSupplementRenderer.getHandPose(context);
 	}
 	@Inject(method = "<init>", at = @At("TAIL"))
@@ -43,7 +43,7 @@ public abstract class DeployerActorVisualMixin {
 	}
 	@Inject(method = "beginFrame", at = @At("HEAD"))
 	private void updateHandPose(CallbackInfo ci) {
-		if (!CCG.config.misc.fixContraptionRender) return;
+		if (!CCG.config.contraption.fixContraptionRender) return;
 		var accessor = (ActorVisualAccessor) this;
 		PartialModel desired = DeployerSupplementRenderer.getHandPose(accessor.getContext());
 		if (desired == ccg$handPose) return;

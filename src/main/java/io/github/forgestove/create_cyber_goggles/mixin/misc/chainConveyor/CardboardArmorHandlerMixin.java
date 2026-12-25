@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class CardboardArmorHandlerMixin {
 	@Inject(method = "testForStealth", at = @At("HEAD"), cancellable = true)
 	private static void injectTestForStealth(Entity entityIn, CallbackInfoReturnable<Boolean> cir) {
-		if (!CCG.config.misc.chainConveyor.cardBoardedYourself) return;
+		if (!CCG.config.chainConveyor.cardBoardedYourself) return;
 		if (CommonUtil.isServer()) return;
 		if (ChainConveyorRidingHandler.ridingChainConveyor == null) return;
 		if (!(entityIn instanceof LocalPlayer)) return;

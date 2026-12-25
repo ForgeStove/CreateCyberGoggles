@@ -31,8 +31,7 @@ public abstract class FactoryPanelConnectionHandlerMixin {
 	@Inject(
 		method = "clientTick", at = @At(
 		value = "INVOKE",
-		target = "Lcom/simibubi/create/content/logistics/factoryBoard/FactoryPanelBlock;connectedDirection"
-			+ "(Lnet/minecraft/world/level/block/state/BlockState;)Lnet/minecraft/core/Direction;"
+		target = "Lcom/simibubi/create/content/logistics/factoryBoard/FactoryPanelBlock;connectedDirection(Lnet/minecraft/world/level/block/state/BlockState;)Lnet/minecraft/core/Direction;"
 	), cancellable = true
 	)
 	private static void clientTick(
@@ -53,16 +52,14 @@ public abstract class FactoryPanelConnectionHandlerMixin {
 		ci.cancel();
 	}
 	@WrapMethod(
-		method = "checkForIssues(Lcom/simibubi/create/content/logistics/factoryBoard/FactoryPanelBehaviour;"
-			+ "Lcom/simibubi/create/content/logistics/factoryBoard/FactoryPanelBehaviour;)Ljava/lang/String;"
+		method = "checkForIssues(Lcom/simibubi/create/content/logistics/factoryBoard/FactoryPanelBehaviour;Lcom/simibubi/create/content/logistics/factoryBoard/FactoryPanelBehaviour;)Ljava/lang/String;"
 	)
 	private static String checkForIssues(FactoryPanelBehaviour from, FactoryPanelBehaviour to, Operation<String> original) {
 		if (!CCG.config.goggles.betterFactoryGauge) return original.call(from, to);
 		return null;
 	}
 	@WrapMethod(
-		method = "checkForIssues(Lcom/simibubi/create/content/logistics/factoryBoard/FactoryPanelBehaviour;"
-			+ "Lcom/simibubi/create/content/logistics/factoryBoard/FactoryPanelSupportBehaviour;)Ljava/lang/String;"
+		method = "checkForIssues(Lcom/simibubi/create/content/logistics/factoryBoard/FactoryPanelBehaviour;Lcom/simibubi/create/content/logistics/factoryBoard/FactoryPanelSupportBehaviour;)Ljava/lang/String;"
 	)
 	private static String checkForIssues(FactoryPanelBehaviour from, FactoryPanelSupportBehaviour to, Operation<String> original) {
 		if (!CCG.config.goggles.betterFactoryGauge) return original.call(from, to);

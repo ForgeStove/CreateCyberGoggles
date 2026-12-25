@@ -50,8 +50,7 @@ public abstract class StockKeeperRequestScreenMixin extends AbstractSimiContaine
 	@WrapOperation(
 		method = "mouseScrolled", at = @At(
 		value = "INVOKE",
-		target = "Lcom/simibubi/create/content/logistics/stockTicker/StockKeeperRequestScreen;"
-			+ "requestCraftable(Lcom/simibubi/create/content/logistics/stockTicker/CraftableBigItemStack;I)V"
+		target = "Lcom/simibubi/create/content/logistics/stockTicker/StockKeeperRequestScreen;requestCraftable(Lcom/simibubi/create/content/logistics/stockTicker/CraftableBigItemStack;I)V"
 	)
 	)
 	private static void adjustRecipeScrollFromOne(

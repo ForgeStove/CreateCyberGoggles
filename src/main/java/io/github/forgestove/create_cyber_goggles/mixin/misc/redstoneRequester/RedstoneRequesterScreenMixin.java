@@ -40,8 +40,7 @@ public abstract class RedstoneRequesterScreenMixin extends AbstractSimiContainer
 	@ModifyArg(
 		method = "renderForeground", at = @At(
 		value = "INVOKE",
-		target = "Lnet/minecraft/client/gui/GuiGraphics;renderItemDecorations(Lnet/minecraft/client/gui/Font;"
-			+ "Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V"
+		target = "Lnet/minecraft/client/gui/GuiGraphics;renderItemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V"
 	)
 	)
 	private String abbreviateCount(String text) {
@@ -50,8 +49,7 @@ public abstract class RedstoneRequesterScreenMixin extends AbstractSimiContainer
 	@WrapOperation(
 		method = "removed", at = @At(
 		value = "INVOKE",
-		target = "Lnet/createmod/catnip/platform/services/NetworkHelper;sendToServer("
-			+ "Lnet/minecraft/network/protocol/common/custom/CustomPacketPayload;)V"
+		target = "Lnet/createmod/catnip/platform/services/NetworkHelper;sendToServer(Lnet/minecraft/network/protocol/common/custom/CustomPacketPayload;)V"
 	)
 	)
 	private void skipConfigWhileMenuOpen(NetworkHelper network, CustomPacketPayload payload, Operation<Void> original) {

@@ -89,8 +89,7 @@ public abstract class GoggleOverlayRendererMixin {
 	@WrapOperation(
 		method = "renderOverlay", at = @At(
 		value = "INVOKE",
-		target = "Lcom/simibubi/create/foundation/gui/RemovedGuiUtils;drawHoveringText(Lnet/minecraft/client/gui/GuiGraphics;"
-			+ "Ljava/util/List;IIIIIIIILnet/minecraft/client/gui/Font;)V"
+		target = "Lcom/simibubi/create/foundation/gui/RemovedGuiUtils;drawHoveringText(Lnet/minecraft/client/gui/GuiGraphics;Ljava/util/List;IIIIIIIILnet/minecraft/client/gui/Font;)V"
 	)
 	)
 	private static void wrapTooltipRender(
@@ -127,8 +126,7 @@ public abstract class GoggleOverlayRendererMixin {
 	@WrapOperation(
 		method = "renderOverlay", at = @At(
 		value = "INVOKE",
-		target = "Lnet/createmod/catnip/gui/element/GuiGameElement$GuiRenderBuilder;at(FFF)"
-			+ "Lnet/createmod/catnip/gui/element/RenderElement;"
+		target = "Lnet/createmod/catnip/gui/element/GuiGameElement$GuiRenderBuilder;at(FFF)Lnet/createmod/catnip/gui/element/RenderElement;"
 	)
 	)
 	private static RenderElement adjustIcon(GuiRenderBuilder instance, float x, float y, float z, Operation<GuiRenderBuilder> original) {

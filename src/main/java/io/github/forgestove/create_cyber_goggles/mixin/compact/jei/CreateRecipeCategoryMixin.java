@@ -39,8 +39,9 @@ public abstract class CreateRecipeCategoryMixin<T extends Recipe<?>> implements 
 		return CCGCreateLang.translateDirect("recipe.processing.chance", number).withStyle(ChatFormatting.GOLD);
 	}
 	@Inject(
-		method = "getTooltipStrings(Lnet/minecraft/world/item/crafting/RecipeHolder;Lmezz/jei/api/gui/ingredient/IRecipeSlotsView;DD)"
-			+ "Ljava/util/List;", at = @At("HEAD"), cancellable = true
+		method = "getTooltipStrings(Lnet/minecraft/world/item/crafting/RecipeHolder;Lmezz/jei/api/gui/ingredient/IRecipeSlotsView;DD)Ljava/util/List;",
+		at = @At("HEAD"),
+		cancellable = true
 	)
 	public void getTooltipStrings(
 		RecipeHolder<T> holder,
@@ -51,9 +52,10 @@ public abstract class CreateRecipeCategoryMixin<T extends Recipe<?>> implements 
 	) {
 		T t = holder.value();
 		if (!(t instanceof SequencedAssemblyRecipe recipe)) return;
-		if (!CCG.config.recipeViewer.showScrapContent || recipe.getOutputChance() == 1 || !SequencedAssemblyUtil.isOverJunkSlot(mouseX,
-			mouseY))
-			return;
+		if (!CCG.config.recipeViewer.showScrapContent || recipe.getOutputChance() == 1 || !SequencedAssemblyUtil.isOverJunkSlot(
+			mouseX,
+			mouseY
+		)) return;
 		int junkCount = SequencedAssemblyUtil.getJunkCount(recipe);
 		if (junkCount <= 0) return;
 		long[] state = SequencedAssemblyUtil.getState(recipe);
@@ -83,8 +85,8 @@ public abstract class CreateRecipeCategoryMixin<T extends Recipe<?>> implements 
 		cir.setReturnValue(tooltip);
 	}
 	@Inject(
-		method = "draw(Lnet/minecraft/world/item/crafting/RecipeHolder;Lmezz/jei/api/gui/ingredient/IRecipeSlotsView;"
-			+ "Lnet/minecraft/client/gui/GuiGraphics;DD)V", at = @At("TAIL")
+		method = "draw(Lnet/minecraft/world/item/crafting/RecipeHolder;Lmezz/jei/api/gui/ingredient/IRecipeSlotsView;Lnet/minecraft/client/gui/GuiGraphics;DD)V",
+		at = @At("TAIL")
 	)
 	public void draw(
 		RecipeHolder<T> holder,

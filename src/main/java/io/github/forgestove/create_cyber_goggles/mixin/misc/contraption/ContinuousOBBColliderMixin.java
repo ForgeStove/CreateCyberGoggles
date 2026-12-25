@@ -10,8 +10,7 @@ public abstract class ContinuousOBBColliderMixin {
 	@ModifyExpressionValue(
 		method = "collideMany", at = @At(
 		value = "FIELD",
-		target = "Lcom/simibubi/create/foundation/collision/ContinuousOBBCollider$ContinuousSeparationManifold;"
-			+ "axis:Lnet/minecraft/world/phys/Vec3;",
+		target = "Lcom/simibubi/create/foundation/collision/ContinuousOBBCollider$ContinuousSeparationManifold;axis:Lnet/minecraft/world/phys/Vec3;",
 		opcode = Opcodes.GETFIELD
 	)
 	)
@@ -21,8 +20,7 @@ public abstract class ContinuousOBBColliderMixin {
 	@ModifyExpressionValue(
 		method = "collideMany", at = @At(
 		value = "FIELD",
-		target = "Lcom/simibubi/create/foundation/collision/ContinuousOBBCollider$ContinuousSeparationManifold;"
-			+ "normalAxis:Lnet/minecraft/world/phys/Vec3;",
+		target = "Lcom/simibubi/create/foundation/collision/ContinuousOBBCollider$ContinuousSeparationManifold;normalAxis:Lnet/minecraft/world/phys/Vec3;",
 		opcode = Opcodes.GETFIELD
 	)
 	)

@@ -25,8 +25,7 @@ public abstract class ClientSchematicLoaderMixin implements Self<ClientSchematic
 	@ModifyArg(
 		method = "startNewUpload", at = @At(
 		value = "INVOKE",
-		target = "Lcom/simibubi/create/content/schematics/packet/SchematicUploadPacket;begin(Ljava/lang/String;J)"
-			+ "Lcom/simibubi/create/content/schematics/packet/SchematicUploadPacket;"
+		target = "Lcom/simibubi/create/content/schematics/packet/SchematicUploadPacket;begin(Ljava/lang/String;J)Lcom/simibubi/create/content/schematics/packet/SchematicUploadPacket;"
 	), index = 0
 	)
 	private @NonNull String normalizeUploadNameForBegin(String schematic) {
@@ -35,8 +34,7 @@ public abstract class ClientSchematicLoaderMixin implements Self<ClientSchematic
 	@ModifyArg(
 		method = "continueUpload", at = @At(
 		value = "INVOKE",
-		target = "Lcom/simibubi/create/content/schematics/packet/SchematicUploadPacket;write(Ljava/lang/String;[B)"
-			+ "Lcom/simibubi/create/content/schematics/packet/SchematicUploadPacket;"
+		target = "Lcom/simibubi/create/content/schematics/packet/SchematicUploadPacket;write(Ljava/lang/String;[B)Lcom/simibubi/create/content/schematics/packet/SchematicUploadPacket;"
 	), index = 0
 	)
 	private @NonNull String normalizeUploadNameForWrite(String schematic) {
@@ -45,8 +43,7 @@ public abstract class ClientSchematicLoaderMixin implements Self<ClientSchematic
 	@ModifyArg(
 		method = "finishUpload", at = @At(
 		value = "INVOKE",
-		target = "Lcom/simibubi/create/content/schematics/packet/SchematicUploadPacket;finish(Ljava/lang/String;)"
-			+ "Lcom/simibubi/create/content/schematics/packet/SchematicUploadPacket;"
+		target = "Lcom/simibubi/create/content/schematics/packet/SchematicUploadPacket;finish(Ljava/lang/String;)Lcom/simibubi/create/content/schematics/packet/SchematicUploadPacket;"
 	), index = 0
 	)
 	private @NonNull String normalizeUploadNameForFinish(String schematic) {

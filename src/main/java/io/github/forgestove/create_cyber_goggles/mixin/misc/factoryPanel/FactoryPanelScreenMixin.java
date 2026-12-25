@@ -66,8 +66,7 @@ public abstract class FactoryPanelScreenMixin extends AbstractSimiScreen impleme
 	@ModifyArg(
 		method = {"renderWindow", "renderInputItem"}, at = @At(
 		value = "INVOKE",
-		target = "Lnet/minecraft/client/gui/GuiGraphics;renderItemDecorations(Lnet/minecraft/client/gui/Font;"
-			+ "Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V"
+		target = "Lnet/minecraft/client/gui/GuiGraphics;renderItemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V"
 	)
 	)
 	private String abbreviateCount(String text) {

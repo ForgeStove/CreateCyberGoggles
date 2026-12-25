@@ -34,8 +34,7 @@ public abstract class FactoryPanelScreenMixin extends AbstractSimiScreen {
 	@WrapOperation(
 		method = "searchForCraftingRecipe", at = @At(
 		value = "INVOKE",
-		target = "Lnet/minecraft/world/item/crafting/RecipeManager;getAllRecipesFor(Lnet/minecraft/world/item/crafting/RecipeType;)"
-			+ "Ljava/util/List;"
+		target = "Lnet/minecraft/world/item/crafting/RecipeManager;getAllRecipesFor(Lnet/minecraft/world/item/crafting/RecipeType;)Ljava/util/List;"
 	)
 	)
 	private List<RecipeHolder<Recipe<RecipeInput>>> includeMechanicalCrafting(

@@ -14,8 +14,7 @@ public class MEStorageScreenMixin {
 	@WrapOperation(
 		method = "renderSlot", at = @At(
 		value = "INVOKE",
-		target = "Lappeng/client/gui/me/common/StackSizeRenderer;renderSizeLabel(Lnet/minecraft/client/gui/GuiGraphics;"
-			+ "Lnet/minecraft/client/gui/Font;FFLjava/lang/String;Z)V",
+		target = "Lappeng/client/gui/me/common/StackSizeRenderer;renderSizeLabel(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/gui/Font;FFLjava/lang/String;Z)V",
 		ordinal = 0
 	)
 	)

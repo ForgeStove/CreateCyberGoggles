@@ -13,8 +13,7 @@ public abstract class TableClothBlockItemMixin {
 	@WrapWithCondition(
 		method = "appendHoverText", at = @At(
 		value = "INVOKE",
-		target = "Lcom/simibubi/create/content/logistics/redstoneRequester/RedstoneRequesterBlock;appendRequesterTooltip"
-			+ "(Lnet/minecraft/world/item/ItemStack;Ljava/util/List;)V"
+		target = "Lcom/simibubi/create/content/logistics/redstoneRequester/RedstoneRequesterBlock;appendRequesterTooltip(Lnet/minecraft/world/item/ItemStack;Ljava/util/List;)V"
 	)
 	)
 	public boolean wrapTooltip(ItemStack pStack, List<Component> pTooltip) {

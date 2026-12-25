@@ -80,8 +80,7 @@ public abstract class ThresholdSwitchScreenMixin extends AbstractSimiScreen {
 	@WrapOperation(
 		method = "init", at = @At(
 		value = "INVOKE",
-		target = "Lcom/simibubi/create/foundation/gui/widget/ScrollInput;withStepFunction(Ljava/util/function/Function;)"
-			+ "Lcom/simibubi/create/foundation/gui/widget/ScrollInput;"
+		target = "Lcom/simibubi/create/foundation/gui/widget/ScrollInput;withStepFunction(Ljava/util/function/Function;)Lcom/simibubi/create/foundation/gui/widget/ScrollInput;"
 	)
 	)
 	public ScrollInput modifyScrollStep(ScrollInput instance, Function<StepContext, Integer> step, Operation<ScrollInput> original) {

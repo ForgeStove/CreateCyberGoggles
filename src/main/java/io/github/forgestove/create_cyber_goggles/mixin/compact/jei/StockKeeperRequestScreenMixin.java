@@ -48,8 +48,7 @@ public abstract class StockKeeperRequestScreenMixin extends AbstractSimiContaine
 	@ModifyArg(
 		method = "sendIt", at = @At(
 		value = "INVOKE",
-		target = "Lcom/simibubi/create/content/logistics/stockTicker/PackageOrderWithCrafts;<init>("
-			+ "Lcom/simibubi/create/content/logistics/stockTicker/PackageOrder;Ljava/util/List;)V"
+		target = "Lcom/simibubi/create/content/logistics/stockTicker/PackageOrderWithCrafts;<init>(Lcom/simibubi/create/content/logistics/stockTicker/PackageOrder;Ljava/util/List;)V"
 	), index = 1
 	)
 	private List<CraftingEntry> plainRequest(List<CraftingEntry> orderedCrafts) {
@@ -59,8 +58,7 @@ public abstract class StockKeeperRequestScreenMixin extends AbstractSimiContaine
 	@ModifyArg(
 		method = "sendIt", at = @At(
 		value = "INVOKE",
-		target = "Lcom/simibubi/create/content/logistics/stockTicker/PackageOrderWithCrafts;<init>("
-			+ "Lcom/simibubi/create/content/logistics/stockTicker/PackageOrder;Ljava/util/List;)V"
+		target = "Lcom/simibubi/create/content/logistics/stockTicker/PackageOrderWithCrafts;<init>(Lcom/simibubi/create/content/logistics/stockTicker/PackageOrder;Ljava/util/List;)V"
 	), index = 0
 	)
 	private PackageOrder orderedByRecipe(PackageOrder orderedStacks) {
@@ -101,11 +99,7 @@ public abstract class StockKeeperRequestScreenMixin extends AbstractSimiContaine
 	@WrapOperation(
 		method = "requestCraftable", at = @At(
 		value = "INVOKE",
-		target = "Lcom/simibubi/create/content/logistics/stockTicker/StockKeeperRequestScreen;maxCraftable("
-			+ "Lcom/simibubi/create/content/logistics/stockTicker/CraftableBigItemStack;"
-			+ "Lcom/simibubi/create/content/logistics/packager/InventorySummary;"
-			+ "Ljava/util/function/Function;I)"
-			+ "Lnet/createmod/catnip/data/Pair;"
+		target = "Lcom/simibubi/create/content/logistics/stockTicker/StockKeeperRequestScreen;maxCraftable(Lcom/simibubi/create/content/logistics/stockTicker/CraftableBigItemStack;Lcom/simibubi/create/content/logistics/packager/InventorySummary;Ljava/util/function/Function;I)Lnet/createmod/catnip/data/Pair;"
 	)
 	)
 	private Pair<Integer, List<List<BigItemStack>>> filterMaxCraftable(

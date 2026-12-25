@@ -34,9 +34,7 @@ public abstract class StockKeeperTransferHandlerMixin {
 	@WrapOperation(
 		method = "transferRecipeOnClient", at = @At(
 		value = "INVOKE",
-		target = "Lmezz/jei/common/transfer/RecipeTransferUtil;getRecipeTransferOperations("
-			+ "Lmezz/jei/api/helpers/IStackHelper;Ljava/util/Map;Ljava/util/List;Ljava/util/List;)"
-			+ "Lmezz/jei/common/transfer/RecipeTransferOperationsResult;"
+		target = "Lmezz/jei/common/transfer/RecipeTransferUtil;getRecipeTransferOperations(Lmezz/jei/api/helpers/IStackHelper;Ljava/util/Map;Ljava/util/List;Ljava/util/List;)Lmezz/jei/common/transfer/RecipeTransferOperationsResult;"
 	)
 	)
 	private RecipeTransferOperationsResult filterAvailableStacks(

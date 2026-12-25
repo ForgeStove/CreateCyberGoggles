@@ -85,8 +85,7 @@ public abstract class TunablePortableTickerScreenMixin extends AbstractSimiConta
 	@WrapOperation(
 		method = "removed", at = @At(
 		value = "INVOKE",
-		target = "Lcom/yision/phantom/content/logistics/tunablePortableTicker/ClientScreenStorage;close"
-			+ "(Lcom/yision/phantom/content/logistics/tunablePortableTicker/TunablePortableTickerMenu;)V"
+		target = "Lcom/yision/phantom/content/logistics/tunablePortableTicker/ClientScreenStorage;close(Lcom/yision/phantom/content/logistics/tunablePortableTicker/TunablePortableTickerMenu;)V"
 	)
 	)
 	private void keepStockOnOverlay(TunablePortableTickerMenu menu, Operation<Void> original) {

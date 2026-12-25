@@ -16,7 +16,7 @@ import io.github.forgestove.flexconfig.api.registration.ConfigChangeHandler;
 import java.awt.Point;
 import java.util.ArrayList;
 import java.util.List;
-@Config(value = CCG.ID, type = ConfigType.CLIENT)
+@Config(id = CCG.ID, type = ConfigType.CLIENT)
 public class CCGConfig {
 	@Category public Goggles goggles = new Goggles();
 	@Category public Tooltip tooltip = new Tooltip();

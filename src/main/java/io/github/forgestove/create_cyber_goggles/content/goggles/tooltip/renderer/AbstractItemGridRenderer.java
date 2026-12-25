@@ -170,14 +170,7 @@ public abstract class AbstractItemGridRenderer implements TooltipRenderer {
 		RenderSystem.setShaderColor(1, 1, 1, 1);
 	}
 	protected GridLayout gridLayout(int columns, int rows) {
-		return new GridLayout(
-			columns * SlotUtil.SIZE + PAD * 2,
-			rows * SlotUtil.SIZE + PAD * 2,
-			PAD + 1,
-			PAD + 1,
-			SlotUtil.SIZE,
-			true
-		);
+		return new GridLayout(columns * SlotUtil.SIZE + PAD * 2, rows * SlotUtil.SIZE + PAD * 2, PAD + 1, PAD + 1, SlotUtil.SIZE, true);
 	}
 	@Override
 	public void begin(ItemStack stack) {
@@ -229,12 +222,7 @@ public abstract class AbstractItemGridRenderer implements TooltipRenderer {
 	public abstract @Nullable OverlayData buildItemGrid(ItemStack stack);
 	private record PanelRect(int x0, int y0, int x1, int y1, int texW, int texH, String packId) {}
 	protected record GridLayout(
-		int width,
-		int height,
-		int firstItemX,
-		int firstItemY,
-		int step,
-		boolean slotBackground
+		int width, int height, int firstItemX, int firstItemY, int step, boolean slotBackground
 	) {}
 	public record OverlayData(List<ItemStack> items, int columns, Set<Integer> zeroCountSlots) {
 		public OverlayData(List<ItemStack> items, int columns) {

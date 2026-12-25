@@ -16,7 +16,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.Capabilities.FluidHandler;
+import net.neoforged.neoforge.capabilities.Capabilities.ItemHandler;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
@@ -25,16 +26,17 @@ import net.neoforged.neoforge.items.IItemHandlerModifiable;
 import org.jspecify.annotations.Nullable;
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.IServerDataProvider;
-import snownee.jade.impl.BlockAccessorImpl;
+import snownee.jade.impl.BlockAccessorImpl.Builder;
 import snownee.jade.impl.WailaCommonRegistration;
 import snownee.jade.util.WailaExceptionHandler;
 
 import java.lang.ref.WeakReference;
 import java.util.List;
 import java.util.Map;
-public final class JadeContraptionServer {
+import java.util.function.BiConsumer;
+import java.util.function.IntFunction;
+public class JadeContraptionServer {
 	private static final double MAX_MATCH_DISTANCE_SQR = 4.0;
-	private JadeContraptionServer() {}
 	public static @Nullable Target find(ServerLevel level, BlockHitResult hit, BlockState state) {
 		Vec3 location = hit.getLocation();
 		Target best = null;
@@ -67,12 +69,10 @@ public final class JadeContraptionServer {
 		List<IServerDataProvider<BlockAccessor>> requestedProviders
 	) {
 		Contraption contraption = target.entity().getContraption();
-		if (contraption != null && serverAccessor.getLevel() instanceof ServerLevel serverLevel) {
-			try {
-				appendVirtualWorld(tag, serverAccessor, target, contraption, serverLevel, requestedProviders);
-			} catch (Throwable e) {
-				WailaExceptionHandler.handleErr(e, null, null);
-			}
+		if (contraption != null && serverAccessor.getLevel() instanceof ServerLevel serverLevel) try {
+			appendVirtualWorld(tag, serverAccessor, target, contraption, serverLevel, requestedProviders);
+		} catch (Throwable e) {
+			WailaExceptionHandler.handleErr(e, null, null);
 		}
 		BlockPos worldPos = serverAccessor.getPosition();
 		tag.putInt("x", worldPos.getX());
@@ -92,8 +92,7 @@ public final class JadeContraptionServer {
 		refreshStoredContents(world, contraption);
 		BlockPos localPos = target.localPos();
 		var localHit = new BlockHitResult(Vec3.atCenterOf(localPos), serverAccessor.getHitResult().getDirection(), localPos, false);
-		BlockAccessor virtualAccessor = new BlockAccessorImpl.Builder()
-			.level(world)
+		BlockAccessor virtualAccessor = new Builder().level(world)
 			.player(serverAccessor.getPlayer())
 			.serverData(new CompoundTag())
 			.serverConnected(serverAccessor.isServerConnected())
@@ -128,35 +127,34 @@ public final class JadeContraptionServer {
 		if (be == null) return;
 		try {
 			if (be instanceof Container container) {
-				copySlots(container.getContainerSize(), mounted.getSlots(), i -> mounted.getStackInSlot(i), (i, stack) -> container.setItem(i, stack));
+				copySlots(container.getContainerSize(), mounted.getSlots(), mounted::getStackInSlot, container::setItem);
 				return;
 			}
 			if (be instanceof ItemVaultBlockEntity vault) {
 				var inventory = vault.getInventoryOfBlock();
-				copySlots(inventory.getSlots(), mounted.getSlots(), i -> mounted.getStackInSlot(i), inventory::setStackInSlot);
+				copySlots(inventory.getSlots(), mounted.getSlots(), mounted::getStackInSlot, inventory::setStackInSlot);
 				return;
 			}
-			IItemHandler handler = world.getCapability(Capabilities.ItemHandler.BLOCK, pos, world.getBlockState(pos), be, null);
-			if (handler instanceof IItemHandlerModifiable modifiable && handler.getSlots() == mounted.getSlots()) {
-				copySlots(handler.getSlots(), mounted.getSlots(), i -> mounted.getStackInSlot(i), modifiable::setStackInSlot);
-			}
+			IItemHandler handler = world.getCapability(ItemHandler.BLOCK, pos, world.getBlockState(pos), be, null);
+			if (handler instanceof IItemHandlerModifiable modifiable && handler.getSlots() == mounted.getSlots())
+				copySlots(handler.getSlots(), mounted.getSlots(), mounted::getStackInSlot, modifiable::setStackInSlot);
 		} catch (Throwable ignored) {}
 	}
-	private static void copySlots(int targetSize, int sourceSize, java.util.function.IntFunction<ItemStack> getter, java.util.function.BiConsumer<Integer, ItemStack> setter) {
+	private static void copySlots(int targetSize, int sourceSize, IntFunction<ItemStack> getter, BiConsumer<Integer, ItemStack> setter) {
 		int size = Math.min(targetSize, sourceSize);
-		for (int i = 0; i < size; i++) setter.accept(i, getter.apply(i).copy());
+		for (var i = 0; i < size; i++) setter.accept(i, getter.apply(i).copy());
 	}
 	private static void applyFluidStorage(ServerContraptionWorld world, BlockPos pos, MountedFluidStorage mounted) {
 		BlockEntity be = world.getBlockEntity(pos);
 		if (be == null) return;
 		try {
-			IFluidHandler handler = world.getCapability(Capabilities.FluidHandler.BLOCK, pos, world.getBlockState(pos), be, null);
+			IFluidHandler handler = world.getCapability(FluidHandler.BLOCK, pos, world.getBlockState(pos), be, null);
 			if (handler == null) return;
-			for (int i = 0; i < 32; i++) {
+			for (var i = 0; i < 32; i++) {
 				FluidStack drained = handler.drain(Integer.MAX_VALUE, FluidAction.EXECUTE);
 				if (drained.isEmpty()) break;
 			}
-			for (int i = 0; i < mounted.getTanks(); i++) {
+			for (var i = 0; i < mounted.getTanks(); i++) {
 				FluidStack fluid = mounted.getFluidInTank(i);
 				if (fluid.isEmpty()) continue;
 				handler.fill(fluid.copy(), FluidAction.EXECUTE);

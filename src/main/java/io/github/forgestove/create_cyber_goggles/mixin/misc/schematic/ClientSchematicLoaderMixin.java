@@ -7,7 +7,7 @@ import io.github.forgestove.create_cyber_goggles.CCG;
 import io.github.forgestove.create_cyber_goggles.content.schematic.SchematicFolderUtil;
 import io.github.forgestove.create_cyber_goggles.foundation.util.Self;
 import net.minecraft.network.chat.Component;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -29,7 +29,7 @@ public abstract class ClientSchematicLoaderMixin implements Self<ClientSchematic
 			+ "Lcom/simibubi/create/content/schematics/packet/SchematicUploadPacket;"
 	), index = 0
 	)
-	private @NotNull String normalizeUploadNameForBegin(String schematic) {
+	private @NonNull String normalizeUploadNameForBegin(String schematic) {
 		return SchematicFolderUtil.normalizeUploadName(schematic);
 	}
 	@ModifyArg(
@@ -39,7 +39,7 @@ public abstract class ClientSchematicLoaderMixin implements Self<ClientSchematic
 			+ "Lcom/simibubi/create/content/schematics/packet/SchematicUploadPacket;"
 	), index = 0
 	)
-	private @NotNull String normalizeUploadNameForWrite(String schematic) {
+	private @NonNull String normalizeUploadNameForWrite(String schematic) {
 		return SchematicFolderUtil.normalizeUploadName(schematic);
 	}
 	@ModifyArg(
@@ -49,7 +49,7 @@ public abstract class ClientSchematicLoaderMixin implements Self<ClientSchematic
 			+ "Lcom/simibubi/create/content/schematics/packet/SchematicUploadPacket;"
 	), index = 0
 	)
-	private @NotNull String normalizeUploadNameForFinish(String schematic) {
+	private @NonNull String normalizeUploadNameForFinish(String schematic) {
 		return SchematicFolderUtil.normalizeUploadName(schematic);
 	}
 	@Inject(method = "refresh", at = @At("HEAD"), cancellable = true)

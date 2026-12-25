@@ -15,7 +15,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ClientTickEvent.Post;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 public class KineticParticle {
 	public static void tick(Post ignoredEvent) {
 		if (!CCG.config.goggles.enableKineticEffect || ClientUtil.isInGUI()) return;
@@ -58,7 +58,7 @@ public class KineticParticle {
 		//noinspection ConstantValue
 		return hasRendered;
 	}
-	private static void renderDefaultParticles(@NotNull KineticBlock kb, BlockState state, Vec3 center, int color, float particleSpeed) {
+	private static void renderDefaultParticles(@NonNull KineticBlock kb, BlockState state, Vec3 center, int color, float particleSpeed) {
 		float initial = kb.getParticleInitialRadius();
 		float target = kb.getParticleTargetRadius();
 		var particleData = new RotationIndicatorParticleData(color, particleSpeed, initial, target, 10, kb.getRotationAxis(state));

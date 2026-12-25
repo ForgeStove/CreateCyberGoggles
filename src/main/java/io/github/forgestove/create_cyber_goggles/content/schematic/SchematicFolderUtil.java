@@ -1,7 +1,7 @@
 package io.github.forgestove.create_cyber_goggles.content.schematic;
 import com.simibubi.create.foundation.utility.CreatePaths;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -43,7 +43,7 @@ public class SchematicFolderUtil {
 	public static List<String> listSelectableFolders() {
 		List<String> folders = new ArrayList<>();
 		folders.add(ROOT);
-		try (Stream<@NotNull Path> paths = Files.walk(CreatePaths.SCHEMATICS_DIR)) {
+		try (Stream<@NonNull Path> paths = Files.walk(CreatePaths.SCHEMATICS_DIR)) {
 			paths.filter(Files::isDirectory)
 				.filter(path -> !path.equals(CreatePaths.SCHEMATICS_DIR))
 				.filter(SchematicFolderUtil::hasDirectSchematic)
@@ -58,13 +58,13 @@ public class SchematicFolderUtil {
 		return folders;
 	}
 	private static boolean hasDirectSchematic(Path folder) {
-		try (Stream<@NotNull Path> children = Files.list(folder)) {
+		try (Stream<@NonNull Path> children = Files.list(folder)) {
 			return children.anyMatch(path -> !Files.isDirectory(path) && path.getFileName().toString().endsWith(".nbt"));
 		} catch (IOException ignored) {
 			return false;
 		}
 	}
-	public static @NotNull String normalizeUploadName(String schematic) {
+	public static @NonNull String normalizeUploadName(String schematic) {
 		String normalized = schematic == null ? "" : schematic.replace('\\', '/').trim();
 		while (normalized.startsWith("/")) normalized = normalized.substring(1);
 		if (normalized.isEmpty() || normalized.endsWith("/")) normalized = normalized + "upload.nbt";
@@ -95,12 +95,12 @@ public class SchematicFolderUtil {
 		}
 		return decoded.toString();
 	}
-	public static @NotNull String displayUploadName(String uploadName) {
+	public static @NonNull String displayUploadName(String uploadName) {
 		String raw = uploadName == null ? "" : uploadName;
 		String decoded = decodeUploadName(raw);
 		return decoded == null ? raw : decoded;
 	}
-	private static @NotNull String legacyUploadName(String schematic) {
+	private static @NonNull String legacyUploadName(String schematic) {
 		String normalized = schematic == null ? "" : schematic.replace('\\', '/').trim();
 		if (normalized.isEmpty()) return "upload.nbt";
 		int slash = normalized.lastIndexOf('/');
@@ -121,7 +121,7 @@ public class SchematicFolderUtil {
 			Path direct = CreatePaths.SCHEMATICS_DIR.resolve(decoded).normalize();
 			if (direct.startsWith(CreatePaths.SCHEMATICS_DIR) && Files.isRegularFile(direct)) return direct;
 		}
-		try (Stream<@NotNull Path> paths = Files.walk(CreatePaths.SCHEMATICS_DIR)) {
+		try (Stream<@NonNull Path> paths = Files.walk(CreatePaths.SCHEMATICS_DIR)) {
 			return paths.filter(Files::isRegularFile)
 				.filter(path -> path.getFileName().toString().endsWith(".nbt"))
 				.filter(path -> legacyUploadName(CreatePaths.SCHEMATICS_DIR.relativize(path).toString()).equals(normalized))

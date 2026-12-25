@@ -5,8 +5,8 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 public class ReadOnlyFilterScreen extends FilterScreen {
 	public ReadOnlyFilterScreen(int id, Inventory inv, ItemStack stack) {
 		super(FilterMenu.create(id, inv, stack), inv, stack.getHoverName());
@@ -17,5 +17,5 @@ public class ReadOnlyFilterScreen extends FilterScreen {
 		FilterPreviewUtil.lock(this);
 	}
 	@Override
-	protected void slotClicked(@Nullable Slot slot, int slotId, int mouseButton, @NotNull ClickType type) {}
+	protected void slotClicked(@Nullable Slot slot, int slotId, int mouseButton, @NonNull ClickType type) {}
 }

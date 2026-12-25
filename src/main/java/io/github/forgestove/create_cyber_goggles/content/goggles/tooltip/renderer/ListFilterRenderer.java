@@ -9,7 +9,7 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.neoforged.neoforge.items.ItemStackHandler;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 @AutoTooltipRenderer
 public class ListFilterRenderer extends AbstractItemGridRenderer {
 	@Override

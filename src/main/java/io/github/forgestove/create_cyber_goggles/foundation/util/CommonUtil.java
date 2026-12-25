@@ -1,7 +1,7 @@
 package io.github.forgestove.create_cyber_goggles.foundation.util;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.fml.util.thread.EffectiveSide;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 public class CommonUtil {
 	public static boolean isServer() {
 		return !isClient();
@@ -9,7 +9,7 @@ public class CommonUtil {
 	public static boolean isClient() {
 		return EffectiveSide.get().isClient();
 	}
-	public static @NotNull ResourceLocation getRes(String namespace, String path) {
+	public static @NonNull ResourceLocation getRes(String namespace, String path) {
 		return ResourceLocation.fromNamespaceAndPath(namespace, path);
 	}
 	/** 混合两种RGB颜色，取各通道平均值，忽略透明度 */

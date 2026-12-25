@@ -8,7 +8,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.client.event.ClientTickEvent.Post;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 
 import java.util.concurrent.atomic.AtomicReference;
 public enum ImageActionProgress {
@@ -47,7 +47,7 @@ public enum ImageActionProgress {
 		this.barColor = barColor;
 		this.type = type;
 	}
-	public static void start(@NotNull String fileName) {
+	public static void start(@NonNull String fileName) {
 		PROGRESS_STATE.set(new ProgressState(BAKING, fileName));
 	}
 	public static void setState(ImageActionProgress progress) {

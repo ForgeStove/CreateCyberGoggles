@@ -1,7 +1,7 @@
 package io.github.forgestove.create_cyber_goggles.content.goggles.tooltip;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import net.minecraft.world.item.TooltipFlag.Default;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 public enum TooltipFlagType {
 	Default,
 	Normal(false),

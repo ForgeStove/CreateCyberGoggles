@@ -15,7 +15,7 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.sounds.SoundEvents;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.function.DoubleConsumer;
@@ -81,7 +81,7 @@ public class MultiplyScreen extends AbstractSimiScreen {
 		return factorInput.keyPressed(keyCode, scanCode, modifiers);
 	}
 	@Override
-	protected void renderWindowBackground(@NotNull GuiGraphics gui, int mouseX, int mouseY, float partialTick) {
+	protected void renderWindowBackground(@NonNull GuiGraphics gui, int mouseX, int mouseY, float partialTick) {
 		PoseStack pose = gui.pose();
 		pose.pushPose();
 		pose.translate(0, 0, -500);
@@ -97,7 +97,7 @@ public class MultiplyScreen extends AbstractSimiScreen {
 		pose.popPose();
 	}
 	@Override
-	protected void renderWindow(@NotNull GuiGraphics gui, int mouseX, int mouseY, float partialTick) {
+	protected void renderWindow(@NonNull GuiGraphics gui, int mouseX, int mouseY, float partialTick) {
 		PoseStack pose = gui.pose();
 		pose.pushPose();
 		pose.translate(windowXOffset, windowYOffset, 0);
@@ -112,9 +112,9 @@ public class MultiplyScreen extends AbstractSimiScreen {
 		ClientUtil.mc.screen = parentScreen;
 	}
 	@Override
-	protected void renderMenuBackground(@NotNull GuiGraphics gui, int x, int y, int width, int height) {}
+	protected void renderMenuBackground(@NonNull GuiGraphics gui, int x, int y, int width, int height) {}
 	@Override
-	public void resize(@NotNull Minecraft minecraft, int width, int height) {
+	public void resize(@NonNull Minecraft minecraft, int width, int height) {
 		parentScreen.resize(minecraft, width, height);
 		super.resize(minecraft, width, height);
 	}

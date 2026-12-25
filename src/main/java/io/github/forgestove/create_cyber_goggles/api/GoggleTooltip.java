@@ -6,8 +6,7 @@ import io.github.forgestove.create_cyber_goggles.foundation.util.Mods;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import org.jetbrains.annotations.ApiStatus.Internal;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 import java.util.List;
@@ -78,11 +77,9 @@ public class GoggleTooltip {
 		Objects.requireNonNull(provider, "provider");
 		registerAfter(target, anchorId, id, (tooltip, be, sneaking) -> provider.add(tooltip, be));
 	}
-	@Internal
 	public static void registerNative(Class<? extends BlockEntity> target) {
 		REGISTRY.register(target, NATIVE.toString(), null);
 	}
-	@Internal
 	public static boolean dispatch(
 		List<Component> tooltip,
 		BlockEntity be,
@@ -91,7 +88,6 @@ public class GoggleTooltip {
 	) {
 		return dispatch(be.getClass(), tooltip, be, isPlayerSneaking, nativeFallback);
 	}
-	@Internal
 	public static boolean dispatch(
 		Class<?> target,
 		List<Component> tooltip,

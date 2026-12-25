@@ -2,7 +2,7 @@ package io.github.forgestove.create_cyber_goggles.content.forceOverlay;
 import dev.ryanhcode.sable.api.physics.force.ForceGroup;
 import dev.ryanhcode.sable.api.physics.force.QueuedForceGroup.PointForce;
 import dev.simulated_team.simulated.network.packets.contraption_diagram.DiagramDataPacket;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 import java.util.Map;

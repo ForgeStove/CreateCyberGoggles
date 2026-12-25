@@ -29,10 +29,10 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.material.FluidState;
-import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
+import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
 
 import java.util.ArrayList;
@@ -116,7 +116,7 @@ public class SchematicImageRenderer {
 		float b = (argb & 0xFF) / 255F;
 		return new float[]{r, g, b, a};
 	}
-	public @NotNull NativeImage render(SchematicRenderSettings settings) {
+	public @NonNull NativeImage render(SchematicRenderSettings settings) {
 		RenderSystem.assertOnRenderThread();
 		BoundingBox bounds = SchematicImageUtil.frameBounds(schematicLevel);
 		float minX = bounds.minX(), minY = bounds.minY(), minZ = bounds.minZ();
@@ -144,7 +144,7 @@ public class SchematicImageRenderer {
 		int needH = Math.round(projH * scale) + MARGIN_PX * 2;
 		return renderCore(settings, scale, needW, needH, new Vector3f(centerX, centreY, centreZ));
 	}
-	private @NotNull NativeImage renderCore(SchematicRenderSettings settings, float scale, int needW, int needH, Vector3f centerPos) {
+	private @NonNull NativeImage renderCore(SchematicRenderSettings settings, float scale, int needW, int needH, Vector3f centerPos) {
 		Minecraft mc = ClientUtil.mc;
 		int maxSupported = Math.min(MAX_FB_SIZE, RenderSystem.maxSupportedTextureSize());
 		if (needW > maxSupported || needH > maxSupported) {

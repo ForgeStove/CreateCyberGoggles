@@ -2,7 +2,7 @@ package io.github.forgestove.create_cyber_goggles.foundation.util;
 import com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipe;
 import mezz.jei.api.gui.inputs.IJeiInputHandler;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -23,7 +23,7 @@ public class SequencedAssemblyUtil {
 	public static IJeiInputHandler createInputHandler(SequencedAssemblyRecipe recipe) {
 		return new IJeiInputHandler() {
 			@Override
-			@NotNull
+			@NonNull
 			public ScreenRectangle getArea() {
 				return new ScreenRectangle(JUNK_X, JUNK_Y, SlotUtil.SIZE, SlotUtil.SIZE);
 			}

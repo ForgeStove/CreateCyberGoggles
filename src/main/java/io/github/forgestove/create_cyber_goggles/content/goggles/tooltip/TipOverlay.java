@@ -8,14 +8,14 @@ import net.minecraft.network.chat.MutableComponent;
 import net.neoforged.neoforge.client.event.ClientTickEvent.Post;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 
 import java.util.List;
 public class TipOverlay {
 	public static List<MutableComponent> lastTip;
 	public static int hoverTicks;
 	public static int deltaX, deltaY;
-	public static void register(@NotNull RegisterGuiLayersEvent event) {
+	public static void register(@NonNull RegisterGuiLayersEvent event) {
 		event.registerAbove(VanillaGuiLayers.HOTBAR, Mods.ccg.rl("tip_overlay"), TipOverlay::renderOverlay);
 	}
 	public static void renderOverlay(GuiGraphics gui, DeltaTracker ignoredDeltaTracker) {

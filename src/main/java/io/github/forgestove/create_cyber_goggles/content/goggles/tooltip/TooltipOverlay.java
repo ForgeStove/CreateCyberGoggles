@@ -40,7 +40,7 @@ import net.neoforged.neoforge.client.ClientHooks;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RenderTooltipEvent.Pre;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
 
 import java.util.ArrayList;
@@ -50,7 +50,7 @@ public class TooltipOverlay {
 	public static float hoverTicks;
 	private static ItemStack lastItemStack = ItemStack.EMPTY;
 	private static boolean liftAboveGoggle;
-	public static void register(@NotNull RegisterGuiLayersEvent event) {
+	public static void register(@NonNull RegisterGuiLayersEvent event) {
 		event.registerAbove(VanillaGuiLayers.HOTBAR, Mods.ccg.rl("tooltip_overlay"), TooltipOverlay::renderOverlay);
 	}
 	public static void renderOverlay(GuiGraphics gui, DeltaTracker deltaTracker) {
@@ -74,7 +74,7 @@ public class TooltipOverlay {
 		liftAboveGoggle = GoggleOverlayRenderer.hoverTicks > 0;
 		renderItemStack(gui, itemStack);
 	}
-	public static @NotNull ItemStack toRenderItemStack() {
+	public static @NonNull ItemStack toRenderItemStack() {
 		try {
 			if (ClientUtil.getBlockEntity() instanceof ItemRenderable ir) return ClientUtil.orEmpty(ir.ccg$getItemStack());
 			if (ClientUtil.getEntity() instanceof ItemRenderable ir) return ClientUtil.orEmpty(ir.ccg$getItemStack());
@@ -83,7 +83,7 @@ public class TooltipOverlay {
 		}
 		return ItemStack.EMPTY;
 	}
-	public static void renderItemStack(@NotNull GuiGraphics gui, @NotNull ItemStack itemStack) {
+	public static void renderItemStack(@NonNull GuiGraphics gui, @NonNull ItemStack itemStack) {
 		if (itemStack.isEmpty()) return;
 		PoseStack pose = gui.pose();
 		pose.pushPose();
@@ -129,7 +129,7 @@ public class TooltipOverlay {
 		renderTooltip(gui, itemStack, components, x, y, tooltipWidth, tooltipHeight, back.getRGB(), top.getRGB(), bot.getRGB());
 		pose.popPose();
 	}
-	public static @NotNull Theme getTheme() {
+	public static @NonNull Theme getTheme() {
 		UI ui = CCG.config.ui;
 		boolean useCCGCustom = ui.useCustomColor;
 		if (!useCCGCustom) {
@@ -147,8 +147,8 @@ public class TooltipOverlay {
 		}
 		return new Theme(ui.backgroundColor, ui.borderTopColor, ui.borderBottomColor);
 	}
-	public static @NotNull List<ClientTooltipComponent> buildTooltipComponents(
-		@NotNull List<Component> tooltipLines,
+	public static @NonNull List<ClientTooltipComponent> buildTooltipComponents(
+		@NonNull List<Component> tooltipLines,
 		int maxWidth,
 		boolean firstLinePadding
 	) {
@@ -205,8 +205,7 @@ public class TooltipOverlay {
 	}
 	public static void renderTooltip(
 		GuiGraphics gui,
-		ItemStack itemStack,
-		@NotNull List<ClientTooltipComponent> components,
+		ItemStack itemStack, @NonNull List<ClientTooltipComponent> components,
 		int x,
 		int y,
 		int tooltipWidth,

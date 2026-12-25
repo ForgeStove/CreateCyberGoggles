@@ -6,7 +6,7 @@ import net.createmod.catnip.gui.widget.AbstractSimiWidget;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 public class ReplenishButton extends AbstractSimiWidget {
 	private final ResourceLocation bg;
 	private final AllGuiTextures hover;
@@ -39,7 +39,7 @@ public class ReplenishButton extends AbstractSimiWidget {
 		return this;
 	}
 	@Override
-	public void doRender(@NotNull GuiGraphics gui, int mx, int my, float pt) {
+	public void doRender(@NonNull GuiGraphics gui, int mx, int my, float pt) {
 		if (isHovered() && hover != null) if (hoverNative) {
 			int hw = hover.getWidth(), hh = hover.getHeight();
 			gui.blit(

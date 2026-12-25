@@ -10,7 +10,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.network.chat.Component;
 import net.neoforged.jarjar.nio.util.Lazy;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 import org.lwjgl.glfw.GLFW;
 public enum CCGKey {
 	clickPenetrate(Type.KEYSYM, InputConstants.KEY_LCONTROL),
@@ -33,7 +33,7 @@ public enum CCGKey {
 	CCGKey() {
 		this(InputConstants.UNKNOWN, null);
 	}
-	CCGKey(@NotNull Key key, Mods requiredMod) {
+	CCGKey(@NonNull Key key, Mods requiredMod) {
 		this.requiredMod = requiredMod;
 		keyMapping = Lazy.of(new KeyMapping(
 			CCG.ID + ".key." + name(),
@@ -42,25 +42,25 @@ public enum CCGKey {
 			"key.categories.create_cyber_goggles"
 		));
 	}
-	CCGKey(@NotNull Mods requiredMod) {
+	CCGKey(@NonNull Mods requiredMod) {
 		this(InputConstants.UNKNOWN, requiredMod);
 	}
-	CCGKey(@NotNull Type type, int key) {
+	CCGKey(@NonNull Type type, int key) {
 		this(type.getOrCreate(key), null);
 	}
-	CCGKey(@NotNull Type type, int key, Mods requiredMod) {
+	CCGKey(@NonNull Type type, int key, Mods requiredMod) {
 		this(type.getOrCreate(key), requiredMod);
 	}
 	public static void register(RegisterKeyMappingsEvent event) {
 		for (CCGKey key : values()) if (key.shouldRegister()) event.register(key.keyMapping.get());
 	}
-	public static @NotNull Component getFancyName(@NotNull KeyMapping keyMapping) {
+	public static @NonNull Component getFancyName(@NonNull KeyMapping keyMapping) {
 		return keyMapping.getKey().getDisplayName().copy().withStyle(keyMapping.isDown() ? ChatFormatting.GREEN : ChatFormatting.GRAY);
 	}
-	public static @NotNull Component hint(@NotNull Component text) {
+	public static @NonNull Component hint(@NonNull Component text) {
 		return text.copy().withStyle(ChatFormatting.DARK_GRAY);
 	}
-	public static @NotNull Component keyName(@NotNull String name, boolean down) {
+	public static @NonNull Component keyName(@NonNull String name, boolean down) {
 		return Component.literal(name).withStyle(down ? ChatFormatting.WHITE : ChatFormatting.GRAY);
 	}
 	public boolean shouldRegister() {
@@ -75,10 +75,10 @@ public enum CCGKey {
 			case KEYSYM, SCANCODE -> InputConstants.isKeyDown(window, key.getValue());
 		};
 	}
-	public @NotNull Key getKey() {
+	public @NonNull Key getKey() {
 		return keyMapping.get().getKey();
 	}
-	public @NotNull Component getFancyName() {
+	public @NonNull Component getFancyName() {
 		return getFancyName(keyMapping.get());
 	}
 }

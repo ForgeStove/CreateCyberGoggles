@@ -19,7 +19,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
 
 import java.io.File;
@@ -78,7 +78,7 @@ public class SchematicImageUtil {
 	public static Stream<String> getAllSchematicNames() {
 		return CreateClient.SCHEMATIC_SENDER.getAvailableSchematics().stream().map(Component::getString);
 	}
-	public static @NotNull File saveImage(File directory, String fileName, String extension, byte @NotNull [] imageByteArray) throws
+	public static @NonNull File saveImage(File directory, String fileName, String extension, byte @NonNull [] imageByteArray) throws
 		IOException,
 		IllegalArgumentException {
 		String fileNameAndExt = fileName + "." + extension;

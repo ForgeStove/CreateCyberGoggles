@@ -2,8 +2,8 @@ package io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.marker
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientFluidEntryTooltipComponent.FluidEntryTooltipComponent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Map;
 public class FluidEntryMarker implements MarkerKind<FluidEntryTooltipComponent> {
@@ -17,7 +17,7 @@ public class FluidEntryMarker implements MarkerKind<FluidEntryTooltipComponent> 
 	public TooltipComponent adapt(FluidEntryTooltipComponent data, int indent) {
 		return new FluidEntryTooltipComponent(data.fluid(), indent, data.capacityMb(), 0, data.label());
 	}
-	public @Nullable FluidEntryTooltipComponent peek(@NotNull Component component) {
+	public @Nullable FluidEntryTooltipComponent peek(@NonNull Component component) {
 		MarkerResult<FluidEntryTooltipComponent> result = MarkerTraversal.find(this, component, false);
 		if (result == null) return null;
 		FluidEntryTooltipComponent data = result.data();

@@ -21,7 +21,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag.Default;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -115,7 +115,7 @@ public abstract class CreateRecipeCategoryMixin<T extends Recipe<?>> implements 
 		gui.renderItem(selected, SequencedAssemblyUtil.JUNK_X + 1, SequencedAssemblyUtil.JUNK_Y + 1);
 	}
 	@Override
-	public void createRecipeExtras(@NotNull IRecipeExtrasBuilder builder, @NotNull RecipeHolder<T> holder, @NotNull IFocusGroup focuses) {
+	public void createRecipeExtras(@NonNull IRecipeExtrasBuilder builder, @NonNull RecipeHolder<T> holder, @NonNull IFocusGroup focuses) {
 		IRecipeCategory.super.createRecipeExtras(builder, holder, focuses);
 		if (!CCG.config.recipeViewer.showScrapContent) return;
 		T t = holder.value();

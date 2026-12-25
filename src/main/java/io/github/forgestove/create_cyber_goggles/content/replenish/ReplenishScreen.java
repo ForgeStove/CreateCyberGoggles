@@ -42,7 +42,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
 import net.neoforged.neoforge.client.event.ScreenEvent.CharacterTyped.Pre;
-import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
 import org.lwjgl.glfw.GLFW;
 
@@ -273,7 +272,7 @@ public class ReplenishScreen extends AbstractSimiScreen implements ScissorArea {
 		return super.keyPressed(keyCode, scanCode, modifiers);
 	}
 	@Override
-	protected void renderWindowBackground(@NotNull GuiGraphics gui, int mouseX, int mouseY, float partialTick) {
+	protected void renderWindowBackground(@NonNull GuiGraphics gui, int mouseX, int mouseY, float partialTick) {
 		PoseStack pose = gui.pose();
 		pose.pushPose();
 		pose.translate(0, 0, -500);
@@ -297,7 +296,7 @@ public class ReplenishScreen extends AbstractSimiScreen implements ScissorArea {
 		pose.popPose();
 	}
 	@Override
-	protected void renderWindow(@NotNull GuiGraphics gui, int mouseX, int mouseY, float partialTick) {
+	protected void renderWindow(@NonNull GuiGraphics gui, int mouseX, int mouseY, float partialTick) {
 		hover.setMouse(mouseX, mouseY);
 		hover.clearTargets();
 		PoseStack pose = gui.pose();
@@ -315,7 +314,7 @@ public class ReplenishScreen extends AbstractSimiScreen implements ScissorArea {
 		scrollPane.render(ui, gui);
 	}
 	@Override
-	protected void renderWindowForeground(@NotNull GuiGraphics gui, int mouseX, int mouseY, float partialTick) {
+	protected void renderWindowForeground(@NonNull GuiGraphics gui, int mouseX, int mouseY, float partialTick) {
 		if (hover.popup() != null) {
 			renderRecipePopup(gui);
 			renderPopupRecipeCard(gui);
@@ -396,9 +395,9 @@ public class ReplenishScreen extends AbstractSimiScreen implements ScissorArea {
 		ClientUtil.mc.screen = parent;
 	}
 	@Override
-	protected void renderMenuBackground(@NotNull GuiGraphics gui, int x, int y, int width, int height) {}
+	protected void renderMenuBackground(@NonNull GuiGraphics gui, int x, int y, int width, int height) {}
 	@Override
-	public void resize(@NotNull Minecraft mc, int width, int height) {
+	public void resize(@NonNull Minecraft mc, int width, int height) {
 		parent.resize(mc, width, height);
 		super.resize(mc, width, height);
 	}

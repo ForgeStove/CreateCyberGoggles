@@ -3,7 +3,7 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import io.github.forgestove.create_cyber_goggles.foundation.util.Mods;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.neoforged.neoforge.client.event.RegisterShadersEvent;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
 public class DraftingShaders {

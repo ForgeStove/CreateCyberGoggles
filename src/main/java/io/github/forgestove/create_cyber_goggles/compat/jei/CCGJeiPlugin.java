@@ -5,16 +5,16 @@ import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.registration.IRecipeTransferRegistration;
 import net.minecraft.resources.ResourceLocation;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 @JeiPlugin
 @SuppressWarnings("unused")
 public class CCGJeiPlugin implements IModPlugin {
 	@Override
-	public @NotNull ResourceLocation getPluginUid() {
+	public @NonNull ResourceLocation getPluginUid() {
 		return Mods.ccg.rl("jei_plugin");
 	}
 	@Override
-	public void registerRecipeTransferHandlers(@NotNull IRecipeTransferRegistration registration) {
+	public void registerRecipeTransferHandlers(@NonNull IRecipeTransferRegistration registration) {
 		if (CCG.config.recipeViewer.redstoneRequesterJEIRequest)
 			registration.addUniversalRecipeTransferHandler(new RedstoneRequesterTransferHandler());
 	}

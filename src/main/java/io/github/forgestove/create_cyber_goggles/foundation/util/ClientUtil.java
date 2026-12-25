@@ -31,8 +31,8 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.network.PacketDistributor;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Objects;
 import java.util.Optional;
@@ -63,7 +63,7 @@ public class ClientUtil {
 	public static <T extends Block> @Nullable T getBlock(Class<T> clazz) {
 		return getAs(clazz, getBlock());
 	}
-	public static <T extends U, U> @Nullable T getAs(@NotNull Class<T> clazz, U object) {
+	public static <T extends U, U> @Nullable T getAs(@NonNull Class<T> clazz, U object) {
 		return clazz.isInstance(object) ? clazz.cast(object) : null;
 	}
 	/** @return 当前选中的{@link Block}实例，如果没有选中或类型不匹配则返回{@code null} */
@@ -124,12 +124,12 @@ public class ClientUtil {
 		}
 		return selectedHitResult;
 	}
-	private static boolean canOverlayPickEntity(@NotNull Entity entity) {
+	private static boolean canOverlayPickEntity(@NonNull Entity entity) {
 		if (!entity.isAlive() || entity.isSpectator()) return false;
 		return entity instanceof ItemRenderable || entity.isPickable();
 	}
 	/** @return 默认返回输入值，为 {@code null} 时返回 {@link ItemStack#EMPTY} */
-	public static @NotNull ItemStack orEmpty(@Nullable ItemStack itemStack) {
+	public static @NonNull ItemStack orEmpty(@Nullable ItemStack itemStack) {
 		return Objects.requireNonNullElse(itemStack, ItemStack.EMPTY);
 	}
 	/** @return 选中的过滤器物品，如果未选中则返回{@code null} */
@@ -146,7 +146,7 @@ public class ClientUtil {
 		return behaviour == null ? null : behaviour.getFilter(result.getDirection());
 	}
 	/** @return 该位置方块的{@link AABB}包围盒，若无法获取则返回{@link Shapes#block()}的包围盒 */
-	public static @NotNull AABB getBounds(BlockPos blockPos) {
+	public static @NonNull AABB getBounds(BlockPos blockPos) {
 		if (mc.level == null) return Shapes.block().bounds();
 		VoxelShape shape = mc.level.getBlockState(blockPos).getShape(mc.level, blockPos);
 		return (shape.isEmpty() ? Shapes.block() : shape).bounds().move(blockPos);

@@ -1,6 +1,5 @@
 package io.github.forgestove.create_cyber_goggles.content.goggles;
-import org.jetbrains.annotations.ApiStatus.Internal;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 import java.util.Map;
@@ -10,7 +9,6 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BiConsumer;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
-@Internal
 public class GoggleTooltipRegistry<C> {
 	private final String nativeId;
 	private final String builtinPrefix;

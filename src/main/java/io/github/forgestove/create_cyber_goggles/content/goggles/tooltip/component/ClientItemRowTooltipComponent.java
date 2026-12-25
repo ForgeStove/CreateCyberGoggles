@@ -12,8 +12,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
-import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix4f;
+import org.jspecify.annotations.NonNull;
 public class ClientItemRowTooltipComponent implements ClientTooltipComponent {
 	private final ItemRowTooltipComponent c;
 	private final Component right;
@@ -21,7 +21,7 @@ public class ClientItemRowTooltipComponent implements ClientTooltipComponent {
 		this.c = c;
 		right = c.right.copy().withStyle(c.stack.getRarity().getStyleModifier().apply(c.right.getStyle()));
 	}
-	public static void register(@NotNull RegisterClientTooltipComponentFactoriesEvent event) {
+	public static void register(@NonNull RegisterClientTooltipComponentFactoriesEvent event) {
 		event.register(ItemRowTooltipComponent.class, ClientItemRowTooltipComponent::new);
 	}
 	@Override
@@ -29,11 +29,11 @@ public class ClientItemRowTooltipComponent implements ClientTooltipComponent {
 		return SlotUtil.SIZE_SLIM;
 	}
 	@Override
-	public int getWidth(@NotNull Font font) {
+	public int getWidth(@NonNull Font font) {
 		return indentPixels(font) + font.width(c.left) + iconWidth() + font.width(right);
 	}
 	@Override
-	public void renderText(@NotNull Font font, int x, int y, @NotNull Matrix4f matrix, @NotNull BufferSource source) {
+	public void renderText(@NonNull Font font, int x, int y, @NonNull Matrix4f matrix, @NonNull BufferSource source) {
 		int indentX = x + indentPixels(font);
 		int textY = y + Mth.floor((SlotUtil.SIZE_SLIM - font.lineHeight) / 2F);
 		font.drawInBatch(c.left, indentX, textY, -1, true, matrix, source, DisplayMode.NORMAL, 0, 15728880);
@@ -41,7 +41,7 @@ public class ClientItemRowTooltipComponent implements ClientTooltipComponent {
 		font.drawInBatch(right, rightX, textY, -1, true, matrix, source, DisplayMode.NORMAL, 0, 15728880);
 	}
 	@Override
-	public void renderImage(@NotNull Font font, int x, int y, @NotNull GuiGraphics gui) {
+	public void renderImage(@NonNull Font font, int x, int y, @NonNull GuiGraphics gui) {
 		if (c.stack.isEmpty()) return;
 		PoseStack pose = gui.pose();
 		pose.pushPose();
@@ -56,7 +56,7 @@ public class ClientItemRowTooltipComponent implements ClientTooltipComponent {
 	private int iconWidth() {
 		return c.stack.isEmpty() ? 0 : SlotUtil.SIZE_SLIM;
 	}
-	private int indentPixels(@NotNull Font font) {
+	private int indentPixels(@NonNull Font font) {
 		return c.indent * font.width(" ");
 	}
 	public record ItemRowTooltipComponent(ItemStack stack, int indent, Component left, Component right) implements TooltipComponent {}

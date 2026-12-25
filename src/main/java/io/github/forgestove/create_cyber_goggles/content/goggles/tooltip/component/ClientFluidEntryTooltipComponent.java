@@ -20,8 +20,8 @@ import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.fluids.FluidStack;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 public class ClientFluidEntryTooltipComponent implements ClientTooltipComponent {
 	private static final int H_PADDING = 4;
 	private static final int BORDER_COLOR = 0xFF777777;
@@ -29,15 +29,15 @@ public class ClientFluidEntryTooltipComponent implements ClientTooltipComponent 
 	public ClientFluidEntryTooltipComponent(FluidEntryTooltipComponent c) {
 		this.c = c;
 	}
-	public static void register(@NotNull RegisterClientTooltipComponentFactoriesEvent event) {
+	public static void register(@NonNull RegisterClientTooltipComponentFactoriesEvent event) {
 		event.register(FluidEntryTooltipComponent.class, ClientFluidEntryTooltipComponent::new);
 	}
-	public static int preferredBarWidth(@NotNull Font font, @NotNull FluidStack fluid, int capacityMb, @Nullable Component label) {
+	public static int preferredBarWidth(@NonNull Font font, @NonNull FluidStack fluid, int capacityMb, @Nullable Component label) {
 		Component labelComp = buildLabel(fluid, capacityMb, Screen.hasShiftDown(), label);
 		return Math.max(SlotUtil.SIZE * 4, font.width(labelComp) + H_PADDING * 2);
 	}
-	private static @NotNull Component buildLabel(
-		@NotNull FluidStack fluid,
+	private static @NonNull Component buildLabel(
+		@NonNull FluidStack fluid,
 		int capacityMb,
 		boolean showCapacity,
 		@Nullable Component label
@@ -51,8 +51,7 @@ public class ClientFluidEntryTooltipComponent implements ClientTooltipComponent 
 		return result.component();
 	}
 	public static void renderFluidBar(
-		@NotNull GuiGraphics gui,
-		@NotNull FluidStack stack,
+		@NonNull GuiGraphics gui, @NonNull FluidStack stack,
 		int capacityMb,
 		int x,
 		int y,
@@ -72,7 +71,7 @@ public class ClientFluidEntryTooltipComponent implements ClientTooltipComponent 
 		int fillWidth = Mth.clamp(Mth.floor(innerW * fillRatio), 1, innerW);
 		renderFluid(gui, stack, innerX, innerY, fillWidth, innerH);
 	}
-	private static void renderFluid(@NotNull GuiGraphics gui, @NotNull FluidStack stack, int x, int y, int width, int height) {
+	private static void renderFluid(@NonNull GuiGraphics gui, @NonNull FluidStack stack, int x, int y, int width, int height) {
 		if (stack.isEmpty()) return;
 		IClientFluidTypeExtensions ext = IClientFluidTypeExtensions.of(stack.getFluid());
 		ResourceLocation still = ext.getStillTexture(stack);
@@ -93,11 +92,11 @@ public class ClientFluidEntryTooltipComponent implements ClientTooltipComponent 
 		return SlotUtil.SIZE_SLIM + 2;
 	}
 	@Override
-	public int getWidth(@NotNull Font font) {
+	public int getWidth(@NonNull Font font) {
 		return indentPixels(font) + barWidth(font);
 	}
 	@Override
-	public void renderImage(@NotNull Font font, int x, int y, @NotNull GuiGraphics gui) {
+	public void renderImage(@NonNull Font font, int x, int y, @NonNull GuiGraphics gui) {
 		Component label = buildLabel(c.fluid, c.capacityMb, Screen.hasShiftDown(), c.label);
 		int barX = x + indentPixels(font);
 		int barWidth = barWidth(font);
@@ -106,10 +105,10 @@ public class ClientFluidEntryTooltipComponent implements ClientTooltipComponent 
 		int textY = y + Mth.floor((SlotUtil.SIZE_SLIM - font.lineHeight) / 2F) + 1;
 		gui.drawString(font, label, textX, textY, 0xFFFFFFFF, true);
 	}
-	private int indentPixels(@NotNull Font font) {
+	private int indentPixels(@NonNull Font font) {
 		return c.indent * font.width(" ");
 	}
-	private int barWidth(@NotNull Font font) {
+	private int barWidth(@NonNull Font font) {
 		int preferred = preferredBarWidth(font, c.fluid, c.capacityMb, c.label);
 		return Math.max(preferred, c.sharedBarWidth);
 	}

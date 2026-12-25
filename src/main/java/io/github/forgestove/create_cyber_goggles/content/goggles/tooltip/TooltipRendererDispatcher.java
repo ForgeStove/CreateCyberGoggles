@@ -7,8 +7,8 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.fml.ModList;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 import java.util.ArrayList;
@@ -30,7 +30,7 @@ public class TooltipRendererDispatcher {
 			}
 		}));
 	}
-	public static @Nullable Session open(@NotNull ItemStack stack) {
+	public static @Nullable Session open(@NonNull ItemStack stack) {
 		TooltipRenderer renderer = find(stack);
 		if (renderer == null) return null;
 		renderer.begin(stack);
@@ -40,11 +40,11 @@ public class TooltipRendererDispatcher {
 		}
 		return new Session(renderer, stack, renderer.width(stack), renderer.height(stack));
 	}
-	public static @Nullable TooltipRenderer find(@NotNull ItemStack stack) {
+	public static @Nullable TooltipRenderer find(@NonNull ItemStack stack) {
 		for (TooltipRenderer renderer : RENDERERS) if (renderer.supports(stack)) return renderer;
 		return null;
 	}
-	public static boolean render(GuiGraphics gui, @NotNull ItemStack stack, int x, int y) {
+	public static boolean render(GuiGraphics gui, @NonNull ItemStack stack, int x, int y) {
 		try (Session session = open(stack)) {
 			if (session == null) return false;
 			session.render(gui, x, y);

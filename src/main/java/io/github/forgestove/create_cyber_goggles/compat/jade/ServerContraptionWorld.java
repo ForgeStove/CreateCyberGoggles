@@ -12,9 +12,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -34,18 +33,18 @@ public final class ServerContraptionWorld extends WrappedLevel {
 		return info != null ? info.state() : Blocks.AIR.defaultBlockState();
 	}
 	@Override
-	public @Nullable BlockEntity getBlockEntity(@NotNull BlockPos pos) {
+	public @Nullable BlockEntity getBlockEntity(@NonNull BlockPos pos) {
 		if (blockEntities.containsKey(pos)) return blockEntities.get(pos);
 		BlockEntity be = createBlockEntity(pos);
 		blockEntities.put(pos, be);
 		return be;
 	}
 	@Override
-	public boolean setBlock(@NotNull BlockPos pos, @NotNull BlockState newState, int flags) {
+	public boolean setBlock(@NonNull BlockPos pos, @NonNull BlockState newState, int flags) {
 		return false;
 	}
 	@Override
-	public void sendBlockUpdated(@NotNull BlockPos pos, @NotNull BlockState oldState, @NotNull BlockState newState, int flags) {}
+	public void sendBlockUpdated(@NonNull BlockPos pos, @NonNull BlockState oldState, @NonNull BlockState newState, int flags) {}
 	private @Nullable BlockEntity createBlockEntity(BlockPos pos) {
 		var info = contraption.getBlocks().get(pos);
 		if (info == null || !info.state().hasBlockEntity()) return null;
@@ -68,13 +67,13 @@ public final class ServerContraptionWorld extends WrappedLevel {
 		}
 	}
 	@Override
-	public @NotNull MinecraftServer getServer() {
+	public @NonNull MinecraftServer getServer() {
 		return serverLevel.getServer();
 	}
 	@Override
-	public boolean isLoaded(@NotNull BlockPos pos) {
+	public boolean isLoaded(@NonNull BlockPos pos) {
 		return true;
 	}
 	@Override
-	public void blockEntityChanged(@NotNull BlockPos pos) {}
+	public void blockEntityChanged(@NonNull BlockPos pos) {}
 }

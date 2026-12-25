@@ -4,27 +4,27 @@ import com.simibubi.create.Create;
 import com.simibubi.create.foundation.utility.CreateLang;
 import net.createmod.catnip.lang.LangBuilder;
 import net.minecraft.network.chat.MutableComponent;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 public class CCGCreateLang {
-	public static @NotNull LangBuilder translate(
+	public static @NonNull LangBuilder translate(
 		@Translatable(prefix = Create.ID + '.', foldMethod = true) String langKey,
 		Object... args
 	) {
 		return CreateLang.translate(langKey, args);
 	}
-	public static @NotNull MutableComponent translateDirect(
+	public static @NonNull MutableComponent translateDirect(
 		@Translatable(prefix = Create.ID + '.', foldMethod = true) String langKey,
 		Object... args
 	) {
 		return CreateLang.translateDirect(langKey, args);
 	}
-	public static @NotNull LangBuilder builder() {
+	public static @NonNull LangBuilder builder() {
 		return CreateLang.builder();
 	}
-	public static @NotNull LangBuilder number(double number) {
+	public static @NonNull LangBuilder number(double number) {
 		return CreateLang.number(number);
 	}
-	public static @NotNull LangBuilder text(String text) {
+	public static @NonNull LangBuilder text(String text) {
 		return CreateLang.text(text);
 	}
 }

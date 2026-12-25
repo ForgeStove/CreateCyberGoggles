@@ -17,8 +17,8 @@ import net.minecraft.network.chat.TextColor;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import java.awt.Point;
 import java.util.ArrayList;
@@ -36,7 +36,7 @@ public class ForceTooltipOverlay {
 	private static double linesMass = Double.NaN;
 	private static @Nullable String linesName;
 	private static List<Component> linesCache = List.of();
-	public static void register(@NotNull RegisterGuiLayersEvent event) {
+	public static void register(@NonNull RegisterGuiLayersEvent event) {
 		event.registerAbove(VanillaGuiLayers.HOTBAR, Mods.ccg.rl("force_tooltip"), ForceTooltipOverlay::render);
 	}
 	private static void render(GuiGraphics gui, DeltaTracker deltaTracker) {

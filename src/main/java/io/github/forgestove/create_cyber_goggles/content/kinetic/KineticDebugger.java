@@ -15,7 +15,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.client.event.ClientTickEvent.Post;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 
 import java.awt.Color;
 import java.util.ArrayDeque;
@@ -38,7 +38,7 @@ public class KineticDebugger {
 	 *
 	 * @param kbe 目标动力方块实体
 	 */
-	public static void renderAxisLine(@NotNull KineticBlockEntity kbe) {
+	public static void renderAxisLine(@NonNull KineticBlockEntity kbe) {
 		BlockState state = kbe.getBlockState();
 		if (!(state.getBlock() instanceof IRotate iRotate)) return;
 		Vec3 vec = Vec3.atLowerCornerOf(Direction.get(AxisDirection.POSITIVE, iRotate.getRotationAxis(state)).getNormal());
@@ -54,7 +54,7 @@ public class KineticDebugger {
 	 * @param level 当前客户端世界
 	 * @param kbe   当前选中的动力方块实体
 	 */
-	public static void updateKBEPath(ClientLevel level, @NotNull KineticBlockEntity kbe) {
+	public static void updateKBEPath(ClientLevel level, @NonNull KineticBlockEntity kbe) {
 		if (kbe.source == lastSource && cachedKBEPath != null) return;
 		var kbePath = new ArrayDeque<BlockPos>();
 		KineticBlockEntity currentBE = kbe;
@@ -74,7 +74,7 @@ public class KineticDebugger {
 	 * @param kbePath 动力链路节点坐标列表（从源到目标）
 	 * @param time    当前时间戳
 	 */
-	public static void renderKineticPath(@NotNull List<BlockPos> kbePath, long time) {
+	public static void renderKineticPath(@NonNull List<BlockPos> kbePath, long time) {
 		ClientLevel level = ClientUtil.mc.level;
 		if (level == null) return;
 		Frustum frustum = ClientUtil.mc.levelRenderer.getFrustum();
@@ -106,7 +106,7 @@ public class KineticDebugger {
 	 * @param frustum 视锥体
 	 * @return 包围盒是否可见
 	 */
-	public static boolean isAABBInFrustum(@NotNull KineticBlockEntity kbe, Frustum frustum) {
+	public static boolean isAABBInFrustum(@NonNull KineticBlockEntity kbe, Frustum frustum) {
 		if (ClientUtil.mc.level == null) return false;
 		BlockPos pos = kbe.getBlockPos();
 		VoxelShape shape = ClientUtil.mc.level.getBlockState(pos).getBlockSupportShape(ClientUtil.mc.level, pos);
@@ -120,7 +120,7 @@ public class KineticDebugger {
 	 * @param depth 链路深度
 	 * @param rgb   轮廓的RGB颜色值
 	 */
-	public static void renderOutline(@NotNull KineticBlockEntity kbe, int depth, int rgb) {
+	public static void renderOutline(@NonNull KineticBlockEntity kbe, int depth, int rgb) {
 		if (kbe.getTheoreticalSpeed() == 0) return;
 		BlockPos blockPos = kbe.getBlockPos();
 		ClientUtil.outliner.chaseAABB("KineticOutline" + depth, ClientUtil.getBounds(blockPos)).lineWidth(1 / 16F).colored(rgb);
@@ -133,7 +133,7 @@ public class KineticDebugger {
 	 * @param frustum 视锥体
 	 * @return 线段是否可见
 	 */
-	public static boolean isLineInFrustum(Vec3i start, Vec3i end, @NotNull Frustum frustum) {
+	public static boolean isLineInFrustum(Vec3i start, Vec3i end, @NonNull Frustum frustum) {
 		return frustum.isVisible(new AABB(VecHelper.getCenterOf(start), VecHelper.getCenterOf(end)));
 	}
 	/**
@@ -143,7 +143,7 @@ public class KineticDebugger {
 	 * @param depth 链路深度
 	 * @param rgb   线条颜色
 	 */
-	public static void renderKineticLine(@NotNull KineticBlockEntity kbe, int depth, int rgb) {
+	public static void renderKineticLine(@NonNull KineticBlockEntity kbe, int depth, int rgb) {
 		if (kbe.source == null) return;
 		BlockPos start = kbe.getBlockPos();
 		BlockPos end = kbe.source;

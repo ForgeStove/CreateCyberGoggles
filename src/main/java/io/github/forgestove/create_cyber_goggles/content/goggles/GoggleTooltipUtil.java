@@ -90,8 +90,8 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.wrapper.RecipeWrapper;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -99,7 +99,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 public class GoggleTooltipUtil {
-	public static boolean kinetic(List<Component> tooltip, @NotNull KineticBlockEntity be) {
+	public static boolean kinetic(List<Component> tooltip, @NonNull KineticBlockEntity be) {
 		Direction face = hoveredFace(be);
 		KineticBlockEntity extra = face == null ? null : extraKinetics(be, face);
 		KineticBlockEntity shown = extra == null ? be : extra;
@@ -149,7 +149,7 @@ public class GoggleTooltipUtil {
 		return true;
 	}
 	/** @return 玩家注视的面；射线命中的方块与 {@code be} 不一致时返回 {@code null} */
-	private static @Nullable Direction hoveredFace(@NotNull BlockEntity be) {
+	private static @Nullable Direction hoveredFace(@NonNull BlockEntity be) {
 		BlockHitResult hit = ClientUtil.getBlockHitResult();
 		return hit != null && hit.getBlockPos().equals(be.getBlockPos()) ? hit.getDirection() : null;
 	}
@@ -161,7 +161,7 @@ public class GoggleTooltipUtil {
 		BlockState state = be.getBlockState();
 		return state.getBlock() instanceof IRotate rotate && rotate.hasShaftTowards(be.getLevel(), be.getBlockPos(), state, face);
 	}
-	public static void generatingKinetic(List<Component> tooltip, @NotNull GeneratingKineticBlockEntity be) {
+	public static void generatingKinetic(List<Component> tooltip, @NonNull GeneratingKineticBlockEntity be) {
 		float stressBase = be.calculateAddedStressCapacity();
 		if (!Mth.equal(stressBase, 0)) {
 			CCGCreateLang.translate("gui.goggles.generator_stats").forGoggles(tooltip);
@@ -177,7 +177,7 @@ public class GoggleTooltipUtil {
 				.forGoggles(tooltip, 1);
 		}
 	}
-	public static boolean fan(List<Component> tooltip, @NotNull EncasedFanBlockEntity be) {
+	public static boolean fan(List<Component> tooltip, @NonNull EncasedFanBlockEntity be) {
 		AirCurrent airCurrent = be.getAirCurrent();
 		return airCurrent(tooltip, airCurrent.pushing, airCurrent.maxDistance);
 	}
@@ -216,7 +216,7 @@ public class GoggleTooltipUtil {
 			.forGoggles(tooltip);
 		return true;
 	}
-	public static boolean cannon(List<Component> tooltip, @NotNull SchematicannonBlockEntity be) {
+	public static boolean cannon(List<Component> tooltip, @NonNull SchematicannonBlockEntity be) {
 		if (!CCG.config.goggles.enhancedInfo) return false;
 		CCGLang.of().translate("tooltip.cannonState").forGoggles(tooltip);
 		CCGCreateLang.translate("schematicannon.status." + be.statusMsg).style(ChatFormatting.GOLD).forGoggles(tooltip);
@@ -538,15 +538,13 @@ public class GoggleTooltipUtil {
 		CCGLang.of().fluidEntry(data.ccg$getTankFluid(), data.ccg$getTankCapacity()).forGoggles(tooltip);
 		return true;
 	}
-	private static void addItems(List<Component> tooltip, @NotNull List<ItemStack> items, CCGLangBuilder header) {
+	private static void addItems(List<Component> tooltip, @NonNull List<ItemStack> items, CCGLangBuilder header) {
 		if (items.isEmpty()) return;
 		header.forGoggles(tooltip, 1);
 		items.forEach(stack -> CCGLang.of().itemEntry(stack, CCGLang.of().itemName(stack).component()).forGoggles(tooltip, 1));
 	}
 	private static void addFluids(
-		List<Component> tooltip,
-		@NotNull List<FluidStack> fluids,
-		@NotNull List<Integer> capacities,
+		List<Component> tooltip, @NonNull List<FluidStack> fluids, @NonNull List<Integer> capacities,
 		CCGLangBuilder header
 	) {
 		if (fluids.isEmpty()) return;

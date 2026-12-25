@@ -15,8 +15,8 @@ import net.minecraft.server.packs.repository.BuiltInPackSource;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import java.awt.Color;
 import java.io.IOException;
@@ -60,7 +60,7 @@ public abstract class AbstractItemGridRenderer implements TooltipRenderer {
 		gui.blitSprite(SlotUtil.SLOT, x, y, 0, SlotUtil.SIZE, SlotUtil.SIZE);
 		RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
 	}
-	public static @NotNull String formatFluidAmount(int amountMb) {
+	public static @NonNull String formatFluidAmount(int amountMb) {
 		if (amountMb % 1000 == 0) return amountMb / 1000 + "B";
 		return BigDecimal.valueOf(amountMb).divide(BigDecimal.valueOf(1000), 1, RoundingMode.DOWN).stripTrailingZeros().toPlainString()
 			+ "B";
@@ -121,8 +121,7 @@ public abstract class AbstractItemGridRenderer implements TooltipRenderer {
 		return Math.max(1, Mth.ceil((float) itemCount / columns));
 	}
 	protected void renderItemGrid(
-		GuiGraphics gui,
-		@NotNull List<ItemStack> items,
+		GuiGraphics gui, @NonNull List<ItemStack> items,
 		int columns,
 		int x,
 		int y,

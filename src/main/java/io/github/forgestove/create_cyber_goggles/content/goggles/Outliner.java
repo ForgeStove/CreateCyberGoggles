@@ -6,7 +6,7 @@ import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.client.event.ClientTickEvent.Post;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
 
 import java.util.Map;
@@ -34,7 +34,7 @@ public class Outliner {
 			LOGGER.error("Failed to tick outlines", throwable);
 		}
 	}
-	private static boolean render(@NotNull Entry<BlockEntity, Integer> entry) {
+	private static boolean render(@NonNull Entry<BlockEntity, Integer> entry) {
 		int nextDelay = entry.getValue() - 1;
 		entry.setValue(nextDelay);
 		BlockEntity be = entry.getKey();

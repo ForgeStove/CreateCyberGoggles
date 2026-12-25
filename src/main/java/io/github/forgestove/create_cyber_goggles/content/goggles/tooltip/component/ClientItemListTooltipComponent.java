@@ -10,7 +10,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 
 import java.util.List;
 public class ClientItemListTooltipComponent implements ClientTooltipComponent {
@@ -27,7 +27,7 @@ public class ClientItemListTooltipComponent implements ClientTooltipComponent {
 			rows = Math.max(1, (c.items().size() + c.maxColumns() - 1) / c.maxColumns());
 		}
 	}
-	public static void register(@NotNull RegisterClientTooltipComponentFactoriesEvent event) {
+	public static void register(@NonNull RegisterClientTooltipComponentFactoriesEvent event) {
 		event.register(ItemListTooltipComponent.class, ClientItemListTooltipComponent::new);
 	}
 	@Override
@@ -35,11 +35,11 @@ public class ClientItemListTooltipComponent implements ClientTooltipComponent {
 		return c.box() ? BoxGrid.height(rows) : rows * SlotUtil.SIZE + 2;
 	}
 	@Override
-	public int getWidth(@NotNull Font font) {
+	public int getWidth(@NonNull Font font) {
 		return (c.box() ? BoxGrid.width(columns) : columns * SlotUtil.SIZE) + indentPixels(font);
 	}
 	@Override
-	public void renderImage(@NotNull Font font, int x, int y, @NotNull GuiGraphics gui) {
+	public void renderImage(@NonNull Font font, int x, int y, @NonNull GuiGraphics gui) {
 		int indent = indentPixels(font);
 		if (c.box()) {
 			BoxGrid.render(gui, x + indent, y, columns, rows);
@@ -58,7 +58,7 @@ public class ClientItemListTooltipComponent implements ClientTooltipComponent {
 			renderSlot(gui, font, c.items().get(i), slotX, slotY);
 		}
 	}
-	private int indentPixels(@NotNull Font font) {
+	private int indentPixels(@NonNull Font font) {
 		return c.indent() * font.width(" ");
 	}
 	private void renderSlot(GuiGraphics gui, Font font, ItemStack stack, int x, int y) {

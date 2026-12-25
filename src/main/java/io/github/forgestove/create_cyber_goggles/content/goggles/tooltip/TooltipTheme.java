@@ -1,8 +1,7 @@
 package io.github.forgestove.create_cyber_goggles.content.goggles.tooltip;
 import net.createmod.catnip.theme.Color;
-import org.jetbrains.annotations.Contract;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 public enum TooltipTheme {
 	Default,
 	Vanilla(0xF0100010, 0x505000FF, 0x5028007F),
@@ -18,19 +17,16 @@ public enum TooltipTheme {
 		theme = null;
 	}
 	public record Theme(int back, int top, int bot) {
-		public Theme(@NotNull Color back, @NotNull Color top, @NotNull Color bot) {
+		public Theme(@NonNull Color back, @NonNull Color top, @NonNull Color bot) {
 			this(back.getRGB(), top.getRGB(), bot.getRGB());
 		}
-		@Contract(value = " -> new", pure = true)
-		public @NotNull Color backColor() {
+		public @NonNull Color backColor() {
 			return new Color(back);
 		}
-		@Contract(value = " -> new", pure = true)
-		public @NotNull Color topColor() {
+		public @NonNull Color topColor() {
 			return new Color(top);
 		}
-		@Contract(value = " -> new", pure = true)
-		public @NotNull Color botColor() {
+		public @NonNull Color botColor() {
 			return new Color(bot);
 		}
 	}

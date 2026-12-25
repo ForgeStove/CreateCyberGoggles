@@ -4,7 +4,7 @@ import io.github.forgestove.create_cyber_goggles.foundation.util.Mods;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.resources.ResourceLocation;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 
 import java.util.Locale;
 public enum CCGGuiTextures {
@@ -19,7 +19,7 @@ public enum CCGGuiTextures {
 	CCGGuiTextures() {
 		sprite = Mods.ccg.rl(name().toLowerCase(Locale.ROOT));
 	}
-	public void render(@NotNull GuiGraphics gui, int x, int y) {
+	public void render(@NonNull GuiGraphics gui, int x, int y) {
 		gui.blitSprite(sprite, x, y, width(), height());
 	}
 	public int width() {
@@ -28,10 +28,10 @@ public enum CCGGuiTextures {
 	public int height() {
 		return getContents().height();
 	}
-	private @NotNull SpriteContents getContents() {
+	private @NonNull SpriteContents getContents() {
 		return ClientUtil.mc.getGuiSprites().getSprite(sprite).contents();
 	}
-	public void render(@NotNull GuiGraphics gui, int x, int y, int width, int height) {
+	public void render(@NonNull GuiGraphics gui, int x, int y, int width, int height) {
 		if (width <= 0 || height <= 0) return;
 		gui.blitSprite(sprite, x, y, width, height);
 	}

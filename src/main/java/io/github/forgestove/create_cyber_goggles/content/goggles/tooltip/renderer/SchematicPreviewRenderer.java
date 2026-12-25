@@ -12,7 +12,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 @AutoTooltipRenderer
 public class SchematicPreviewRenderer implements TooltipRenderer {
 	private static final int MIN_SIZE = 48;

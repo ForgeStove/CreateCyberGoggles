@@ -1,7 +1,7 @@
 package io.github.forgestove.create_cyber_goggles.mixin;
 import com.mojang.logging.LogUtils;
 import net.neoforged.fml.loading.LoadingModList;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.Type;
 import org.objectweb.asm.tree.AnnotationNode;

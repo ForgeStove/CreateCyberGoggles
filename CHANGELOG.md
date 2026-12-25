@@ -1,1 +1,7 @@
-- Fix schematic cannon repeated item display
+- New Crowdin translations by GitHub Action
+- Update flexConfig to 0.6.0
+- Fix Deployer item and filter slot rendering on contraptions and sync held items
+- Add contraption block selection
+- Add Jade tooltip support for contraptions
+- Reorganize config categories
+- Migrate from JetBrains annotations to JSpecify

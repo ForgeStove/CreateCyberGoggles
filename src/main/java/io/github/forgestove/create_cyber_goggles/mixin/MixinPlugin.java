@@ -15,6 +15,7 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -26,10 +27,7 @@ public class MixinPlugin implements IMixinConfigPlugin {
 	private final Map<GroupKey, List<String>> groups = new LinkedHashMap<>();
 	private String mixinPackage;
 	private static List<String> dedupe(List<String> values) {
-		var result = new ArrayList<String>();
-		for (var id : values)
-			if (!result.contains(id)) result.add(id);
-		return result;
+		return new ArrayList<>(new LinkedHashSet<>(values));
 	}
 	private static @Nullable ModConditions readAnnotation(String className, boolean warnIfMissing) {
 		String path = "/" + className.replace('.', '/') + ".class";

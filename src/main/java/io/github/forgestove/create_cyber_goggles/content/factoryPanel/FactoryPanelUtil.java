@@ -33,7 +33,6 @@ public class FactoryPanelUtil {
 		LocalPlayer player = ClientUtil.mc.player;
 		if (level == null || player == null || !(base.getBlock() instanceof FactoryPanelBlock fp)) return base;
 		var ctx = new BlockPlaceContext(level, player, InteractionHand.MAIN_HAND, ItemStack.EMPTY, bhr);
-		// 以目标位置重定向
 		BlockPlaceContext targetCtx = BlockPlaceContext.at(ctx, target.pos(), bhr.getDirection());
 		BlockState placed = fp.getStateForPlacement(targetCtx);
 		return placed != null ? placed : base;
@@ -42,18 +41,16 @@ public class FactoryPanelUtil {
 		return a.getValue(FactoryPanelBlock.FACE) == b.getValue(FactoryPanelBlock.FACE)
 			&& a.getValue(FactoryPanelBlock.FACING) == b.getValue(FactoryPanelBlock.FACING);
 	}
-	/** 是否满足中转绕行条件：方向不同 + 目标已有仪表(gauge) + 目标槽为空 */
 	public static boolean shouldDetour(FactoryPanelPosition from, FactoryPanelPosition target) {
 		ClientLevel level = ClientUtil.mc.level;
 		if (level == null) return false;
 		BlockState sourceState = level.getBlockState(from.pos());
 		BlockState targetState = level.getBlockState(target.pos());
 		if (!(sourceState.getBlock() instanceof FactoryPanelBlock)) return false;
-		if (!(targetState.getBlock() instanceof FactoryPanelBlock)) return false; // 目标须已有仪表
-		if (sameOrientation(sourceState, targetState)) return false; // 方向相同无需绕行
+		if (!(targetState.getBlock() instanceof FactoryPanelBlock)) return false;
+		if (sameOrientation(sourceState, targetState)) return false;
 		return targetSlotEmpty(target);
 	}
-	/** 目标槽是否为空(该槽无面板行为；每槽都会初始化 behaviour 对象，须以 isActive 判定真实面板) */
 	public static boolean targetSlotEmpty(FactoryPanelPosition target) {
 		ClientLevel level = ClientUtil.mc.level;
 		if (level == null) return false;
@@ -68,12 +65,11 @@ public class FactoryPanelUtil {
 		BlockState targetState = level.getBlockState(target.pos());
 		if (!(targetState.getBlock() instanceof FactoryPanelBlock)) return;
 		FactoryPanelPosition detour = findDetourPosition(target, targetState);
-		if (detour == null) return; // 找不到可用的中转点则放弃
-		ClientUtil.sendToServer(new FactoryPanelConnectionPacket(detour, from, true)); // 将源仪表移动至中转点
-		ClientUtil.sendToServer(new RadialWrenchMenuSubmitPacket(detour.pos(), targetState)); // 将中转点仪表转向目标仪表方向
-		ClientUtil.sendToServer(new FactoryPanelConnectionPacket(target, detour, true)); // 将中转点仪表移动至目标空槽
+		if (detour == null) return;
+		ClientUtil.sendToServer(new FactoryPanelConnectionPacket(detour, from, true));
+		ClientUtil.sendToServer(new RadialWrenchMenuSubmitPacket(detour.pos(), targetState));
+		ClientUtil.sendToServer(new FactoryPanelConnectionPacket(target, detour, true));
 	}
-	/** 在目标位置 26 邻域内搜索满足该位置是空气且能支撑目标方向的格作为中转点 */
 	public static @Nullable FactoryPanelPosition findDetourPosition(FactoryPanelPosition target, BlockState targetState) {
 		ClientLevel level = ClientUtil.mc.level;
 		if (level == null) return null;

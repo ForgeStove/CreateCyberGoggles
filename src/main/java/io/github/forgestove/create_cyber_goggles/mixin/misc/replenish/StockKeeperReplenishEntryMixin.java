@@ -32,7 +32,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.List;
-/** 在 Create {@link StockKeeperRequestScreen} 右下角加「自动补齐缺货」入口；需求取自剪贴板，求解交给 {@link ReplenishPlanner}。 */
 @Mixin(StockKeeperRequestScreen.class)
 public abstract class StockKeeperReplenishEntryMixin extends AbstractSimiContainerScreen<StockKeeperRequestMenu>
 	implements Self<StockKeeperRequestScreen>, ReplenishTree {

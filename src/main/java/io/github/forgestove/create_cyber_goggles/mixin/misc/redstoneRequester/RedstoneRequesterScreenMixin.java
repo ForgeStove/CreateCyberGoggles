@@ -33,7 +33,6 @@ public abstract class RedstoneRequesterScreenMixin extends AbstractSimiContainer
 		if (!CCG.config.requests.removeRequestLimit) return original.call(instance, i, e);
 		Integer current = instance.get(i);
 		int amount = ClientUtil.getModifiedScrollAmount();
-		// 值恰为 1 时修正步进：shift +63 / ctrl +9
 		if (current == 1 && amount > 1) amount--;
 		return (E) instance.set(i, Mth.clamp(current + (int) Math.signum(scrollY) * amount, 1, Integer.MAX_VALUE));
 	}

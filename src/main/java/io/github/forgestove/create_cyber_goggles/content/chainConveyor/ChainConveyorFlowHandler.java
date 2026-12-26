@@ -10,7 +10,6 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage;
 public class ChainConveyorFlowHandler {
-	/** 累计真实时间(tick)，替代离散 gameTime 作为流动基准，与 TPS 解耦 */
 	private static double flowTime;
 	public static void render(RenderLevelStageEvent event) {
 		if (!CCG.config.outliner.renderAnalogBox) return;
@@ -34,7 +33,6 @@ public class ChainConveyorFlowHandler {
 		Vec3 end = stats.end();
 		Vec3 dir = end.subtract(start).normalize();
 		float length = stats.chainLength();
-		// 每段线段长度与间隔
 		var segLen = 0.25;
 		var gap = 0.5;
 		double period = segLen + gap;

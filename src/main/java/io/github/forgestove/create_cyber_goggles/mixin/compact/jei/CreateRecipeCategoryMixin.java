@@ -112,7 +112,6 @@ public abstract class CreateRecipeCategoryMixin<T extends Recipe<?>> implements 
 			state[1] = now;
 		}
 		ItemStack selected = recipe.resultPool.get((int) state[0] + 1).getStack();
-		// 先重新绘制槽位背景，以覆盖 Create 默认的 '?' 标记。
 		AllGuiTextures.JEI_CHANCE_SLOT.render(gui, SequencedAssemblyUtil.JUNK_X, SequencedAssemblyUtil.JUNK_Y);
 		gui.renderItem(selected, SequencedAssemblyUtil.JUNK_X + 1, SequencedAssemblyUtil.JUNK_Y + 1);
 	}

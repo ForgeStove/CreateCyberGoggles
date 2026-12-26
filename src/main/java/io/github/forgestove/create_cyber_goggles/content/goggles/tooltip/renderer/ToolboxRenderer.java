@@ -33,7 +33,6 @@ public class ToolboxRenderer extends AbstractItemGridRenderer {
 	public @Nullable OverlayData buildItemGrid(ItemStack stack) {
 		ToolboxInventory inventory = stack.getComponents().get(AllDataComponents.TOOLBOX_INVENTORY);
 		if (inventory == null) return null;
-		// 序列化是整包深拷贝，放进隔间循环会重复 8 次
 		RegistryAccess access = ClientUtil.mc.level == null ? null : ClientUtil.mc.level.registryAccess();
 		CompoundTag tag = access == null ? null : inventory.serializeNBT(access);
 		var compartments = 8;

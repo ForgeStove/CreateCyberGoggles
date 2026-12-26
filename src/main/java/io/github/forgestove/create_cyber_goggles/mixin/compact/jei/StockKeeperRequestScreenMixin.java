@@ -75,7 +75,6 @@ public abstract class StockKeeperRequestScreenMixin extends AbstractSimiContaine
 			if (!(cbis.recipe instanceof CraftingRecipe cr)) continue;
 			for (Ingredient ingredient : cr.getIngredients()) {
 				if (ingredient.isEmpty()) continue;
-				// 优先用实际请求的物品（与包裹内容一致，避免理包机按 tag 首个物品匹配不上而漏物品）
 				ItemStack rep = null;
 				for (BigItemStack ordered : thiz.itemsToOrder) {
 					if (!ingredient.test(ordered.stack)) continue;

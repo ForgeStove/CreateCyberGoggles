@@ -434,7 +434,6 @@ public class ReplenishScreen extends AbstractSimiScreen implements ScissorArea {
 		);
 		for (var i = 0; i < nodes.size(); i++) {
 			Node n = nodes.get(i);
-			// 无法合成时绘制目标产出
 			int craftTimes = n.craftTimes();
 			int totalOut = (craftTimes > 0 ? craftTimes : n.wantTimes()) * outPer(n.recipe());
 			int cellX = ReplenishLayout.CONTENT_L + ReplenishLayout.BP_PAD + i % ReplenishLayout.NODES_PER_ROW * ReplenishLayout.CELL_W + 2;
@@ -556,7 +555,7 @@ public class ReplenishScreen extends AbstractSimiScreen implements ScissorArea {
 		CandidateCard card = hover.popup().candidates().get(hover.popupRow());
 		PoseStack pose = gui.pose();
 		pose.pushPose();
-		pose.translate(0, 0, 500); // 抬到弹窗(z=400)之上
+		pose.translate(0, 0, 500);
 		renderRecipeCard(
 			gui,
 			hover.mouseX(),
@@ -600,13 +599,11 @@ public class ReplenishScreen extends AbstractSimiScreen implements ScissorArea {
 		Component outName = target.getHoverName();
 		int outNameW = font.width(outName);
 		int cardW = 3 + listW + 6 + 42 + 6 + 16 + 6 + outNameW + 3;
-		// 左列原料与右侧产物取高者，可切换时底部留一行提示。
 		int contentH = 3 + Math.max(items.size() * rowH, 18) + 3;
 		int cardH = contentH + (switchable ? SWITCH_HINT_H : 0);
 		Window window = ClientUtil.mc.getWindow();
 		int cardX = Mth.clamp(mouseX + 12, 0, Math.max(0, window.getGuiScaledWidth() - cardW));
 		int cardY = Mth.clamp(mouseY + 12, 0, Math.max(0, window.getGuiScaledHeight() - cardH));
-		// 抬到物品与数字之上
 		PoseStack pose = gui.pose();
 		pose.pushPose();
 		pose.translate(0, 0, 300);
@@ -617,7 +614,6 @@ public class ReplenishScreen extends AbstractSimiScreen implements ScissorArea {
 			gui.drawString(font, "□", cardX + 3, y + 5, e.enough() ? 0x668D7F6B : 0xFF8D7F6B, false);
 			if (e.enough()) gui.drawString(font, "✔", cardX + 3, y + 4, 0xFF31B25D, false);
 			gui.renderItem(e.material(), cardX + 13, y + 1);
-			// 原料足够为绿，不足但可合成为黄，不足且为原材料为红
 			int color = e.enough() ? 0xFF55FF55 : e.craftable() ? 0xFFFFD700 : 0xFFFF5555;
 			gui.drawString(font, e.material().getHoverName(), cardX + 33, y + 5, color, true);
 			drawCount(gui, e.per() * craftTimes, cardX + 13, y + 1);

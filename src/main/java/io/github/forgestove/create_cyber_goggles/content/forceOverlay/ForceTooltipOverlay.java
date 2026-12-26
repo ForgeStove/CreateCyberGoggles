@@ -27,11 +27,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Objects;
-/**
- * HUD 提示框，显示当前目标子层级的总质量和每个力组的净力大小。
- */
 public class ForceTooltipOverlay {
-	// 缓存：仅在簇数据引用或质量变化时重建行，避免每帧分配
 	private static @Nullable Map<ResourceLocation, List<Cluster>> linesSource;
 	private static double linesMass = Double.NaN;
 	private static @Nullable String linesName;
@@ -92,14 +88,12 @@ public class ForceTooltipOverlay {
 		int innerX1 = textX - 3;
 		int innerX2 = textX + maxLine + 3;
 		int innerY2 = 8 + textHeight + 3 + offsetY;
-		// 背景
 		var bgColor = 0xE0202020;
 		gui.fill(innerX1, 4 + offsetY, innerX2, 5 + offsetY, bgColor);
 		gui.fill(innerX1, innerY2, innerX2, innerY2 + 1, bgColor);
 		gui.fill(innerX1, 5 + offsetY, innerX2, innerY2, bgColor);
 		gui.fill(innerX1 - 1, 5 + offsetY, innerX1, innerY2, bgColor);
 		gui.fill(innerX2, 5 + offsetY, innerX2 + 1, innerY2, bgColor);
-		// 边框
 		var borderColor = 0xE05A5A5A;
 		gui.fill(innerX1, 5 + offsetY, innerX2, 6 + offsetY, borderColor);
 		gui.fill(innerX1, innerY2 - 1, innerX2, innerY2, borderColor);

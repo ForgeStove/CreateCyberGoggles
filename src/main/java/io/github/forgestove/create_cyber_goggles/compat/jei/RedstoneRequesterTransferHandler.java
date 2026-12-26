@@ -36,14 +36,12 @@ public class RedstoneRequesterTransferHandler implements IUniversalRecipeTransfe
 		boolean doTransfer
 	) {
 		if (!(object instanceof RecipeHolder<?> recipeHolder)) return null;
-		// 按住 Alt 以原版合成器方式填入，否则默认以动力合成器方式填入
 		List<ItemStack> reps = RedstoneRequesterFill.representatives(recipeHolder.value());
 		List<BigItemStack> groups = Screen.hasAltDown()
 			? RedstoneRequesterFill.vanillaStyleGroups(reps, maxTransfer)
 			: RedstoneRequesterFill.mechanicalStyleGroups(reps, maxTransfer);
 		if (groups.size() > RedstoneRequesterFill.slotCount(container))
 			return new RecipeTransferErrorTooltip(CCGLang.translateDirect("gui.redstoneRequester.tooManyIngredients"));
-		// 不实际转移时返回 COSMETIC 错误
 		if (!doTransfer) return AltHintError.INSTANCE;
 		RedstoneRequesterFill.applyGroups(container, groups);
 		return null;

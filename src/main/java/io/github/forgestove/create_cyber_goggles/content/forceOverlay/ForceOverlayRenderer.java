@@ -46,23 +46,27 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
-/**
- * 为当前目标子层级在世界中渲染力箭头和质心标记。
- */
 public class ForceOverlayRenderer {
 	private static final ResourceLocation GRAVITY_KEY = Mods.sable.rl("gravity");
-	private static final double COM_HALF = 0.08, TAIL_SPHERE_PER_BBOX = 0.005, MAX_TAIL_SPHERE_RADIUS = 0.08, CONE_LEN_PER_LENGTH = 0.1,
-		CONE_RADIUS_PER_LEN = 0.4, SHAFT_RADIUS_PER_CONE = 0.35, CONE_RADIUS_PER_TAIL = 1.5, SHAFT_RADIUS_PER_TAIL = 1.0;
-	// 几何分段数，以及复用的手写数组（避免每帧/每图元分配）
-	private static final int CONE_SEGMENTS = 10, SPHERE_PHI = 4, SPHERE_THETA = 8;
-	private static final double[] CONE_CX = new double[CONE_SEGMENTS + 1], CONE_CY = new double[CONE_SEGMENTS + 1], CONE_CZ = new double[
-		CONE_SEGMENTS
-			+ 1];
-	private static final double[] SPHERE_SIN_PHI = new double[SPHERE_PHI + 1], SPHERE_COS_PHI = new double[SPHERE_PHI + 1];
-	private static final double[] SPHERE_SIN_THETA = new double[SPHERE_THETA + 1], SPHERE_COS_THETA = new double[SPHERE_THETA + 1];
-	// 去重叠位移逐帧缓动，避免重叠判定在边界处来回切换时标签瞬移
+	private static final double COM_HALF = 0.08;
+	private static final double TAIL_SPHERE_PER_BBOX = 0.005;
+	private static final double MAX_TAIL_SPHERE_RADIUS = 0.08;
+	private static final double CONE_LEN_PER_LENGTH = 0.1;
+	private static final double CONE_RADIUS_PER_LEN = 0.4;
+	private static final double SHAFT_RADIUS_PER_CONE = 0.35;
+	private static final double CONE_RADIUS_PER_TAIL = 1.5;
+	private static final double SHAFT_RADIUS_PER_TAIL = 1.0;
+	private static final int CONE_SEGMENTS = 10;
+	private static final int SPHERE_PHI = 4;
+	private static final int SPHERE_THETA = 8;
+	private static final double[] CONE_CX = new double[CONE_SEGMENTS + 1];
+	private static final double[] CONE_CY = new double[CONE_SEGMENTS + 1];
+	private static final double[] CONE_CZ = new double[CONE_SEGMENTS + 1];
+	private static final double[] SPHERE_SIN_PHI = new double[SPHERE_PHI + 1];
+	private static final double[] SPHERE_COS_PHI = new double[SPHERE_PHI + 1];
+	private static final double[] SPHERE_SIN_THETA = new double[SPHERE_THETA + 1];
+	private static final double[] SPHERE_COS_THETA = new double[SPHERE_THETA + 1];
 	private static final Map<Long, Double> LABEL_SHIFTS = new HashMap<>();
-	// 世界标签缓存：仅在簇数据引用变化时重建（否则每帧重建 Component 会持续制造垃圾）
 	private static @Nullable Map<ResourceLocation, List<Cluster>> labelSource;
 	private static List<Label> labelCache = List.of();
 	public static void render(RenderLevelStageEvent event) {
@@ -92,13 +96,10 @@ public class ForceOverlayRenderer {
 		RenderSystem.applyModelViewMatrix();
 		try {
 			var poseStack = new PoseStack();
-			// 平移至子层级世界位置（相对于相机）
 			poseStack.translate(renderPos.x() - camPos.x, renderPos.y() - camPos.y, renderPos.z() - camPos.z);
-			// 应用子层级旋转
 			poseStack.mulPose(new Quaternionf(renderPose.orientation()));
 			double scale = overlayPixelScale(renderPos, camPos);
 			boolean hasData = ForceOverlay.hasData();
-			// 渲染质心标记（始终渲染，即使没有数据）
 			if (CCG.config.aeronautics.forceOverlay.showCenterOfMass) {
 				RenderType fillType = CCGRenderTypes.OVERLAY_FILL;
 				VertexConsumer consumer = bufferSource.getBuffer(fillType);
@@ -115,7 +116,6 @@ public class ForceOverlayRenderer {
 				quadCube(poseStack, consumer, COM_HALF * scale, r, g, b);
 				bufferSource.endBatch(fillType);
 			}
-			// 渲染力箭头
 			if (hasData) {
 				renderForces(poseStack, bufferSource, rotationPoint, clientSubLevel, scale);
 				renderWorldLabels(poseStack, bufferSource, rotationPoint, clientSubLevel, scale, camera);
@@ -125,7 +125,6 @@ public class ForceOverlayRenderer {
 			RenderSystem.applyModelViewMatrix();
 		}
 	}
-	// ---- 工具方法 ----
 	private static double overlayPixelScale(Vector3dc renderPos, Vec3 camPos) {
 		double minPx = CCG.config.aeronautics.forceOverlay.minOverlayPixelSize;
 		if (minPx <= 0) return 1.0;
@@ -142,12 +141,10 @@ public class ForceOverlayRenderer {
 		var nominalEdge = 0.16;
 		return Math.max(1.0, minWorldEdge / nominalEdge);
 	}
-	// ---- 图元渲染器 ----
 	private static void quadCube(PoseStack poseStack, VertexConsumer consumer, double half, float r, float g, float b) {
 		Pose pose = poseStack.last();
 		var n = (float) -half;
 		var p = (float) half;
-		// 立方体六个面的四边形
 		quad(pose, consumer, n, n, n, n, p, n, p, p, n, p, n, n, r, g, b);
 		quad(pose, consumer, p, n, p, p, p, p, p, p, n, p, n, n, r, g, b);
 		quad(pose, consumer, n, n, p, p, n, p, p, n, n, n, n, n, r, g, b);
@@ -155,7 +152,6 @@ public class ForceOverlayRenderer {
 		quad(pose, consumer, p, n, n, p, p, n, n, p, n, n, n, n, r, g, b);
 		quad(pose, consumer, n, n, p, n, p, p, p, p, p, p, n, p, r, g, b);
 	}
-	// ---- 力箭头渲染 ----
 	private static void renderForces(
 		PoseStack poseStack,
 		BufferSource bufferSource,
@@ -182,7 +178,6 @@ public class ForceOverlayRenderer {
 		double maxConeRadius = tailSphereRadius * CONE_RADIUS_PER_TAIL;
 		double maxShaftRadius = tailSphereRadius * SHAFT_RADIUS_PER_TAIL;
 		double maxShapeLength = maxConeRadius / 0.04;
-		// 构建箭头绘制
 		List<ArrowDraw> arrows = new ArrayList<>();
 		clusters.forEach((key, value) -> {
 			if (!shouldShowForceGroup(key)) return;
@@ -209,7 +204,6 @@ public class ForceOverlayRenderer {
 			}
 		});
 		if (arrows.isEmpty()) return;
-		// 渲染所有箭头
 		RenderType triType = CCGRenderTypes.OVERLAY_TRIANGLES;
 		VertexConsumer triConsumer = bufferSource.getBuffer(triType);
 		Pose pose = poseStack.last();
@@ -227,8 +221,6 @@ public class ForceOverlayRenderer {
 		}
 		bufferSource.endBatch(triType);
 	}
-	// ---- 世界标签渲染 ----
-	/** 收集所有簇的世界坐标 → 在独立世界空间渲染广告牌文字。 */
 	private static void renderWorldLabels(
 		PoseStack poseStack,
 		BufferSource bufferSource,
@@ -268,7 +260,6 @@ public class ForceOverlayRenderer {
 			viewX[i] = view.x;
 			viewY[i] = view.y;
 		}
-		// 屏幕空间去重叠：按视图 Y 排序，冲突的标签沿相机上方向依次堆叠
 		var order = new int[count];
 		for (var i = 0; i < count; i++) order[i] = i;
 		for (var i = 1; i < count; i++) {
@@ -322,11 +313,9 @@ public class ForceOverlayRenderer {
 			worldPos[i].fma(current, up);
 		}
 		LABEL_SHIFTS.keySet().retainAll(seen);
-		// 保存子层级变换、重置为世界空间
 		poseStack.pushPose();
 		poseStack.last().pose().identity();
 		poseStack.last().normal().identity();
-		// 背景
 		VertexConsumer fillConsumer = bufferSource.getBuffer(CCGRenderTypes.OVERLAY_FILL);
 		for (var i = 0; i < count; i++) {
 			Label l = labels.get(i);
@@ -339,7 +328,6 @@ public class ForceOverlayRenderer {
 			poseStack.popPose();
 		}
 		bufferSource.endBatch(CCGRenderTypes.OVERLAY_FILL);
-		// 文字
 		RenderSystem.disableCull();
 		for (var i = 0; i < count; i++) {
 			Label l = labels.get(i);
@@ -365,7 +353,7 @@ public class ForceOverlayRenderer {
 		}
 		bufferSource.endBatch();
 		RenderSystem.enableCull();
-		poseStack.popPose(); // 恢复子层级变换
+		poseStack.popPose();
 	}
 	private static void quad(
 		Pose pose,
@@ -394,7 +382,6 @@ public class ForceOverlayRenderer {
 	private static boolean shouldShowForceGroup(ResourceLocation key) {
 		String namespace = key.getNamespace();
 		String path = key.getPath();
-		// 仅根据配置过滤 sable 力组；未知组始终显示
 		if (!"sable".equals(namespace)) return true;
 		return switch (path) {
 			case "gravity" -> CCG.config.aeronautics.forceOverlay.showGravity;
@@ -407,7 +394,6 @@ public class ForceOverlayRenderer {
 			default -> true;
 		};
 	}
-	// ---- 箭头几何 ----
 	private static ArrowDraw buildArrow(
 		Vector3dc forcePoint,
 		Vector3dc forceVec,
@@ -423,18 +409,15 @@ public class ForceOverlayRenderer {
 		double magnitude = forceVec.length();
 		if (magnitude < 1e-6) return null;
 		double ratio = magnitude / gravityMagnitude;
-		// 饱和映射，使巨大力量不会产生无限长的箭头
 		double visualRatio = ratio <= 1.0 ? ratio : saturation * ratio / (saturation + ratio - 1.0);
 		double length = Math.max(minLen, visualRatio * gravityArrowLen);
 		Vector3d dir = new Vector3d(forceVec).div(magnitude);
-		// 力点在局部子层级坐标中（相对于旋转点）
 		double bx = forcePoint.x() - rotationPoint.x();
 		double by = forcePoint.y() - rotationPoint.y();
 		double bz = forcePoint.z() - rotationPoint.z();
 		double tx = bx + dir.x * length;
 		double ty = by + dir.y * length;
 		double tz = bz + dir.z * length;
-		// 构建圆柱体/圆锥体的垂直基向量
 		Vector3d ref = Math.abs(dir.y) < 0.9 ? new Vector3d(0, 1, 0) : new Vector3d(1, 0, 0);
 		Vector3d perp1 = new Vector3d(dir).cross(ref).normalize();
 		Vector3d perp2 = new Vector3d(dir).cross(perp1).normalize();
@@ -554,7 +537,6 @@ public class ForceOverlayRenderer {
 			}
 		}
 	}
-	/** 仅在簇数据引用变化时重建标签文本，避免每帧分配 Component / 格式化字符串。 */
 	private static List<Label> labelsFor(Map<ResourceLocation, List<Cluster>> clusters) {
 		if (clusters == labelSource) return labelCache;
 		Font font = ClientUtil.mc.font;
@@ -587,7 +569,6 @@ public class ForceOverlayRenderer {
 		labelCache = out;
 		return out;
 	}
-	/** 计算单个标签的世界坐标（相对于相机）。 */
 	private static void labelWorldPos(
 		Label l,
 		Vector3dc rotationPoint,
@@ -606,27 +587,23 @@ public class ForceOverlayRenderer {
 		subOrient.transform(local, world);
 		world.set(subPos.x() + world.x - camPos.x, subPos.y() + world.y - camPos.y, subPos.z() + world.z - camPos.z);
 	}
-	/** 绘制面板风格的背景 + 边框，与 Create GUI 面板样式一致（四角空、左/右边框上下各缩 1px）。 */
 	private static void drawLabelBg(Pose pose, VertexConsumer consumer, float halfW) {
 		Matrix4f m = pose.pose();
 		float x = -halfW;
 		float width = 2 * halfW;
 		var y = 1F;
 		var height = 9F;
-		// 颜色参照 GUI：BG=0xC6C6C6, DARK=0x555555
 		int fillRgb = 0x101010, fillA = 0xB0;
 		int bdrRgb = 0x505050, bdrA = 0xE0;
-		// 填充区域（四角留空）
 		coloredQuad(m, consumer, x - 3, y - 4, x + width + 3, y - 3, fillRgb, fillA);
 		coloredQuad(m, consumer, x - 3, y + height + 3, x + width + 3, y + height + 4, fillRgb, fillA);
 		coloredQuad(m, consumer, x - 3, y - 3, x + width + 3, y + height + 3, fillRgb, fillA);
 		coloredQuad(m, consumer, x - 4, y - 3, x - 3, y + height + 3, fillRgb, fillA);
 		coloredQuad(m, consumer, x + width + 3, y - 3, x + width + 4, y + height + 3, fillRgb, fillA);
-		// 边框（统一使用 DARK，top 和 bot 同色）
-		coloredQuad(m, consumer, x - 3, y - 2, x - 2, y + height + 2, bdrRgb, bdrA);   // 左
-		coloredQuad(m, consumer, x + width + 2, y - 2, x + width + 3, y + height + 2, bdrRgb, bdrA); // 右
-		coloredQuad(m, consumer, x - 3, y - 3, x + width + 3, y - 2, bdrRgb, bdrA);     // 上
-		coloredQuad(m, consumer, x - 3, y + height + 2, x + width + 3, y + height + 3, bdrRgb, bdrA); // 下
+		coloredQuad(m, consumer, x - 3, y - 2, x - 2, y + height + 2, bdrRgb, bdrA);
+		coloredQuad(m, consumer, x + width + 2, y - 2, x + width + 3, y + height + 2, bdrRgb, bdrA);
+		coloredQuad(m, consumer, x - 3, y - 3, x + width + 3, y - 2, bdrRgb, bdrA);
+		coloredQuad(m, consumer, x - 3, y + height + 2, x + width + 3, y + height + 3, bdrRgb, bdrA);
 	}
 	private static void triangle(
 		Pose pose,
@@ -648,7 +625,6 @@ public class ForceOverlayRenderer {
 		consumer.addVertex(pose, (float) x2, (float) y2, (float) z2).setColor(r, g, b, 1.0F);
 		consumer.addVertex(pose, (float) x3, (float) y3, (float) z3).setColor(r, g, b, 1.0F);
 	}
-	/** 绘制单个同色矩形（用于面板边框）。 */
 	private static void coloredQuad(Matrix4f m, VertexConsumer consumer, float x1, float y1, float x2, float y2, int rgb, int alpha) {
 		float r = (rgb >> 16 & 0xFF) / 255F, g = (rgb >> 8 & 0xFF) / 255F, b = (rgb & 0xFF) / 255F, a = alpha / 255F;
 		consumer.addVertex(m, x1, y1, 0).setColor(r, g, b, a);
@@ -659,7 +635,6 @@ public class ForceOverlayRenderer {
 	private static long labelKey(ResourceLocation group, int index) {
 		return (long) group.hashCode() << 32 ^ index & 0xFFFFFFFFL;
 	}
-	/** 已缓存的世界标签：文本与字体宽度只在簇数据变化时重建。 */
 	private record Label(Component text, int width, Vector3d pos, Vector3d forceDir, long key) {}
 	private record ArrowDraw(
 		double bx,

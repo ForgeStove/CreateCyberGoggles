@@ -34,9 +34,7 @@ import java.util.List;
 @AutoTooltipRenderer
 public class ClipboardRenderer implements TooltipRenderer {
 	private static final float SCALE = 0.5F;
-	// 手持世界渲染中物品图标：NONE context 模型 1 方块 = 16px
 	private static final float ICON_SCALE = 10F;
-	// renderClipboardPage 对剪贴板坐标系的整体缩放
 	private static final float HAND_SCALE = 0.01F * 0.4F * SCALE;
 	private List<List<ClipboardEntry>> pages;
 	private int currentPage;
@@ -79,14 +77,12 @@ public class ClipboardRenderer implements TooltipRenderer {
 	private static void renderText(PoseStack pose, MultiBufferSource buffer, int light, ItemStack stack) {
 		Font font = ClientUtil.mc.font;
 		DisplayMode mode = DisplayMode.POLYGON_OFFSET;
-		// 读取剪贴板内容
 		ClipboardContent content = stack.getOrDefault(AllDataComponents.CLIPBOARD_CONTENT, ClipboardContent.EMPTY);
 		List<List<ClipboardEntry>> pages = ClipboardEntry.readAll(content);
 		if (pages.isEmpty()) return;
 		int currentPage = Mth.clamp(content.previouslyOpenedPage(), 0, pages.size() - 1);
 		List<ClipboardEntry> entries = pages.get(currentPage);
 		if (entries.isEmpty()) return;
-		// 渲染剪贴板内容
 		Matrix4f matrix = pose.last().pose();
 		int x = 45, y = 50;
 		for (ClipboardEntry entry : entries) {
@@ -102,17 +98,13 @@ public class ClipboardRenderer implements TooltipRenderer {
 				font.drawInBatch("□", x, y, checked ? 0x668D7F6B : 0xFF8D7F6B, false, matrix, buffer, mode, 0, light);
 				if (checked) font.drawInBatch("✔", x, y - 1, 0x31B25D, false, matrix, buffer, mode, 0, light);
 			}
-			// 渲染条目携带的物品图标（背景/文字不写深度后，3D 模型可正常通过深度测试）
 			int iconOffset = entry.icon.isEmpty() ? 0 : 16;
 			if (!entry.icon.isEmpty()) {
 				pose.pushPose();
 				pose.translate(x + 9 + 8F, y + 8F, 0F);
-				// 外部矩阵为绕 X 180°，抵消后让图标正面朝玩家
 				pose.mulPose(Axis.XP.rotationDegrees(180F));
 				pose.mulPose(Axis.YP.rotationDegrees(180F));
 				pose.scale(ICON_SCALE, ICON_SCALE, ICON_SCALE);
-				// 手动渲染模型：NO_DEPTH_TEST 无视背景深度，始终显示在剪贴板上
-				// 与 renderStatic 内部一致：translate(0.5) → 相机变换 → translate(-0.5)，模型绕中心旋转
 				ItemRenderer itemRenderer = ClientUtil.mc.getItemRenderer();
 				BakedModel model = itemRenderer.getModel(entry.icon, ClientUtil.mc.level, null, 0);
 				BakedModel handled = ClientHooks.handleCameraTransforms(pose, model, ItemDisplayContext.NONE, false);
@@ -134,7 +126,6 @@ public class ClipboardRenderer implements TooltipRenderer {
 			}
 			y += 3;
 		}
-		// 渲染页数指示器
 		MutableComponent pageIndicator = Component.translatable("book.pageIndicator", currentPage + 1, pages.size());
 		String indicator = pageIndicator.getString();
 		float slashCenterX = AllGuiTextures.CLIPBOARD.getWidth() / 2F;
@@ -183,7 +174,6 @@ public class ClipboardRenderer implements TooltipRenderer {
 		pose.translate(x - 12, y, 600F);
 		pose.scale(SCALE, SCALE, 1F);
 		AllGuiTextures.CLIPBOARD.render(gui, 0, 0);
-		// 渲染剪贴板内容
 		Font font = ClientUtil.mc.font;
 		int x1 = 45, y1 = 50;
 		for (ClipboardEntry entry : entries) {
@@ -200,7 +190,6 @@ public class ClipboardRenderer implements TooltipRenderer {
 				gui.drawString(font, "□", x1, y1 + 1, checked ? 0x668D7F6B : 0xFF8D7F6B, false);
 				if (checked) gui.drawString(font, "✔", x1, y1, 0x31B25D, false);
 			}
-			// 渲染条目携带的物品图标
 			int iconOffset = entry.icon.isEmpty() ? 0 : 16;
 			if (!entry.icon.isEmpty()) gui.renderItem(entry.icon, x1 + 9, y1);
 			int color = checked ? address ? 0x668D7F6B : 0x31B25D : 0x311A00;
@@ -210,7 +199,6 @@ public class ClipboardRenderer implements TooltipRenderer {
 			}
 			y1 += 3;
 		}
-		// 渲染页数指示器
 		MutableComponent pageIndicator = Component.translatable("book.pageIndicator", currentPage + 1, pages.size());
 		String indicator = pageIndicator.getString();
 		float slashCenterX = AllGuiTextures.CLIPBOARD.getWidth() / 2F;

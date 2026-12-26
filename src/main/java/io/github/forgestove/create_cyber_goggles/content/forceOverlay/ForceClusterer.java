@@ -6,28 +6,12 @@ import org.joml.Vector3dc;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-/**
- * 根据力向量的角度相似性对 {@link PointForce} 进行聚类。
- * <p>
- * 指向相似方向的力被归为一组，并计算它们的加权平均位置用于箭头渲染。
- * <p>
- * 采用有界的固定 K 均值：最远点增量初始化 + 限量 Lloyd 迭代。每个力组的代价为
- * O(F·K·迭代数)，与力数量线性相关，避免大量力（例如大量磁力）时主线程卡顿。
- */
 public class ForceClusterer {
-	/** Lloyd 迭代上限。 */
 	private static final int MAX_ITERATIONS = 8;
-	/**
-	 * @param forces                需要聚类的单个点力
-	 * @param angleThresholdRadians 聚类内最大角度方差（弧度）
-	 * @param maxClusters           每个力组的簇数上限（固定 K）
-	 * @return 聚类列表，每个聚类包含合并后的位置和力向量
-	 */
 	public static List<Cluster> cluster(List<PointForce> forces, double angleThresholdRadians, int maxClusters) {
 		int fSize = forces.size();
 		if (fSize == 0) return List.of();
 		int cap = Math.clamp(maxClusters, 1, fSize);
-		// 展平数据，避免为每个力分配包装对象
 		var px = new double[fSize];
 		var py = new double[fSize];
 		var pz = new double[fSize];
@@ -52,7 +36,6 @@ public class ForceClusterer {
 		var bestVar = new double[fSize];
 		double thresholdSq = angleThresholdRadians * angleThresholdRadians;
 		var n = 0;
-		// 初始化首簇：绝对分量之和；退化（完全抵消）时取首个非零力方向
 		var ax = 0.0;
 		var ay = 0.0;
 		var az = 0.0;
@@ -80,7 +63,6 @@ public class ForceClusterer {
 			if (n == 0) return List.of();
 		}
 		for (var i = 0; i < fSize; i++) bestVar[i] = angularVariance(fx[i], fy[i], fz[i], cx[0], cy[0], cz[0]);
-		// 最远点增量初始化：每次新增一个簇，只做一遍 O(F) 增量更新
 		while (n < cap) {
 			int worst = -1;
 			double worstVar = thresholdSq;
@@ -102,13 +84,11 @@ public class ForceClusterer {
 			}
 			n++;
 		}
-		// Lloyd 迭代
 		for (var iter = 0; iter < MAX_ITERATIONS; iter++) {
 			recomputeCentroids(assign, fx, fy, fz, cx, cy, cz, n);
 			if (!assignAll(assign, fx, fy, fz, cx, cy, cz, n)) break;
 		}
 		recomputeCentroids(assign, fx, fy, fz, cx, cy, cz, n);
-		// 输出：丢弃空簇与相互抵消的簇，位置按力在簇方向上的投影加权
 		var posX = new double[n];
 		var posY = new double[n];
 		var posZ = new double[n];
@@ -140,7 +120,6 @@ public class ForceClusterer {
 		else if (cos < -1.0) cos = -1.0;
 		return 2.0 * (1.0 - cos);
 	}
-	/** 重新累计每个簇的合力（质心方向）。 */
 	private static void recomputeCentroids(
 		int[] assign,
 		double[] fx,
@@ -161,7 +140,6 @@ public class ForceClusterer {
 			cz[c] += fz[i];
 		}
 	}
-	/** 单遍重分配；返回是否已稳定（无变化）。空簇（零方向）会被跳过。 */
 	private static boolean assignAll(int[] assign, double[] fx, double[] fy, double[] fz, double[] cx, double[] cy, double[] cz, int n) {
 		var stable = true;
 		for (var i = 0; i < fx.length; i++) {

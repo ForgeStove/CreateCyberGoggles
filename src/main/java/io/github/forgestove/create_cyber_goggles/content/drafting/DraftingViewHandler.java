@@ -1,5 +1,6 @@
 package io.github.forgestove.create_cyber_goggles.content.drafting;
 import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -12,25 +13,17 @@ import io.github.forgestove.create_cyber_goggles.CCG;
 import io.github.forgestove.create_cyber_goggles.CCGConfig.Schematic.DraftingView;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import io.github.forgestove.create_cyber_goggles.foundation.util.Mods;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage;
 import org.joml.Vector3f;
-/**
- * 对主渲染目标应用绘图视图后期处理效果。
- * <p>
- * 该效果执行：通过深度缓冲进行边缘检测、基于调色板的颜色量化与抖动、可选像素化，以及类似墨水在纸上的外观。
- */
 public class DraftingViewHandler {
-	private static final ResourceLocation PALETTE_TEXTURE;
-	private static final ResourceLocation DITHER_TEXTURE;
-	static {
-		PALETTE_TEXTURE = Mods.ccg.rl("textures/effects/diagram_palette.png");
-		DITHER_TEXTURE = Mods.ccg.rl("textures/effects/dither.png");
-	}
-	private static DraftingFramebuffer framebuffer;
+	private static final ResourceLocation PALETTE_TEXTURE = Mods.ccg.rl("textures/effects/diagram_palette.png");
+	private static final ResourceLocation DITHER_TEXTURE = Mods.ccg.rl("textures/effects/dither.png");
+	private static TextureTarget target;
 	@SuppressWarnings("resource")
 	public static void render(RenderLevelStageEvent event) {
 		if (event.getStage() != Stage.AFTER_TRIPWIRE_BLOCKS) return;
@@ -40,8 +33,10 @@ public class DraftingViewHandler {
 		if (view == null || upscale == null) return;
 		RenderTarget main = ClientUtil.mc.getMainRenderTarget();
 		Window window = ClientUtil.mc.getWindow();
-		if (framebuffer == null) framebuffer = new DraftingFramebuffer(main.width, main.height);
-		else framebuffer.resizeIfNeeded(main.width, main.height);
+		if (target == null) {
+			target = new TextureTarget(main.width, main.height, true, Minecraft.ON_OSX);
+			target.setClearColor(0, 0, 0, 0);
+		} else if (target.width != main.width || target.height != main.height) target.resize(main.width, main.height, Minecraft.ON_OSX);
 		DraftingView cfg = CCG.config.schematic.draftingView;
 		Vector3f lineColor = unpackColor(cfg.lineColor);
 		Vector3f lineShadow = unpackColor(cfg.lineShadowColor);
@@ -53,8 +48,7 @@ public class DraftingViewHandler {
 		RenderSystem.disableBlend();
 		RenderSystem.disableDepthTest();
 		RenderSystem.depthMask(false);
-		// 将主场景通过绘图视图着色器渲染到离屏缓冲
-		framebuffer.target.bindWrite(true);
+		target.bindWrite(true);
 		view.setSampler("DiffuseSampler0", main.getColorTextureId());
 		view.setSampler("DiffuseDepthSampler", main.getDepthTextureId());
 		view.setSampler("Palette", palette);
@@ -68,9 +62,8 @@ public class DraftingViewHandler {
 		RenderSystem.setShader(() -> view);
 		drawFullscreenTriangle();
 		view.clear();
-		// 将离屏缓冲复制回主渲染目标（最近邻上采样）
 		main.bindWrite(true);
-		upscale.setSampler("DiffuseSampler0", framebuffer.target.getColorTextureId());
+		upscale.setSampler("DiffuseSampler0", target.getColorTextureId());
 		RenderSystem.setShader(() -> upscale);
 		drawFullscreenTriangle();
 		upscale.clear();

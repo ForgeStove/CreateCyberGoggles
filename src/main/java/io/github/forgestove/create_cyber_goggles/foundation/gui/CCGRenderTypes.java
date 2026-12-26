@@ -8,7 +8,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.InventoryMenu;
 import org.jspecify.annotations.NonNull;
 public class CCGRenderTypes extends RenderType {
-	// 力覆盖层：POSITION_COLOR、不深度测试、半透明，使箭头渲染在所有内容之上
 	public static final RenderType OVERLAY_FILL = create(
 		"ccg_force_fill",
 		DefaultVertexFormat.POSITION_COLOR,
@@ -26,7 +25,6 @@ public class CCGRenderTypes extends RenderType {
 		false,
 		getState()
 	);
-	// 剪贴板图标：text shader 匹配 BLOCK 格式且 light 有效，NO_DEPTH_TEST 无视背景深度，始终显示在剪贴板上方
 	public static final RenderType ICON_NO_DEPTH = create(
 		"ccg_clipboard_icon",
 		DefaultVertexFormat.BLOCK,
@@ -65,7 +63,6 @@ public class CCGRenderTypes extends RenderType {
 			.setCullState(NO_CULL)
 			.createCompositeState(false);
 	}
-	// 剪贴板背景/贴图：正常深度遮挡并写深度（挡住云等透明物）
 	public static @NonNull RenderType textWithDepth(ResourceLocation location, boolean polygonOffset) {
 		CompositeStateBuilder builder = CompositeState.builder()
 			.setShaderState(RENDERTYPE_TEXT_SHADER)

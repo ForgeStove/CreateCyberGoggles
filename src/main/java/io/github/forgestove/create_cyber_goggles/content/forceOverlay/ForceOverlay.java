@@ -27,12 +27,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.UUID;
-/**
- * 力覆盖层的客户端控制器。
- * <p>
- * 每个游戏刻执行射线投射以找到目标子层级，定期通过 {@link RequestDiagramDataPacket}
- * 从服务器请求力数据，并缓存接收到的聚类供渲染使用。
- */
 public class ForceOverlay {
 	private static @Nullable UUID targetSubLevelId;
 	private static @Nullable Map<ResourceLocation, List<Cluster>> smoothedClusters;
@@ -56,7 +50,6 @@ public class ForceOverlay {
 			clear();
 			return;
 		}
-		// 目标改变 → 重置状态
 		if (!newTarget.equals(targetSubLevelId)) {
 			targetSubLevelId = newTarget;
 			smoothedClusters = null;
@@ -66,12 +59,10 @@ public class ForceOverlay {
 			hadData = false;
 			lastHeartbeatTick = localTick - forceOverlay.heartbeatIntervalTicks;
 		}
-		// 每 N 个游戏刻请求一次数据
 		if (localTick - lastHeartbeatTick >= forceOverlay.heartbeatIntervalTicks) {
 			ClientUtil.sendToServer(new RequestDiagramDataPacket(newTarget));
 			lastHeartbeatTick = localTick;
 		}
-		// 如果自上一刻以来新数据到达，则重新聚类
 		if (ForceDataCache.consumeDirty()) {
 			Map<ForceGroup, List<PointForce>> rawForces = ForceDataCache.getLatestForces();
 			if (rawForces != null) {
@@ -80,7 +71,6 @@ public class ForceOverlay {
 				hadData = true;
 			}
 		}
-		// 如果未及时收到心跳响应，则使旧数据过期
 		if (hadData && localTick - lastHeartbeatTick > 30) {
 			smoothedClusters = null;
 			targetClusters = null;
@@ -135,7 +125,6 @@ public class ForceOverlay {
 		}
 		return next;
 	}
-	/** 渲染前每帧调用；按真实经过时间插值，而不是跟着 20 tick 的节拍跳。 */
 	public static void interpolate() {
 		if (targetClusters == null) {
 			lastInterpolationNanos = 0;
@@ -165,7 +154,7 @@ public class ForceOverlay {
 		List<Cluster> out = new ArrayList<>(raw.size());
 		for (Cluster n : raw) {
 			int bestIdx = -1;
-			var bestScore = -2.0; // 不设最小相似度，保证能匹配到旧簇，避免直接出现
+			var bestScore = -2.0;
 			for (var i = 0; i < prev.size(); i++) {
 				if (used[i]) continue;
 				Cluster p = prev.get(i);
@@ -188,7 +177,6 @@ public class ForceOverlay {
 		}
 		return out;
 	}
-	// ---- 渲染器的公共访问器 ----
 	@Nullable
 	public static UUID currentTarget() {
 		return targetSubLevelId;

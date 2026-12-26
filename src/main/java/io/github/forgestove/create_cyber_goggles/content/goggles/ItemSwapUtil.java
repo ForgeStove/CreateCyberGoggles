@@ -74,8 +74,7 @@ public class ItemSwapUtil {
 			case LOCAL_SPAWN -> inventory.setItem(swappedHandSlot, preSwapMainHand);
 			case CREATIVE -> {
 				inventory.setItem(swappedHandSlot, preSwapMainHand.copy());
-				if (ClientUtil.mc.gameMode != null) ClientUtil.mc.gameMode.handleCreativeModeItemAdd(preSwapMainHand,
-					36 + swappedHandSlot);
+				if (ClientUtil.mc.gameMode != null) ClientUtil.mc.gameMode.handleCreativeModeItemAdd(preSwapMainHand, 36 + swappedHandSlot);
 			}
 		}
 		swapOrigin = SwapOrigin.NONE;
@@ -141,14 +140,12 @@ public class ItemSwapUtil {
 	}
 	@SuppressWarnings("Convert2MethodRef")
 	public enum ItemBehavior {
-		// 用 lambda 而不是方法引用，方法引用在枚举初始化时就会解析物品类
 		USE_SCHEMATIC(CCGKey.useSchematic, true, () -> AllItems.SCHEMATIC_AND_QUILL.asStack()),
 		SHOW_SUPER_GLUE(CCGKey.showSuperGlue, true, () -> AllItems.SUPER_GLUE.asStack()),
 		USE_PHYSICS_STAFF(CCGKey.usePhysicsStaff, Mods.simulated, false, () -> SimItems.PHYSICS_STAFF.asStack()),
 		SHOW_HONEY_GLUE(CCGKey.showHoneyGlue, Mods.simulated, true, () -> SimItems.HONEY_GLUE.asStack());
 		private final CCGKey key;
 		private final Mods requiredMod;
-		// 生存模式下找不到该物品时，是否在本地临时生成，松键后还原
 		private final boolean localSpawn;
 		private final Supplier<ItemStack> stack;
 		ItemBehavior(CCGKey key, boolean localSpawn, Supplier<ItemStack> stack) {

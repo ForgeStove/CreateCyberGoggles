@@ -14,8 +14,8 @@ public class WaterPurityHelper {
 			int purity = WaterPurity.getPurity(fluidStack);
 			ChatFormatting color = getPurityColor(purity);
 			return CCGLang.of().text(WaterPurity.getPurityText(purity)).space().fluidName(fluidStack).style(color);
-		} catch (Throwable e) { // 阻止和旧版口渴冲突
-			return null;
+		} catch (Throwable e) {
+			return null; // 阻止和旧版口渴冲突
 		}
 	}
 	public static ChatFormatting getPurityColor(int purity) {

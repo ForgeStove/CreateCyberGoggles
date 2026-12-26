@@ -105,7 +105,6 @@ public class NativeImageUtil {
 				int r = ABGR32.red(pixel);
 				int g = ABGR32.green(pixel);
 				int b = ABGR32.blue(pixel);
-				// 跳过过暗像素（阴影/轮廓），避免拉低平均色导致整体偏深
 				if (0.299F * r + 0.587F * g + 0.114F * b < 50F) continue;
 				totalR += r;
 				totalG += g;

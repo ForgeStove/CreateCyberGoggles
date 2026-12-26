@@ -32,8 +32,11 @@ public abstract class SchematicannonBlockEntityMixin
 	}
 	@Override
 	public void ccg$render() {
-		BlockPos currentTarget = thiz().printer.getCurrentTarget();
+		SchematicannonBlockEntity sbe = thiz();
+		BlockPos currentTarget = sbe.printer.getCurrentTarget();
 		if (currentTarget == null) return;
+		if (sbe.state == State.PAUSED && sbe.blocksPlaced == 0 && ("ready".equals(sbe.statusMsg) || "noGunpowder".equals(sbe.statusMsg)))
+			currentTarget = currentTarget.east();
 		ClientUtil.outliner.chaseAABB("SchematiCannonTargetBox" + this, ClientUtil.getBounds(currentTarget))
 			.withFaceTextures(AllSpecialTextures.HIGHLIGHT_CHECKERED, AllSpecialTextures.HIGHLIGHT_CHECKERED)
 			.lineWidth(1 / 16F)

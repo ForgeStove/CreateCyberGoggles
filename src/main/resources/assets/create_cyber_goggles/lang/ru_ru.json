@@ -377,7 +377,6 @@
 	"create_cyber_goggles.hud.forceOverlay.forceValue": "%s Н",
 	"create_cyber_goggles.hud.forceOverlay.mass": "Масса",
 	"create_cyber_goggles.hud.forceOverlay.massValue": "%s кпг",
-	"create_cyber_goggles.hud.forceOverlay.unnamed": "Структура без названия",
 	"create_cyber_goggles.key.clickPenetrate": "Взаимодействовать сквозь штуковины",
 	"create_cyber_goggles.key.clipboardPageScroll": "Перелистывать страницы в планшете",
 	"create_cyber_goggles.key.correctionSublevel": "Выравнивание саблевела",

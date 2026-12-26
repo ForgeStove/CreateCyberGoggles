@@ -50,9 +50,7 @@ public class ForceTooltipOverlay {
 		String name = ForceOverlay.currentTargetName();
 		if (clusters == linesSource && mass == linesMass && Objects.equals(name, linesName)) return linesCache;
 		List<Component> lines = new ArrayList<>();
-		lines.add(name == null || name.isBlank()
-			? CCGLang.translateDirect("hud.forceOverlay.unnamed").withStyle(ChatFormatting.GRAY)
-			: Component.literal(name).withStyle(ChatFormatting.WHITE));
+		if (name != null && !name.isBlank()) lines.add(Component.literal(name).withStyle(ChatFormatting.WHITE));
 		lines.add(labeledLine(
 			CCGLang.translateDirect("hud.forceOverlay.mass"),
 			0xCCCCCC,

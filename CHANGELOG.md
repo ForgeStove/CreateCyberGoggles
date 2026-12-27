@@ -1,3 +1,1 @@
 - New Crowdin translations by GitHub Action
-- Fix the preview offset of schematic cannon
-- Hide unnamed sublevel title

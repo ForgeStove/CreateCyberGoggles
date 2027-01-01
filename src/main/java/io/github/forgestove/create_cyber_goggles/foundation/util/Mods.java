@@ -50,7 +50,7 @@ public enum Mods {
 		return BuiltInRegistries.BLOCK.get(rl(id));
 	}
 	public ResourceLocation rl(String path) {
-		return CommonUtil.getRes(id, path);
+		return ResourceLocation.fromNamespaceAndPath(id, path);
 	}
 	public Item getItem(String id) {
 		return BuiltInRegistries.ITEM.get(rl(id));

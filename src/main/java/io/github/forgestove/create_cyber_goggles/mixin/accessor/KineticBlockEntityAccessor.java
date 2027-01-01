@@ -8,4 +8,8 @@ public interface KineticBlockEntityAccessor {
 	float getStress();
 	@Accessor
 	float getCapacity();
+	@Accessor
+	void setStress(float stress);
+	@Accessor
+	void setCapacity(float capacity);
 }

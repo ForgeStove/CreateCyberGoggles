@@ -29,6 +29,7 @@ import io.github.forgestove.create_cyber_goggles.foundation.events.ContraptionRo
 import io.github.forgestove.create_cyber_goggles.foundation.events.KeyInputEvents;
 import io.github.forgestove.create_cyber_goggles.foundation.events.MouseInputEvents;
 import io.github.forgestove.create_cyber_goggles.foundation.events.PlayerInteractionEvents;
+import io.github.forgestove.create_cyber_goggles.foundation.sync.StressNetworkClient;
 import io.github.forgestove.create_cyber_goggles.foundation.util.CatnipConfigLocalization;
 import io.github.forgestove.create_cyber_goggles.foundation.util.Mods;
 import net.neoforged.api.distmarker.Dist;
@@ -36,8 +37,8 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
-import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.client.event.RenderHighlightEvent.Block;
+import net.neoforged.neoforge.common.NeoForge;
 @Mod(value = CCG.ID, dist = Dist.CLIENT)
 public class CCGClient {
 	public CCGClient(ModContainer container) {
@@ -70,6 +71,7 @@ public class CCGClient {
 		game.addListener(KineticParticle::tick);
 		game.addListener(KineticDebugger::tick);
 		game.addListener(Outliner::tick);
+		game.addListener(StressNetworkClient::tick);
 		game.addListener(ChainConveyorFlowHandler::render);
 		game.addListener(Block.class, ContraptionSelection::renderHighlight);
 		game.addListener(TipOverlay::tick);

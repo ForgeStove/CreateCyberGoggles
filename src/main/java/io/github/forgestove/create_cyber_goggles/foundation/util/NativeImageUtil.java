@@ -64,7 +64,7 @@ public class NativeImageUtil {
 		BakedModel model = ClientUtil.mc.getItemRenderer().getModel(stack, ClientUtil.mc.level, ClientUtil.mc.player, 0);
 		TextureAtlasSprite sprite = model.getParticleIcon(ModelData.EMPTY);
 		ResourceLocation spriteName = sprite.contents().name();
-		return sampleTexture(CommonUtil.getRes(spriteName.getNamespace(), "textures/" + spriteName.getPath() + ".png"));
+		return sampleTexture(ResourceLocation.fromNamespaceAndPath(spriteName.getNamespace(), "textures/" + spriteName.getPath() + ".png"));
 	}
 	private static int clampLuma(int rgb) {
 		int r = rgb >> 16 & 0xFF;

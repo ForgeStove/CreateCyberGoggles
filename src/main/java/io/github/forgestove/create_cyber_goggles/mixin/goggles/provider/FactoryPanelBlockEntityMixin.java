@@ -10,11 +10,11 @@ import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelPosition;
 import io.github.forgestove.create_cyber_goggles.CCG;
 import io.github.forgestove.create_cyber_goggles.api.OutlineRenderable;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
-import io.github.forgestove.create_cyber_goggles.foundation.util.CommonUtil;
 import io.github.forgestove.create_cyber_goggles.foundation.util.Self;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.FastColor.ARGB32;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
@@ -55,7 +55,7 @@ public abstract class FactoryPanelBlockEntityMixin implements OutlineRenderable,
 			BlockPos pos = panelPosition.pos();
 			AABB box = FactoryPanelConnectionHandler.getBB(level.getBlockState(pos), panelPosition);
 			int newColor = CCG.config.outliner.outColor;
-			hashMap.compute(box, (k, old) -> old == null ? newColor : CommonUtil.blendColors(old, newColor));
+			hashMap.compute(box, (k, old) -> old == null ? newColor : ARGB32.average(old, newColor));
 		}
 		hashMap.object2IntEntrySet().forEach(entry -> {
 			int color = entry.getIntValue();

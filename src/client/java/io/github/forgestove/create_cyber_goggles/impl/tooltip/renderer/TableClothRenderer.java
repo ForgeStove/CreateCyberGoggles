@@ -1,4 +1,4 @@
-package io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.renderer;
+package io.github.forgestove.create_cyber_goggles.impl.tooltip.renderer;
 import com.simibubi.create.AllDataComponents;
 import com.simibubi.create.content.logistics.BigItemStack;
 import com.simibubi.create.content.logistics.redstoneRequester.AutoRequestData;

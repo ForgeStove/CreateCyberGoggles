@@ -1,8 +1,9 @@
-package io.github.forgestove.create_cyber_goggles.content.goggles.tooltip;
+package io.github.forgestove.create_cyber_goggles.impl.tooltip;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
 import io.github.forgestove.create_cyber_goggles.api.AutoTooltipRenderer;
 import io.github.forgestove.create_cyber_goggles.api.TooltipRenderer;
+import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.OverlayLayoutManager;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;

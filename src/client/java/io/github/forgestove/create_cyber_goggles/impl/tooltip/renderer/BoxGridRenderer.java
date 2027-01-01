@@ -1,4 +1,4 @@
-package io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.renderer;
+package io.github.forgestove.create_cyber_goggles.impl.tooltip.renderer;
 import io.github.forgestove.create_cyber_goggles.foundation.gui.BoxGrid;
 import io.github.forgestove.create_cyber_goggles.foundation.gui.CCGGuiTextures;
 import net.minecraft.client.gui.GuiGraphics;

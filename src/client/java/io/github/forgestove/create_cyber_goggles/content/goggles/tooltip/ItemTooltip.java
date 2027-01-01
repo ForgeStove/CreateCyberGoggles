@@ -18,7 +18,8 @@ import io.github.forgestove.create_cyber_goggles.compat.simulated.NavigationDist
 import io.github.forgestove.create_cyber_goggles.content.goggles.FanProcessingTracker;
 import io.github.forgestove.create_cyber_goggles.content.goggles.FanProcessingTracker.ProcessingInfo;
 import io.github.forgestove.create_cyber_goggles.content.goggles.GoggleTooltipUtil;
-import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.TooltipRendererDispatcher.Session;
+import io.github.forgestove.create_cyber_goggles.impl.tooltip.TooltipRendererDispatcher;
+import io.github.forgestove.create_cyber_goggles.impl.tooltip.TooltipRendererDispatcher.Session;
 import io.github.forgestove.create_cyber_goggles.foundation.events.CCGKey;
 import io.github.forgestove.create_cyber_goggles.foundation.lang.CCGCreateLang;
 import io.github.forgestove.create_cyber_goggles.foundation.lang.CCGLang;

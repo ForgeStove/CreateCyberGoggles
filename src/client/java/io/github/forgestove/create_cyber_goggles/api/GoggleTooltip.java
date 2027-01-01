@@ -1,8 +1,8 @@
 package io.github.forgestove.create_cyber_goggles.api;
 import com.mojang.logging.LogUtils;
 import io.github.forgestove.create_cyber_goggles.CCG;
-import io.github.forgestove.create_cyber_goggles.content.goggles.GoggleTooltipRegistry;
 import io.github.forgestove.create_cyber_goggles.foundation.util.Mods;
+import io.github.forgestove.create_cyber_goggles.impl.goggles.GoggleTooltipRegistry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -16,12 +16,7 @@ import java.util.function.Function;
 public class GoggleTooltip {
 	public static final ResourceLocation NATIVE = Mods.create.rl("native");
 	private static final Logger LOGGER = LogUtils.getLogger();
-	private static final GoggleTooltipRegistry<Context> REGISTRY = new GoggleTooltipRegistry<>(
-		NATIVE.toString(), CCG.ID, (message, t) -> {
-		if (t == null) LOGGER.warn(message);
-		else LOGGER.warn(message, t);
-	}
-	);
+	private static final GoggleTooltipRegistry<Context> REGISTRY = new GoggleTooltipRegistry<>(NATIVE.toString(), CCG.ID, LOGGER::warn);
 	/** 在目标类型的条目列表末尾追加条目。 */
 	public static <T extends BlockEntity> void register(Class<T> target, ResourceLocation id, Provider<? super T> provider) {
 		REGISTRY.register(target, check(id), wrap(target, provider));

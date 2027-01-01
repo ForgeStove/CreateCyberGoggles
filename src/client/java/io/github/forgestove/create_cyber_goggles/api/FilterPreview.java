@@ -1,8 +1,8 @@
 package io.github.forgestove.create_cyber_goggles.api;
 import com.simibubi.create.AllItems;
-import io.github.forgestove.create_cyber_goggles.content.filterPreview.ReadOnlyAttributeFilterScreen;
-import io.github.forgestove.create_cyber_goggles.content.filterPreview.ReadOnlyFilterScreen;
-import io.github.forgestove.create_cyber_goggles.content.filterPreview.ReadOnlyPackageFilterScreen;
+import io.github.forgestove.create_cyber_goggles.impl.filterPreview.ReadOnlyAttributeFilterScreen;
+import io.github.forgestove.create_cyber_goggles.impl.filterPreview.ReadOnlyFilterScreen;
+import io.github.forgestove.create_cyber_goggles.impl.filterPreview.ReadOnlyPackageFilterScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;

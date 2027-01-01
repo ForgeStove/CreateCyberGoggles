@@ -1,4 +1,4 @@
-package io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.renderer;
+package io.github.forgestove.create_cyber_goggles.impl.tooltip.renderer;
 import com.simibubi.create.content.logistics.redstoneRequester.RedstoneRequesterBlockItem;
 import com.simibubi.create.content.logistics.stockTicker.PackageOrderWithCrafts;
 import io.github.forgestove.create_cyber_goggles.CCG;

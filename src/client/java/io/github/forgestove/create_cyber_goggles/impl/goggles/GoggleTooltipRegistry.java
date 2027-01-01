@@ -1,4 +1,4 @@
-package io.github.forgestove.create_cyber_goggles.content.goggles;
+package io.github.forgestove.create_cyber_goggles.impl.goggles;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;

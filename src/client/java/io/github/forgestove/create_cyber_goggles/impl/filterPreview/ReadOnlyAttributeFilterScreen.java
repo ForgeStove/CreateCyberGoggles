@@ -1,4 +1,5 @@
-package io.github.forgestove.create_cyber_goggles.content.filterPreview;
+package io.github.forgestove.create_cyber_goggles.impl.filterPreview;
+import io.github.forgestove.create_cyber_goggles.content.filterPreview.FilterPreviewUtil;
 import com.simibubi.create.content.logistics.filter.AttributeFilterMenu;
 import com.simibubi.create.content.logistics.filter.AttributeFilterScreen;
 import net.minecraft.world.entity.player.Inventory;

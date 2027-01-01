@@ -2,7 +2,7 @@ package io.github.forgestove.create_cyber_goggles.mixin.misc.equipment;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.content.equipment.clipboard.ClipboardBlockItem;
 import io.github.forgestove.create_cyber_goggles.CCG;
-import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.renderer.ClipboardRenderer;
+import io.github.forgestove.create_cyber_goggles.impl.tooltip.renderer.ClipboardRenderer;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.ItemInHandRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;

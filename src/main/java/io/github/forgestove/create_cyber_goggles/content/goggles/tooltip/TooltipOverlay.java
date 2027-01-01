@@ -38,8 +38,10 @@ import net.minecraft.world.item.Item.TooltipContext;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.ClientHooks;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RenderTooltipEvent;
 import net.neoforged.neoforge.client.event.RenderTooltipEvent.Pre;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.common.NeoForge;
 import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
 
@@ -203,9 +205,9 @@ public class TooltipOverlay {
 			}
 		return components;
 	}
+	@SuppressWarnings("UnstableApiUsage")
 	public static void renderTooltip(
-		GuiGraphics gui,
-		ItemStack itemStack, @NonNull List<ClientTooltipComponent> components,
+		GuiGraphics gui, ItemStack itemStack, @NonNull List<ClientTooltipComponent> components,
 		int x,
 		int y,
 		int tooltipWidth,
@@ -231,9 +233,22 @@ public class TooltipOverlay {
 		if (preEvent.isCanceled()) return;
 		int tooltipX = Mth.clamp(preEvent.getX() + 12, 0, Math.max(0, width - tooltipWidth));
 		int tooltipY = Mth.clamp(preEvent.getY() - 12, 0, Math.max(0, height - tooltipHeight));
+		var colorEvent = new RenderTooltipEvent.Color(itemStack, gui, tooltipX, tooltipY, ClientUtil.mc.font, back, top, bot, components);
+		NeoForge.EVENT_BUS.post(colorEvent);
 		PoseStack pose = gui.pose();
 		pose.pushPose();
-		TooltipRenderUtil.renderTooltipBackground(gui, tooltipX, tooltipY, tooltipWidth, tooltipHeight, 400, back, back, top, bot);
+		TooltipRenderUtil.renderTooltipBackground(
+			gui,
+			tooltipX,
+			tooltipY,
+			tooltipWidth,
+			tooltipHeight,
+			400,
+			colorEvent.getBackgroundStart(),
+			colorEvent.getBackgroundEnd(),
+			colorEvent.getBorderStart(),
+			colorEvent.getBorderEnd()
+		);
 		pose.translate(0, 0, 400);
 		try (var bbBuilder = new ByteBufferBuilder(256)) {
 			BufferSource textBuffer = MultiBufferSource.immediate(bbBuilder);

@@ -2,36 +2,20 @@ package io.github.forgestove.create_cyber_goggles.mixin.goggles;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.mojang.blaze3d.platform.Window;
-import com.simibubi.create.api.equipment.goggles.IHaveCustomOverlayIcon;
-import com.simibubi.create.api.equipment.goggles.IProxyHoveringInformation;
 import com.simibubi.create.content.equipment.goggles.GoggleOverlayRenderer;
-import com.simibubi.create.infrastructure.config.AllConfigs;
 import io.github.forgestove.create_cyber_goggles.CCG;
-import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.OverlayLayout.RenderSnapshot;
-import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.OverlayLayoutManager;
-import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.TooltipComponentUtil;
-import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.TooltipOverlay;
-import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
+import io.github.forgestove.create_cyber_goggles.content.goggles.GoggleOverlayController;
 import net.createmod.catnip.gui.element.GuiGameElement.GuiRenderBuilder;
 import net.createmod.catnip.gui.element.RenderElement;
 import net.createmod.catnip.outliner.Outliner.OutlineEntry;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
-import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
-import net.minecraft.world.phys.HitResult.Type;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -42,24 +26,9 @@ import java.util.List;
 import java.util.Map;
 @Mixin(GoggleOverlayRenderer.class)
 public abstract class GoggleOverlayRendererMixin {
-	@Unique private static final float ccg$FADE_TICKS = 24;
-	@Unique private static HitResult ccg$lastHitResult;
-	@Unique private static float ccg$fadeTicks;
-	@Unique private static boolean ccg$fading;
-	@Unique private static boolean ccg$rendered;
-	@Unique private static boolean ccg$renderedLast;
-	@Unique private static int ccg$Offset;
 	@Inject(method = "renderOverlay", at = @At("HEAD"), cancellable = true)
 	private static void renderOverlay(CallbackInfo ci) {
-		ccg$renderedLast = ccg$rendered;
-		ccg$rendered = false;
-		RenderSnapshot snapshot = OverlayLayoutManager.INSTANCE.beginRender();
-		Window window = ClientUtil.mc.getWindow();
-		int goggleY = window.getGuiScaledHeight() / 2 + AllConfigs.client().overlayOffsetY.get();
-		int prevBottom = snapshot.bounds().bottom();
-		ccg$Offset = prevBottom > 0 ? Math.max(0, prevBottom + 22 - goggleY) : 0;
-		if (!CCG.config.goggles.disableInScreenGoggles || ClientUtil.isInGame()) return;
-		ci.cancel();
+		if (GoggleOverlayController.beginRender()) ci.cancel();
 	}
 	@WrapOperation(
 		method = "renderOverlay", at = @At(
@@ -70,11 +39,7 @@ public abstract class GoggleOverlayRendererMixin {
 	private static GameType wrapGameMode(MultiPlayerGameMode instance, Operation<GameType> original) {
 		return CCG.config.goggles.gameMode.enableInSpectator ? null : original.call(instance);
 	}
-	@WrapOperation(
-		method = "renderOverlay", at = @At(
-		value = "INVOKE", target = "Ljava/util/Map;values()Ljava/util/Collection;"
-	)
-	)
+	@WrapOperation(method = "renderOverlay", at = @At(value = "INVOKE", target = "Ljava/util/Map;values()Ljava/util/Collection;"))
 	private static Collection<OutlineEntry> wrapCollection(
 		Map<Object, OutlineEntry> instance,
 		Operation<Collection<OutlineEntry>> original
@@ -106,22 +71,12 @@ public abstract class GoggleOverlayRendererMixin {
 		Font font,
 		Operation<Void> original
 	) {
-		y += ccg$Offset;
-		var hasItemList = false;
-		for (Component line : tooltip) {
-			if (!TooltipComponentUtil.hasIcon(line)) continue;
-			hasItemList = true;
-			break;
-		}
-		if (!hasItemList) {
-			original.call(gui, tooltip, x, y, screenWidth, screenHeight, maxWidth, back, top, bot, font);
+		int renderY = y + GoggleOverlayController.offset();
+		if (!GoggleOverlayController.hasItemList(tooltip)) {
+			original.call(gui, tooltip, x, renderY, screenWidth, screenHeight, maxWidth, back, top, bot, font);
 			return;
 		}
-		List<ClientTooltipComponent> components = TooltipOverlay.buildTooltipComponents(tooltip, maxWidth, false);
-		if (components.isEmpty()) return;
-		int tooltipWidth = components.stream().mapToInt(c -> c.getWidth(ClientUtil.mc.font)).max().orElse(0);
-		int tooltipHeight = components.stream().mapToInt(ClientTooltipComponent::getHeight).sum() + (components.size() > 1 ? 2 : 0);
-		TooltipOverlay.renderTooltip(gui, ItemStack.EMPTY, components, x, y, tooltipWidth, tooltipHeight, back, top, bot);
+		GoggleOverlayController.renderTooltip(gui, tooltip, x, renderY, maxWidth, back, top, bot);
 	}
 	@WrapOperation(
 		method = "renderOverlay", at = @At(
@@ -130,7 +85,7 @@ public abstract class GoggleOverlayRendererMixin {
 	)
 	)
 	private static RenderElement adjustIcon(GuiRenderBuilder instance, float x, float y, float z, Operation<GuiRenderBuilder> original) {
-		return original.call(instance, x, y + ccg$Offset, z);
+		return original.call(instance, x, y + GoggleOverlayController.offset(), z);
 	}
 	@WrapOperation(
 		method = "renderOverlay", at = @At(
@@ -148,47 +103,14 @@ public abstract class GoggleOverlayRendererMixin {
 	)
 	)
 	private static HitResult keepHitDuringFadeOut(HitResult original) {
-		if (!CCG.config.goggles.enableFadeOut) return original;
-		if (!ccg$renderedLast) ccg$fadeTicks = 0;
-		if (ccg$hasInfo(original)) {
-			ccg$lastHitResult = original;
-			ccg$fading = false;
-			return original;
-		}
-		if (ccg$lastHitResult != null && ccg$fadeTicks > 0) {
-			ccg$fading = true;
-			return ccg$lastHitResult;
-		}
-		if (ccg$lastHitResult != null) GoggleOverlayRenderer.hoverTicks = 0;
-		ccg$lastHitResult = null;
-		ccg$fading = false;
-		return original;
+		return GoggleOverlayController.keepHitDuringFadeOut(original);
 	}
-	@Unique
-	private static boolean ccg$hasInfo(HitResult hit) {
-		if (hit instanceof BlockHitResult bhr && bhr.getType() == Type.BLOCK) {
-			if (ClientUtil.mc.level == null) return false;
-			BlockPos blockPos = bhr.getBlockPos();
-			return ClientUtil.mc.level.getBlockEntity(blockPos) instanceof IHaveCustomOverlayIcon || ClientUtil.mc.level.getBlockState(
-				blockPos).getBlock() instanceof IProxyHoveringInformation;
-		}
-		return hit instanceof EntityHitResult ehr && ehr.getEntity() instanceof IHaveCustomOverlayIcon;
-	}
-	@ModifyExpressionValue(method = "renderOverlay", at = @At(value = "INVOKE", target = "Ljava/util/List;isEmpty()Z", ordinal = 1))
+	@ModifyExpressionValue(method = "renderOverlay", at = @At(value = "INVOKE", target = "Ljava/util/List;isEmpty()Z", ordinal = 2))
 	private static boolean suppressEmptyCheckDuringFadeOut(boolean original) {
-		return !CCG.config.goggles.enableFadeOut ? original : original && !ccg$isFadingOut();
-	}
-	@Unique
-	private static boolean ccg$isFadingOut() {
-		return CCG.config.goggles.enableFadeOut && ccg$fading;
+		return GoggleOverlayController.suppressEmptyCheck(original);
 	}
 	@WrapOperation(method = "renderOverlay", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;clamp(FFF)F"))
 	private static float wrapFadeClamp(float value, float min, float max, Operation<Float> original) {
-		if (!CCG.config.goggles.enableFadeOut) return original.call(value, min, max);
-		float deltaTicks = ClientUtil.getRealtimeDeltaTicks();
-		ccg$fadeTicks = ccg$fading ? Math.max(0, ccg$fadeTicks - deltaTicks * 9) : Math.min(ccg$FADE_TICKS,
-			ccg$fadeTicks + deltaTicks * 3);
-		ccg$rendered = true;
-		return Mth.clamp(ccg$fadeTicks / ccg$FADE_TICKS, min, max);
+		return GoggleOverlayController.fadeClamp(value, min, max);
 	}
 }

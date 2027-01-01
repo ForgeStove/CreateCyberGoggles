@@ -1,6 +1,7 @@
 package io.github.forgestove.create_cyber_goggles.content.goggles.tooltip;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.datafixers.util.Either;
 import com.mojang.logging.LogUtils;
 import com.simibubi.create.content.equipment.goggles.GoggleOverlayRenderer;
 import com.simibubi.create.infrastructure.config.AllConfigs;
@@ -9,22 +10,13 @@ import io.github.forgestove.create_cyber_goggles.CCG;
 import io.github.forgestove.create_cyber_goggles.CCGConfig.UI;
 import io.github.forgestove.create_cyber_goggles.api.ItemRenderable;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.TooltipTheme.Theme;
-import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientFluidEntryTooltipComponent;
-import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientFluidEntryTooltipComponent.FluidEntryTooltipComponent;
-import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientFluidListTooltipComponent;
-import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientFluidListTooltipComponent.FluidListTooltipComponent;
-import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientItemEntryTooltipComponent;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientItemEntryTooltipComponent.ItemEntryTooltipComponent;
-import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientItemListTooltipComponent;
-import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientItemListTooltipComponent.ItemListTooltipComponent;
-import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientItemRowTooltipComponent;
-import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientItemRowTooltipComponent.ItemRowTooltipComponent;
-import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.marker.MarkerSplit;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import io.github.forgestove.create_cyber_goggles.foundation.util.Mods;
 import net.createmod.catnip.gui.element.BoxElement;
 import net.createmod.catnip.theme.Color;
 import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
@@ -32,8 +24,10 @@ import net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.MultiBufferSource.BufferSource;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
+import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.Item.TooltipContext;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.ClientHooks;
@@ -154,55 +148,21 @@ public class TooltipOverlay {
 		int maxWidth,
 		boolean firstLinePadding
 	) {
+		var elements = new ArrayList<Either<FormattedText, TooltipComponent>>(tooltipLines.size());
+		for (Component line : tooltipLines) elements.add(Either.left(line));
+		if (firstLinePadding && !elements.isEmpty()) elements.set(
+			0,
+			Either.left(Component.literal(" ".repeat(Mth.ceil(16F / ClientUtil.mc.font.width(" ")))).append(tooltipLines.getFirst()))
+		);
+		TooltipComponentUtil.splitMarkers(elements);
 		int effectiveMaxWidth = maxWidth > 0 ? maxWidth : Integer.MAX_VALUE;
-		var parsed = new ArrayList<>();
-		for (var i = 0; i < tooltipLines.size(); i++) {
-			Component line = tooltipLines.get(i);
-			MarkerSplit split = TooltipComponentUtil.consumeMarker(line);
-			if (split != null) {
-				Component remaining = split.remaining();
-				if (remaining != null) parsed.addAll(ClientUtil.mc.font.split(remaining, effectiveMaxWidth));
-				parsed.add(split.data());
-				continue;
-			}
-			if (firstLinePadding && i == 0)
-				line = Component.literal(" ".repeat(Mth.ceil(16F / ClientUtil.mc.font.width(" ")))).append(line);
-			parsed.addAll(ClientUtil.mc.font.split(line, effectiveMaxWidth));
-		}
-		var sharedBarWidth = 0;
-		for (Object value : parsed) {
-			if (!(value instanceof FluidEntryTooltipComponent fluidEntry)) continue;
-			int preferred = ClientFluidEntryTooltipComponent.preferredBarWidth(
-				ClientUtil.mc.font,
-				fluidEntry.fluid(),
-				fluidEntry.capacityMb(),
-				fluidEntry.label()
-			);
-			if (preferred > sharedBarWidth) sharedBarWidth = preferred;
-		}
-		var components = new ArrayList<ClientTooltipComponent>(parsed.size());
-		for (Object value : parsed)
-			switch (value) {
-				case ClientTooltipComponent client -> components.add(client);
-				case FluidEntryTooltipComponent fluidEntry ->
-					components.add(new ClientFluidEntryTooltipComponent(new FluidEntryTooltipComponent(
-						fluidEntry.fluid(),
-						fluidEntry.indent(),
-						fluidEntry.capacityMb(),
-						sharedBarWidth,
-						fluidEntry.label()
-					)));
-				case ItemEntryTooltipComponent(var stack, var indent, var label) ->
-					components.add(new ClientItemEntryTooltipComponent(new ItemEntryTooltipComponent(stack, indent, label)));
-				case ItemRowTooltipComponent(var stack, var indent, var left, var right) ->
-					components.add(new ClientItemRowTooltipComponent(new ItemRowTooltipComponent(stack, indent, left, right)));
-				case ItemListTooltipComponent(var items, var indent, var maxColumns, var box) ->
-					components.add(new ClientItemListTooltipComponent(new ItemListTooltipComponent(items, indent, maxColumns, box)));
-				case FluidListTooltipComponent(var fluids, var indent, var maxColumns) ->
-					components.add(new ClientFluidListTooltipComponent(new FluidListTooltipComponent(fluids, indent, maxColumns)));
-				case FormattedCharSequence text -> components.add(ClientTooltipComponent.create(text));
-				default -> {}
-			}
+		var components = new ArrayList<ClientTooltipComponent>(elements.size());
+		for (Either<FormattedText, TooltipComponent> element : elements)
+			if (element.left().orElse(null) instanceof FormattedText text)
+				for (FormattedCharSequence line : ClientUtil.mc.font.split(text, effectiveMaxWidth))
+					components.add(ClientTooltipComponent.create(line));
+			else if (element.right().orElse(null) instanceof TooltipComponent component)
+				components.add(ClientTooltipComponent.create(component));
 		return components;
 	}
 	@SuppressWarnings("UnstableApiUsage")
@@ -219,6 +179,7 @@ public class TooltipOverlay {
 		if (components.isEmpty()) return;
 		int width = gui.guiWidth();
 		int height = gui.guiHeight();
+		Font font = ClientUtil.mc.font;
 		Pre preEvent = ClientHooks.onRenderTooltipPre(
 			itemStack,
 			gui,
@@ -226,14 +187,13 @@ public class TooltipOverlay {
 			y,
 			width,
 			height,
-			components,
-			ClientUtil.mc.font,
+			components, font,
 			DefaultTooltipPositioner.INSTANCE
 		);
 		if (preEvent.isCanceled()) return;
 		int tooltipX = Mth.clamp(preEvent.getX() + 12, 0, Math.max(0, width - tooltipWidth));
 		int tooltipY = Mth.clamp(preEvent.getY() - 12, 0, Math.max(0, height - tooltipHeight));
-		var colorEvent = new RenderTooltipEvent.Color(itemStack, gui, tooltipX, tooltipY, ClientUtil.mc.font, back, top, bot, components);
+		var colorEvent = new RenderTooltipEvent.Color(itemStack, gui, tooltipX, tooltipY, font, back, top, bot, components);
 		NeoForge.EVENT_BUS.post(colorEvent);
 		PoseStack pose = gui.pose();
 		pose.pushPose();
@@ -255,7 +215,7 @@ public class TooltipOverlay {
 			int textY = tooltipY;
 			for (var i = 0; i < components.size(); i++) {
 				ClientTooltipComponent component = components.get(i);
-				component.renderText(ClientUtil.mc.font, tooltipX, textY, pose.last().pose(), textBuffer);
+				component.renderText(font, tooltipX, textY, pose.last().pose(), textBuffer);
 				textY += component.getHeight() + (i == 0 ? 2 : 0);
 			}
 			textBuffer.endBatch();
@@ -263,7 +223,7 @@ public class TooltipOverlay {
 		int textY = tooltipY;
 		for (var i = 0; i < components.size(); i++) {
 			ClientTooltipComponent component = components.get(i);
-			component.renderImage(ClientUtil.mc.font, tooltipX, textY, gui);
+			component.renderImage(font, tooltipX, textY, gui);
 			textY += component.getHeight() + (i == 0 ? 2 : 0);
 		}
 		if (!itemStack.isEmpty()) OverlayLayoutManager.INSTANCE.reserve(tooltipX, tooltipY, tooltipWidth, tooltipHeight);

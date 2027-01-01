@@ -113,5 +113,12 @@ public class ClientFluidEntryTooltipComponent implements ClientTooltipComponent 
 		return Math.max(preferred, c.sharedBarWidth);
 	}
 	public record FluidEntryTooltipComponent(FluidStack fluid, int indent, int capacityMb, int sharedBarWidth, @Nullable Component label)
-		implements TooltipComponent {}
+		implements TooltipComponent {
+		public int preferredBarWidth(@NonNull Font font) {
+			return ClientFluidEntryTooltipComponent.preferredBarWidth(font, fluid, capacityMb, label);
+		}
+		public @NonNull FluidEntryTooltipComponent withSharedBarWidth(int sharedBarWidth) {
+			return new FluidEntryTooltipComponent(fluid, indent, capacityMb, sharedBarWidth, label);
+		}
+	}
 }

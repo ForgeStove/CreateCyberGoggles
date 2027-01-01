@@ -1,5 +1,4 @@
 package io.github.forgestove.create_cyber_goggles.content.goggles.tooltip;
-import com.mojang.datafixers.util.Either;
 import com.simibubi.create.AllDataComponents;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.content.equipment.armor.BacktankItem;
@@ -20,9 +19,6 @@ import io.github.forgestove.create_cyber_goggles.content.goggles.FanProcessingTr
 import io.github.forgestove.create_cyber_goggles.content.goggles.FanProcessingTracker.ProcessingInfo;
 import io.github.forgestove.create_cyber_goggles.content.goggles.GoggleTooltipUtil;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.TooltipRendererDispatcher.Session;
-import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientFluidEntryTooltipComponent;
-import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.component.ClientFluidEntryTooltipComponent.FluidEntryTooltipComponent;
-import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.marker.MarkerSplit;
 import io.github.forgestove.create_cyber_goggles.foundation.events.CCGKey;
 import io.github.forgestove.create_cyber_goggles.foundation.lang.CCGCreateLang;
 import io.github.forgestove.create_cyber_goggles.foundation.lang.CCGLang;
@@ -36,9 +32,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.FormattedText;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.client.event.RenderTooltipEvent.GatherComponents;
@@ -53,7 +47,6 @@ import org.jspecify.annotations.NonNull;
 import java.util.ArrayList;
 import java.util.List;
 public class ItemTooltip {
-	private static final int PREVIEW_TOOLTIP_INDEX = 1;
 	public static void itemTooltip(@NonNull ItemTooltipEvent event) {
 		if (!CCG.config.tooltip.extraItemTooltip) return;
 		if (ClientUtil.shouldSuppressInfo()) return;
@@ -161,44 +154,11 @@ public class ItemTooltip {
 		String fileName = stack.get(AllDataComponents.SCHEMATIC_FILE);
 		if (fileName == null || fileName.isBlank()) return;
 		if (preview.alwaysTooltipPreview) return;
-		int index = Math.min(PREVIEW_TOOLTIP_INDEX, tooltip.size());
+		int index = Math.min(1, tooltip.size());
 		tooltip.add(index, CCGKey.hint(CCGLang.translateDirect("gui.schematicPreview.altHint", CCGKey.keyName("Alt", Screen.hasAltDown()))));
 	}
 	public static void gatherComponents(@NonNull GatherComponents event) {
-		List<Either<FormattedText, TooltipComponent>> elements = event.getTooltipElements();
-		var sharedBarWidth = 0;
-		for (Either<FormattedText, TooltipComponent> element : elements) {
-			if (!(element.left().orElse(null) instanceof Component comp)) continue;
-			FluidEntryTooltipComponent fluid = TooltipComponentUtil.peekFluidEntry(comp);
-			if (fluid == null) continue;
-			int preferred = ClientFluidEntryTooltipComponent.preferredBarWidth(
-				ClientUtil.mc.font,
-				fluid.fluid(),
-				fluid.capacityMb(),
-				fluid.label()
-			);
-			if (preferred > sharedBarWidth) sharedBarWidth = preferred;
-		}
-		for (var i = 0; i < elements.size(); ) {
-			FormattedText left = elements.get(i).left().orElse(null);
-			if (!(left instanceof Component comp)) {
-				i++;
-				continue;
-			}
-			MarkerSplit split = TooltipComponentUtil.consumeMarker(comp);
-			if (split == null) {
-				i++;
-				continue;
-			}
-			TooltipComponent ui = split.data();
-			if (ui instanceof FluidEntryTooltipComponent fluid)
-				ui = new FluidEntryTooltipComponent(fluid.fluid(), fluid.indent(), fluid.capacityMb(), sharedBarWidth, fluid.label());
-			if (split.remaining() != null) {
-				elements.set(i, Either.left(split.remaining()));
-				elements.add(i + 1, Either.right(ui));
-			} else elements.set(i, Either.right(ui));
-			i++;
-		}
+		TooltipComponentUtil.splitMarkers(event.getTooltipElements());
 	}
 	public static void renderTooltipPre(@NonNull Pre event) {
 		if (!CCG.config.tooltip.extraItemTooltip) return;

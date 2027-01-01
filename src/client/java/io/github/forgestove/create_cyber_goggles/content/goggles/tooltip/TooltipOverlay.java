@@ -30,6 +30,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.Item.TooltipContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 import net.neoforged.neoforge.client.ClientHooks;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RenderTooltipEvent;
@@ -101,10 +102,14 @@ public class TooltipOverlay {
 		int x = width / 2 + cfg.overlayOffsetX.get() + ui.overlayPos.x;
 		int y = height / 2 + cfg.overlayOffsetY.get() + ui.overlayPos.y;
 		if (ui.tooltipFlagType == null) ui.tooltipFlagType = TooltipFlagType.Default;
+		var tooltipFlag = switch (ui.tooltipFlagType) {
+			case Default -> new TooltipFlag.Default(ClientUtil.mc.options.advancedItemTooltips, false);
+			case Normal -> new TooltipFlag.Default(false, false);
+			case Advanced -> new TooltipFlag.Default(true, false);
+		};
 		List<Component> tooltipLines = itemStack.getTooltipLines(
 			TooltipContext.of(ClientUtil.mc.level),
-			ClientUtil.mc.player,
-			ui.tooltipFlagType.getFlag()
+			ClientUtil.mc.player, tooltipFlag
 		);
 		List<ClientTooltipComponent> components = buildTooltipComponents(tooltipLines, width - x - 16, true);
 		ClientTooltipComponent itemEntryComponent = ClientTooltipComponent.create(new ItemEntryTooltipComponent(

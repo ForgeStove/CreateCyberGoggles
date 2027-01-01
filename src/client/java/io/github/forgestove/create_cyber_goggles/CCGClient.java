@@ -30,7 +30,9 @@ import io.github.forgestove.create_cyber_goggles.foundation.events.KeyInputEvent
 import io.github.forgestove.create_cyber_goggles.foundation.events.MouseInputEvents;
 import io.github.forgestove.create_cyber_goggles.foundation.events.PlayerInteractionEvents;
 import io.github.forgestove.create_cyber_goggles.foundation.sync.StressNetworkClient;
+import io.github.forgestove.create_cyber_goggles.foundation.sync.StressNetworkSync;
 import io.github.forgestove.create_cyber_goggles.foundation.util.CatnipConfigLocalization;
+import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import io.github.forgestove.create_cyber_goggles.foundation.util.Mods;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
@@ -42,6 +44,8 @@ import net.neoforged.neoforge.common.NeoForge;
 @Mod(value = CCG.ID, dist = Dist.CLIENT)
 public class CCGClient {
 	public CCGClient(ModContainer container) {
+		StressNetworkSync.setClientHandler(StressNetworkClient::handle);
+		CCGConfig.soundReload = () -> ClientUtil.mc.getSoundManager().reload();
 		CCGGoggleEntries.register();
 		CatnipConfigLocalization.registerSource();
 		IEventBus mod = container.getEventBus();

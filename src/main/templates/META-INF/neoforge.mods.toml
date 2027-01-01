@@ -17,6 +17,9 @@ logoBlur = false
 [[mixins]]
 config = "${modId}.mixins.json"
 
+[[mixins]]
+config = "${modId}.client.mixins.json"
+
 [[dependencies."${modId}"]]
 modId = "neoforge"
 type = "required"

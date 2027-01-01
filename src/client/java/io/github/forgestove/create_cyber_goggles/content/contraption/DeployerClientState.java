@@ -4,6 +4,7 @@ import io.github.forgestove.create_cyber_goggles.foundation.sync.ContraptionData
 import net.minecraft.client.Minecraft;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
+
 import java.util.Collections;
 import java.util.Map;
 import java.util.WeakHashMap;

@@ -12,13 +12,22 @@ java.withSourcesJar()
 tasks.jar { from("LICENSE") }
 val generateMetadata = tasks.register<ProcessResources>("generateMetadata") {
 	description = "Generate this project metadata from templates."
-	val values = project.extra.properties.mapValues { it.value.toString() }
+	val values = project.providers.gradlePropertiesPrefixedBy("mod").get()
 	inputs.properties(values)
 	expand(values)
 	from(layout.projectDirectory.dir("src/main/templates"))
 	into(layout.buildDirectory.dir("generated/sources/modMetadata"))
 }
 sourceSets.main.get().resources.srcDir(generateMetadata)
+val client = sourceSets.create("client")
+client.compileClasspath += sourceSets.main.get().output
+client.runtimeClasspath += sourceSets.main.get().output
+configurations.named(client.implementationConfigurationName) { extendsFrom(configurations.implementation.get()) }
+configurations.named(client.compileOnlyConfigurationName) { extendsFrom(configurations.compileOnly.get()) }
+configurations.named(client.runtimeOnlyConfigurationName) { extendsFrom(configurations.runtimeOnly.get()) }
+configurations.named(client.annotationProcessorConfigurationName) { extendsFrom(configurations.annotationProcessor.get()) }
+tasks.jar { from(client.output) }
+tasks.named<Jar>("sourcesJar") { from(client.allSource) }
 val mixinAgentNotation = "dev.vfyjxf:mixin-hotswap-agent:${p("mixinAgentVersion")}"
 val mixinAgent = configurations.create("mixinAgent").defaultDependencies { add(dependencyFactory.create(mixinAgentNotation)) }
 neoForge {
@@ -44,7 +53,11 @@ neoForge {
 			// jvmArgument("-XX:+UnlockCommercialFeatures") // uncomment for profiling
 		}
 	}
-	mods.create(p("modId")).sourceSet(sourceSets.main.get())
+	addModdingDependenciesTo(client)
+	mods.create(p("modId")).apply {
+		sourceSet(sourceSets.main.get())
+		sourceSet(client)
+	}
 }
 repositories {
 	mavenLocal()
@@ -119,5 +132,5 @@ publishMods {
 		optional("create-aeronautics")
 	}
 }
-fun p(key: String) = extra[key].toString()
+fun p(key: String) = property(key).toString()
 println("Java: ${System.getProperty("java.version")}, JVM: ${System.getProperty("java.vm.version")} (${System.getProperty("java.vendor")}), Arch: ${System.getProperty("os.arch")}")

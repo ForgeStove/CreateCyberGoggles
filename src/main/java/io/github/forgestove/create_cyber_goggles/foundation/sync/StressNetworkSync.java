@@ -8,18 +8,22 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 import java.util.Map;
 import java.util.WeakHashMap;
+import java.util.function.BiConsumer;
 public class StressNetworkSync {
 	private static final String NETWORK_VERSION = "1";
 	private static final Map<ServerPlayer, Subscription> SUBSCRIPTIONS = new WeakHashMap<>();
+	private static volatile BiConsumer<StressNetworkResponsePacket, Player> clientHandler = (payload, player) -> {};
+	public static void setClientHandler(BiConsumer<StressNetworkResponsePacket, Player> handler) {
+		clientHandler = handler;
+	}
 	public static void registerPayloads(RegisterPayloadHandlersEvent event) {
 		PayloadRegistrar registrar = event.registrar(NETWORK_VERSION).optional();
 		registrar.playToServer(
@@ -28,9 +32,9 @@ public class StressNetworkSync {
 			(payload, context) -> handleRequest((ServerPlayer) context.player(), payload.pos(), payload.face())
 		);
 		registrar.playToClient(
-			StressNetworkResponsePacket.TYPE, StressNetworkResponsePacket.STREAM_CODEC, (payload, context) -> {
-				if (FMLEnvironment.dist == Dist.CLIENT) StressNetworkClient.handle(payload, context.player());
-			}
+			StressNetworkResponsePacket.TYPE,
+			StressNetworkResponsePacket.STREAM_CODEC,
+			(payload, context) -> clientHandler.accept(payload, context.player())
 		);
 	}
 	public static void handleRequest(ServerPlayer player, BlockPos pos, Direction face) {

@@ -9,7 +9,7 @@ import com.mojang.math.Axis;
 import com.simibubi.create.content.schematics.client.SchematicRenderer;
 import com.simibubi.create.foundation.blockEntity.IMultiBlockEntityContainer;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.foundation.lang.CCGLang;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import net.createmod.catnip.gui.UIRenderHelper;
@@ -46,9 +46,9 @@ public class SchematicPreviewPanel {
 	private SchematicRenderer renderer;
 	private SchematicLevel schematicLevel;
 	private BoundingBox frame = new BoundingBox(BlockPos.ZERO);
-	private float yaw = CCG.config.schematic.preview.defaultYaw;
-	private float pitch = CCG.config.schematic.preview.defaultPitch;
-	private float zoom = CCG.config.schematic.preview.defaultZoom;
+	private float yaw = CCGClient.config.schematic.preview.defaultYaw;
+	private float pitch = CCGClient.config.schematic.preview.defaultPitch;
+	private float zoom = CCGClient.config.schematic.preview.defaultZoom;
 	private boolean dragging;
 	private boolean wasDown;
 	private double lastMouseX, lastMouseY;
@@ -75,9 +75,9 @@ public class SchematicPreviewPanel {
 		state = State.NONE;
 	}
 	public void resetView() {
-		yaw = CCG.config.schematic.preview.defaultYaw;
-		pitch = CCG.config.schematic.preview.defaultPitch;
-		zoom = CCG.config.schematic.preview.defaultZoom;
+		yaw = CCGClient.config.schematic.preview.defaultYaw;
+		pitch = CCGClient.config.schematic.preview.defaultPitch;
+		zoom = CCGClient.config.schematic.preview.defaultZoom;
 	}
 	public float yaw() {
 		return yaw;
@@ -130,7 +130,7 @@ public class SchematicPreviewPanel {
 		graphics.fill(x + w - 1, y, x + w, y + h, color);
 	}
 	private void tickLoad() {
-		int loadDelay = CCG.config.schematic.preview.loadDelayMs;
+		int loadDelay = CCGClient.config.schematic.preview.loadDelayMs;
 		if (pendingFile != null && Util.getMillis() - pendingSince >= loadDelay) build(pendingFile);
 	}
 	private void drawCheckerboard(GuiGraphics graphics, int x, int y, int w, int h) {
@@ -201,7 +201,7 @@ public class SchematicPreviewPanel {
 				return;
 			}
 			long volume = (long) templateSize.getX() * templateSize.getY() * templateSize.getZ();
-			if (volume > CCG.config.schematic.preview.maxBlockVolume) {
+			if (volume > CCGClient.config.schematic.preview.maxBlockVolume) {
 				state = State.TOO_LARGE;
 				return;
 			}

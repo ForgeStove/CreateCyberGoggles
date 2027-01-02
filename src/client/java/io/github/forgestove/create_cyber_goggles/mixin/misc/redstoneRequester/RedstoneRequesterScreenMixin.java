@@ -5,7 +5,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import com.simibubi.create.content.logistics.redstoneRequester.RedstoneRequesterMenu;
 import com.simibubi.create.content.logistics.redstoneRequester.RedstoneRequesterScreen;
 import com.simibubi.create.foundation.gui.menu.AbstractSimiContainerScreen;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.foundation.util.AmountUtil;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import net.createmod.catnip.platform.services.NetworkHelper;
@@ -30,7 +30,7 @@ public abstract class RedstoneRequesterScreenMixin extends AbstractSimiContainer
 	)
 	)
 	public <E> E mouseScrolled(List<Integer> instance, int i, E e, Operation<E> original, @Local(name = "scrollY") double scrollY) {
-		if (!CCG.config.requests.removeRequestLimit) return original.call(instance, i, e);
+		if (!CCGClient.config.requests.removeRequestLimit) return original.call(instance, i, e);
 		Integer current = instance.get(i);
 		int amount = ClientUtil.getModifiedScrollAmount();
 		if (current == 1 && amount > 1) amount--;

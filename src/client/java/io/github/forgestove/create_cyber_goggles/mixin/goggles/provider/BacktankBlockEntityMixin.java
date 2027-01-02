@@ -3,7 +3,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.content.equipment.armor.BacktankBlockEntity;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.api.GoggleTooltip;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.data.BacktankTooltipData;
 import io.github.forgestove.create_cyber_goggles.foundation.util.Self;
@@ -44,7 +44,7 @@ public abstract class BacktankBlockEntityMixin extends KineticBlockEntity
 	}
 	@Inject(method = "tick", at = @At(value = "RETURN", ordinal = 3))
 	public void tick(CallbackInfo ci, @Local(name = "max") int max) {
-		if (!CCG.config.goggles.enhancedInfo) return;
+		if (!CCGClient.config.goggles.enhancedInfo) return;
 		if (thiz().airLevel == max) return;
 		ccg$prevAirLevel = thiz().airLevel;
 		float abs = Math.abs(getSpeed());
@@ -55,6 +55,6 @@ public abstract class BacktankBlockEntityMixin extends KineticBlockEntity
 	}
 	@ModifyVariable(method = "read", at = @At("STORE"), name = "prev")
 	private int modifyPrev(int prev) {
-		return CCG.config.goggles.enhancedInfo ? ccg$prevAirLevel : prev;
+		return CCGClient.config.goggles.enhancedInfo ? ccg$prevAirLevel : prev;
 	}
 }

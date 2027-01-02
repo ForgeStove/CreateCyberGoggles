@@ -3,7 +3,7 @@ import com.simibubi.create.Create;
 import com.simibubi.create.content.schematics.client.ClientSchematicLoader;
 import com.simibubi.create.foundation.utility.CreatePaths;
 import com.simibubi.create.foundation.utility.FilesHelper;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.content.schematic.SchematicFolderUtil;
 import io.github.forgestove.create_cyber_goggles.foundation.util.Self;
 import net.minecraft.network.chat.Component;
@@ -51,7 +51,7 @@ public abstract class ClientSchematicLoaderMixin implements Self<ClientSchematic
 	}
 	@Inject(method = "refresh", at = @At("HEAD"), cancellable = true)
 	private void refreshFromSelectedFolderOnly(CallbackInfo ci) {
-		if (!CCG.config.schematic.recursiveSchematicScan) return;
+		if (!CCGClient.config.schematic.recursiveSchematicScan) return;
 		FilesHelper.createFolderIfMissing(CreatePaths.SCHEMATICS_DIR);
 		List<Component> availableSchematics = thiz().getAvailableSchematics();
 		availableSchematics.clear();

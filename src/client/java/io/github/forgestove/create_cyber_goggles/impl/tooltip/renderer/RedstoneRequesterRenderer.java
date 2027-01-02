@@ -1,7 +1,7 @@
 package io.github.forgestove.create_cyber_goggles.impl.tooltip.renderer;
 import com.simibubi.create.content.logistics.redstoneRequester.RedstoneRequesterBlockItem;
 import com.simibubi.create.content.logistics.stockTicker.PackageOrderWithCrafts;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.api.AutoTooltipRenderer;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import net.createmod.catnip.codecs.CatnipCodecUtils;
@@ -18,7 +18,7 @@ public class RedstoneRequesterRenderer extends BoxGridRenderer {
 	private @Nullable OverlayData cachedGrid;
 	@Override
 	public boolean supports(ItemStack stack) {
-		return CCG.config.tooltip.redstoneRequester && stack.getItem() instanceof RedstoneRequesterBlockItem;
+		return CCGClient.config.tooltip.redstoneRequester && stack.getItem() instanceof RedstoneRequesterBlockItem;
 	}
 	@Override
 	public @Nullable OverlayData buildItemGrid(ItemStack stack) {

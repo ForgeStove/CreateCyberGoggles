@@ -2,7 +2,7 @@ package io.github.forgestove.create_cyber_goggles.mixin.goggles.provider;
 import com.simibubi.create.api.equipment.goggles.IHaveHoveringInformation;
 import com.simibubi.create.content.logistics.stockTicker.StockTickerBlockEntity;
 import com.simibubi.create.foundation.item.SmartInventory;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.api.GoggleTooltip;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.data.StockTickerTooltipData;
 import io.github.forgestove.create_cyber_goggles.foundation.util.Self;
@@ -19,7 +19,7 @@ public abstract class StockTickerBlockEntityMixin implements StockTickerTooltipD
 	@Shadow protected SmartInventory receivedPayments;
 	@Inject(method = "addToTooltip", at = @At("HEAD"), cancellable = true)
 	public void addToTooltip(List<Component> tooltip, boolean isPlayerSneaking, CallbackInfoReturnable<Boolean> cir) {
-		if (!CCG.config.tooltip.stockTicker) return;
+		if (!CCGClient.config.tooltip.stockTicker) return;
 		cir.setReturnValue(GoggleTooltip.dispatch(tooltip, thiz(), isPlayerSneaking, null));
 	}
 	@Override

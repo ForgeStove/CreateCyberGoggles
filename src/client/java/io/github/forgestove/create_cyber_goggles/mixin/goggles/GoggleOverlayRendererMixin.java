@@ -3,7 +3,7 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.simibubi.create.content.equipment.goggles.GoggleOverlayRenderer;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.content.goggles.GoggleOverlayController;
 import net.createmod.catnip.gui.element.GuiGameElement.GuiRenderBuilder;
 import net.createmod.catnip.gui.element.RenderElement;
@@ -37,14 +37,14 @@ public abstract class GoggleOverlayRendererMixin {
 	)
 	)
 	private static GameType wrapGameMode(MultiPlayerGameMode instance, Operation<GameType> original) {
-		return CCG.config.goggles.gameMode.enableInSpectator ? null : original.call(instance);
+		return CCGClient.config.goggles.gameMode.enableInSpectator ? null : original.call(instance);
 	}
 	@WrapOperation(method = "renderOverlay", at = @At(value = "INVOKE", target = "Ljava/util/Map;values()Ljava/util/Collection;"))
 	private static Collection<OutlineEntry> wrapCollection(
 		Map<Object, OutlineEntry> instance,
 		Operation<Collection<OutlineEntry>> original
 	) {
-		return CCG.config.goggles.canRenderOnValueBox ? Collections.emptyList() : original.call(instance);
+		return CCGClient.config.goggles.canRenderOnValueBox ? Collections.emptyList() : original.call(instance);
 	}
 	@WrapOperation(method = "renderOverlay", at = @At(value = "INVOKE", target = "Ljava/util/List;remove(I)Ljava/lang/Object;"))
 	private static Object wrapRemove(List<Component> instance, int i, Operation<Component> original) {

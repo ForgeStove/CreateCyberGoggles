@@ -9,7 +9,7 @@ import com.simibubi.create.foundation.gui.widget.IconButton;
 import de.theidler.create_mobile_packages.items.portable_stock_ticker.PortableStockTickerMenu;
 import de.theidler.create_mobile_packages.items.portable_stock_ticker.PortableStockTickerScreen;
 import de.theidler.create_mobile_packages.items.portable_stock_ticker.SendPackage;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.content.replenish.ReplenishGroup;
 import io.github.forgestove.create_cyber_goggles.content.replenish.ReplenishPlanner;
 import io.github.forgestove.create_cyber_goggles.content.replenish.ReplenishScreen;
@@ -46,7 +46,7 @@ public abstract class PortableStockTickerScreenMixin extends AbstractSimiContain
 	private void portableReplenishInit(CallbackInfo ci) {
 		if (ReplenishPlanner.clipboardOf(ClientUtil.mc.player) == null) return;
 		ccg$schematicPending = true;
-		if (!CCG.config.requests.autoReplenishStock) return;
+		if (!CCGClient.config.requests.autoReplenishStock) return;
 		var btn = new IconButton(leftPos + imageWidth - 10, topPos + 20, AllIcons.I_ADD);
 		btn.withCallback(() -> {
 			List<ReplenishGroup> groups = ccg$buildGroups();

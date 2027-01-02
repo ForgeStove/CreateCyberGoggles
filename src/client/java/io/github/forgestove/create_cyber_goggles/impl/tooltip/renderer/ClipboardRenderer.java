@@ -8,7 +8,7 @@ import com.simibubi.create.content.equipment.clipboard.ClipboardBlockItem;
 import com.simibubi.create.content.equipment.clipboard.ClipboardContent;
 import com.simibubi.create.content.equipment.clipboard.ClipboardEntry;
 import com.simibubi.create.foundation.gui.AllGuiTextures;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.api.AutoTooltipRenderer;
 import io.github.forgestove.create_cyber_goggles.api.TooltipRenderer;
 import io.github.forgestove.create_cyber_goggles.foundation.gui.CCGRenderTypes;
@@ -139,7 +139,7 @@ public class ClipboardRenderer implements TooltipRenderer {
 	}
 	@Override
 	public boolean supports(ItemStack stack) {
-		return CCG.config.tooltip.clipboard && stack.getItem() instanceof ClipboardBlockItem;
+		return CCGClient.config.tooltip.clipboard && stack.getItem() instanceof ClipboardBlockItem;
 	}
 	@Override
 	public boolean canRender(ItemStack stack) {

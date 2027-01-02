@@ -4,7 +4,7 @@ import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
 import dev.simulated_team.simulated.content.blocks.redstone.redstone_inductor.RedstoneInductorBlock;
 import dev.simulated_team.simulated.content.blocks.redstone.redstone_inductor.RedstoneInductorBlockEntity;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.foundation.lang.CCGLang;
 import io.github.forgestove.create_cyber_goggles.foundation.util.Self;
 import net.minecraft.ChatFormatting;
@@ -42,7 +42,7 @@ public abstract class RedstoneInductorBlockEntityMixin extends SmartBlockEntity
 	}
 	@Override
 	public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
-		if (!CCG.config.goggles.enhancedInfo) return false;
+		if (!CCGClient.config.goggles.enhancedInfo) return false;
 		CCGLang.of().add(getBlockState().getBlock().getName()).forGoggles(tooltip);
 		int delay = inputDelay.getValue();
 		boolean inverted = getBlockState().getValue(RedstoneInductorBlock.INVERTED);

@@ -5,7 +5,7 @@ import com.simibubi.create.AllSpecialTextures;
 import com.simibubi.create.content.kinetics.mechanicalArm.ArmBlockEntity;
 import com.simibubi.create.content.kinetics.mechanicalArm.ArmInteractionPoint;
 import com.simibubi.create.content.kinetics.mechanicalArm.ArmInteractionPointHandler;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import net.createmod.catnip.data.Couple;
 import net.minecraft.client.player.LocalPlayer;
@@ -38,16 +38,16 @@ public class ArmInteractionPointHandlerMixin {
 		at = @At(value = "INVOKE", target = "Lnet/minecraft/core/BlockPos;closerThan(Lnet/minecraft/core/Vec3i;D)Z")
 	)
 	private static boolean flushSettings(BlockPos instance, Vec3i vector, double distance, Operation<Boolean> original) {
-		return CCG.config.requests.removeMechanicalArmLimit || original.call(instance, vector, distance);
+		return CCGClient.config.requests.removeMechanicalArmLimit || original.call(instance, vector, distance);
 	}
 	@WrapOperation(method = "tick", at = @At(value = "INVOKE", target = "Ljava/util/List;clear()V"))
 	private static void preventSelectionDiscardOnArmSwitch(List<?> instance, Operation<Void> original) {
-		if (CCG.config.misc.preventSelectionDiscard) return;
+		if (CCGClient.config.misc.preventSelectionDiscard) return;
 		original.call(instance);
 	}
 	@Inject(method = "tick", at = @At("TAIL"))
 	private static void renderPlacementPreviewConnections(CallbackInfo ci) {
-		if (!CCG.config.outliner.betterLine) return;
+		if (!CCGClient.config.outliner.betterLine) return;
 		if (currentItem != null && currentSelection != null && !currentSelection.isEmpty()) {
 			LocalPlayer player = ClientUtil.mc.player;
 			HitResult hit = ClientUtil.mc.hitResult;
@@ -68,7 +68,7 @@ public class ArmInteractionPointHandlerMixin {
 		if (!ClientUtil.mc.level.getBlockState(pos).canBeReplaced()) pos = pos.relative(blockHit.getDirection());
 		Vec3 source = Vec3.atCenterOf(pos);
 		var allClose = true;
-		boolean removeLimit = CCG.config.requests.removeMechanicalArmLimit;
+		boolean removeLimit = CCGClient.config.requests.removeMechanicalArmLimit;
 		for (var i = 0; i < currentSelection.size(); i++) {
 			ArmInteractionPoint point = currentSelection.get(i);
 			if (point == null || !point.isValid()) continue;

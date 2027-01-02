@@ -6,7 +6,7 @@ import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelSetItemScr
 import com.simibubi.create.foundation.gui.AllIcons;
 import com.simibubi.create.foundation.gui.menu.AbstractSimiContainerScreen;
 import com.simibubi.create.foundation.gui.widget.IconButton;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.foundation.lang.CCGCreateLang;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import net.minecraft.network.chat.Component;
@@ -22,7 +22,7 @@ public abstract class FactoryPanelSetItemScreenMixin extends AbstractSimiContain
 	}
 	@Inject(method = "init", at = @At("TAIL"))
 	public void init(CallbackInfo ci) {
-		if (!CCG.config.goggles.betterFactoryGauge) return;
+		if (!CCGClient.config.goggles.betterFactoryGauge) return;
 		int x = getGuiLeft();
 		int y = getGuiTop();
 		FactoryPanelBehaviour behaviour = getMenu().contentHolder;

@@ -1,7 +1,7 @@
 package io.github.forgestove.create_cyber_goggles;
-import io.github.forgestove.create_cyber_goggles.content.chainConveyor.ChainConveyorFlowHandler;
+import io.github.forgestove.create_cyber_goggles.content.chainConveyor.ChainConveyorFlowRenderer;
 import io.github.forgestove.create_cyber_goggles.content.contraption.ContraptionSelection;
-import io.github.forgestove.create_cyber_goggles.content.drafting.DraftingShaders;
+import io.github.forgestove.create_cyber_goggles.content.drafting.DraftingShader;
 import io.github.forgestove.create_cyber_goggles.content.drafting.DraftingViewHandler;
 import io.github.forgestove.create_cyber_goggles.content.forceOverlay.ForceOverlay;
 import io.github.forgestove.create_cyber_goggles.content.forceOverlay.ForceOverlayRenderer;
@@ -23,6 +23,7 @@ import io.github.forgestove.create_cyber_goggles.content.replenish.ReplenishScre
 import io.github.forgestove.create_cyber_goggles.content.schematic.ImageActionProgress;
 import io.github.forgestove.create_cyber_goggles.content.schematic.SchematicCommands;
 import io.github.forgestove.create_cyber_goggles.content.schematic.SchematicPreviewInput;
+import io.github.forgestove.create_cyber_goggles.content.wrench.WrenchPropertyBlacklist;
 import io.github.forgestove.create_cyber_goggles.foundation.events.CCGKey;
 import io.github.forgestove.create_cyber_goggles.foundation.events.ConfigResourcePackEvents;
 import io.github.forgestove.create_cyber_goggles.foundation.events.ContraptionRotationEvents;
@@ -32,8 +33,8 @@ import io.github.forgestove.create_cyber_goggles.foundation.events.PlayerInterac
 import io.github.forgestove.create_cyber_goggles.foundation.sync.StressNetworkClient;
 import io.github.forgestove.create_cyber_goggles.foundation.sync.StressNetworkSync;
 import io.github.forgestove.create_cyber_goggles.foundation.util.CatnipConfigLocalization;
-import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import io.github.forgestove.create_cyber_goggles.foundation.util.Mods;
+import io.github.forgestove.flexconfig.foundation.ConfigHandler;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
@@ -43,9 +44,9 @@ import net.neoforged.neoforge.client.event.RenderHighlightEvent.Block;
 import net.neoforged.neoforge.common.NeoForge;
 @Mod(value = CCG.ID, dist = Dist.CLIENT)
 public class CCGClient {
+	public static final CCGConfig config = ConfigHandler.builder(CCGConfig.class).lockable(true).build().getConfig();
 	public CCGClient(ModContainer container) {
 		StressNetworkSync.setClientHandler(StressNetworkClient::handle);
-		CCGConfig.soundReload = () -> ClientUtil.mc.getSoundManager().reload();
 		CCGGoggleEntries.register();
 		CatnipConfigLocalization.registerSource();
 		IEventBus mod = container.getEventBus();
@@ -59,7 +60,8 @@ public class CCGClient {
 		mod.addListener(ClientItemRowTooltipComponent::register);
 		mod.addListener(ClientFluidEntryTooltipComponent::register);
 		mod.addListener(ClientFluidListTooltipComponent::register);
-		mod.addListener(DraftingShaders::register);
+		mod.addListener(DraftingShader::register);
+		mod.addListener(WrenchPropertyBlacklist::register);
 		Mods.simulated.executeIfInstalled(() -> mod.addListener(ForceTooltipOverlay::register));
 		IEventBus game = NeoForge.EVENT_BUS;
 		game.addListener(KeyInputEvents::key);
@@ -76,7 +78,7 @@ public class CCGClient {
 		game.addListener(KineticDebugger::tick);
 		game.addListener(Outliner::tick);
 		game.addListener(StressNetworkClient::tick);
-		game.addListener(ChainConveyorFlowHandler::render);
+		game.addListener(ChainConveyorFlowRenderer::render);
 		game.addListener(Block.class, ContraptionSelection::renderHighlight);
 		game.addListener(TipOverlay::tick);
 		game.addListener(DraftingViewHandler::render);

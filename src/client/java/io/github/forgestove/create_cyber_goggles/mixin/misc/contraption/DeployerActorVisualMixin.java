@@ -9,7 +9,7 @@ import dev.engine_room.flywheel.lib.instance.InstanceTypes;
 import dev.engine_room.flywheel.lib.instance.TransformedInstance;
 import dev.engine_room.flywheel.lib.model.Models;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.content.contraption.DeployerSupplementRenderer;
 import io.github.forgestove.create_cyber_goggles.mixin.accessor.ActorVisualAccessor;
 import org.spongepowered.asm.mixin.Mixin;
@@ -29,7 +29,7 @@ public abstract class DeployerActorVisualMixin {
 	)
 	)
 	private static PartialModel handPose(PartialModel original, @Local(argsOnly = true) MovementContext context) {
-		if (!CCG.config.contraption.fixContraptionRender) return original;
+		if (!CCGClient.config.contraption.fixContraptionRender) return original;
 		return DeployerSupplementRenderer.getHandPose(context);
 	}
 	@Inject(method = "<init>", at = @At("TAIL"))
@@ -43,7 +43,7 @@ public abstract class DeployerActorVisualMixin {
 	}
 	@Inject(method = "beginFrame", at = @At("HEAD"))
 	private void updateHandPose(CallbackInfo ci) {
-		if (!CCG.config.contraption.fixContraptionRender) return;
+		if (!CCGClient.config.contraption.fixContraptionRender) return;
 		var accessor = (ActorVisualAccessor) this;
 		PartialModel desired = DeployerSupplementRenderer.getHandPose(accessor.getContext());
 		if (desired == ccg$handPose) return;

@@ -3,7 +3,7 @@ import com.simibubi.create.AllSpecialTextures;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.content.schematics.cannon.SchematicannonBlockEntity;
 import com.simibubi.create.content.schematics.cannon.SchematicannonBlockEntity.State;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.api.GoggleTooltip;
 import io.github.forgestove.create_cyber_goggles.api.ItemRenderable;
 import io.github.forgestove.create_cyber_goggles.api.OutlineRenderable;
@@ -40,6 +40,6 @@ public abstract class SchematicannonBlockEntityMixin
 		ClientUtil.outliner.chaseAABB("SchematiCannonTargetBox" + this, ClientUtil.getBounds(currentTarget))
 			.withFaceTextures(AllSpecialTextures.HIGHLIGHT_CHECKERED, AllSpecialTextures.HIGHLIGHT_CHECKERED)
 			.lineWidth(1 / 16F)
-			.colored(CCG.config.outliner.outColor);
+			.colored(CCGClient.config.outliner.outColor);
 	}
 }

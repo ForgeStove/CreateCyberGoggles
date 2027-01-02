@@ -1,7 +1,7 @@
 package io.github.forgestove.create_cyber_goggles.mixin.compact.fluidlogistics;
 import com.simibubi.create.AllSpecialTextures;
 import com.yision.fluidlogistics.content.equipment.mechanicalFluidGun.MechanicalFluidGunBlockEntity;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.api.OutlineRenderable;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import io.github.forgestove.create_cyber_goggles.foundation.util.Self;
@@ -17,7 +17,7 @@ public abstract class MechanicalFluidGunBlockEntityMixin implements OutlineRende
 	public void ccg$render() {
 		MechanicalFluidGunBlockEntity thiz = thiz();
 		Level level = thiz.getLevel();
-		int color = CCG.config.outliner.outColor;
+		int color = CCGClient.config.outliner.outColor;
 		Vec3 center = thiz().getBlockPos().getCenter();
 		thiz.getTargets().forEach(target -> {
 			BlockPos pos = target.absoluteFrom(thiz.gunPos());

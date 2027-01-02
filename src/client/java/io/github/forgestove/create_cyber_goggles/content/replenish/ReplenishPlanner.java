@@ -4,7 +4,7 @@ import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.equipment.clipboard.ClipboardEntry;
 import com.simibubi.create.content.logistics.BigItemStack;
 import com.simibubi.create.content.logistics.packager.InventorySummary;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.content.replenish.ReplenishGroup.CandidateCard;
 import io.github.forgestove.create_cyber_goggles.content.replenish.ReplenishGroup.Node;
 import io.github.forgestove.create_cyber_goggles.content.replenish.ReplenishGroup.ReplenishEntry;
@@ -342,7 +342,7 @@ public class ReplenishPlanner {
 	public static List<RecipeHolder<?>> candidatesFor(ItemStack target, InventorySummary summary) {
 		if (ClientUtil.mc.level == null) return List.of();
 		RegistryAccess registry = ClientUtil.mc.level.registryAccess();
-		List<String> typeOrder = CCG.config.requests.replenishTypeOrder;
+		List<String> typeOrder = CCGClient.config.requests.replenishTypeOrder;
 		List<Candidate> found = new ArrayList<>();
 		outer:
 		for (RecipeHolder<?> holder : ClientUtil.mc.level.getRecipeManager().getRecipes()) {

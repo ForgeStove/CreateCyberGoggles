@@ -1,7 +1,7 @@
 package io.github.forgestove.create_cyber_goggles.mixin.goggles.provider;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.content.logistics.chute.ChuteBlockEntity;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.api.GoggleTooltip;
 import io.github.forgestove.create_cyber_goggles.api.ItemRenderable;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.data.ChuteTooltipData;
@@ -21,7 +21,7 @@ public abstract class ChuteBlockEntityMixin implements ItemRenderable, ChuteTool
 	@Shadow float push;
 	@Inject(method = "addToGoggleTooltip", at = @At("HEAD"), cancellable = true)
 	public void addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking, CallbackInfoReturnable<Boolean> cir) {
-		if (!CCG.config.tooltip.chute) return;
+		if (!CCGClient.config.tooltip.chute) return;
 		cir.setReturnValue(GoggleTooltip.dispatch(tooltip, thiz(), isPlayerSneaking, null));
 	}
 	@Override

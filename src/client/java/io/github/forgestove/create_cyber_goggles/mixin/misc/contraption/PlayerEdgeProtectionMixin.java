@@ -1,5 +1,5 @@
 package io.github.forgestove.create_cyber_goggles.mixin.misc.contraption;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ContraptionRotationTracker;
 import io.github.forgestove.create_cyber_goggles.foundation.util.Self;
 import net.minecraft.world.entity.MoverType;
@@ -19,7 +19,7 @@ public abstract class PlayerEdgeProtectionMixin implements Self<Player> {
 	protected abstract boolean isAboveGround(float maxUpStep);
 	@Inject(method = "maybeBackOffFromEdge", at = @At("HEAD"), cancellable = true)
 	private void contraptionAwareBackOff(Vec3 movement, MoverType moverType, CallbackInfoReturnable<Vec3> cir) {
-		if (!CCG.config.contraption.allowSneakWalkOnContraption) return;
+		if (!CCGClient.config.contraption.allowSneakWalkOnContraption) return;
 		if (!ContraptionRotationTracker.isOnContraption()) return;
 		var player = thiz();
 		if (!player.isShiftKeyDown() || player.getAbilities().flying) return;
@@ -60,7 +60,7 @@ public abstract class PlayerEdgeProtectionMixin implements Self<Player> {
 	@Inject(method = "canFallAtLeast", at = @At("RETURN"), cancellable = true)
 	private void contraptionAwareEdgeProtection(double x, double z, float distance, CallbackInfoReturnable<Boolean> cir) {
 		if (!cir.getReturnValueZ()) return;
-		if (!CCG.config.contraption.allowSneakWalkOnContraption) return;
+		if (!CCGClient.config.contraption.allowSneakWalkOnContraption) return;
 		var player = thiz();
 		if (!player.isShiftKeyDown()) return;
 		var bounds = player.getBoundingBox();

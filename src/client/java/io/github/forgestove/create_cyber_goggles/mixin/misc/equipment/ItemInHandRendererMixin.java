@@ -1,7 +1,7 @@
 package io.github.forgestove.create_cyber_goggles.mixin.misc.equipment;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.content.equipment.clipboard.ClipboardBlockItem;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.impl.tooltip.renderer.ClipboardRenderer;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.ItemInHandRenderer;
@@ -31,7 +31,7 @@ public abstract class ItemInHandRendererMixin {
 		CallbackInfo ci
 	) {
 		if (player.isScoping()) return;
-		if (!CCG.config.tooltip.clipboard) return;
+		if (!CCGClient.config.tooltip.clipboard) return;
 		if (!(stack.getItem() instanceof ClipboardBlockItem)) return;
 		boolean mainHand = hand == InteractionHand.MAIN_HAND;
 		HumanoidArm arm = mainHand ? player.getMainArm() : player.getMainArm().getOpposite();
@@ -52,7 +52,7 @@ public abstract class ItemInHandRendererMixin {
 	);
 	@Inject(method = "renderMap", at = @At("HEAD"), cancellable = true)
 	private void renderClipboardPage(PoseStack poseStack, MultiBufferSource buffer, int packedLight, ItemStack stack, CallbackInfo ci) {
-		if (!CCG.config.tooltip.clipboard) return;
+		if (!CCGClient.config.tooltip.clipboard) return;
 		if (!(stack.getItem() instanceof ClipboardBlockItem)) return;
 		ci.cancel();
 		ClipboardRenderer.renderClipboardPage(poseStack, buffer, packedLight, stack);

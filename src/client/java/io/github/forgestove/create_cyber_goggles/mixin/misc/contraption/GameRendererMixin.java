@@ -1,5 +1,5 @@
 package io.github.forgestove.create_cyber_goggles.mixin.misc.contraption;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.content.contraption.ContraptionSelection;
 import io.github.forgestove.create_cyber_goggles.foundation.events.CCGKey;
 import net.minecraft.client.renderer.GameRenderer;
@@ -19,7 +19,7 @@ public abstract class GameRendererMixin {
 		float partialTick,
 		CallbackInfoReturnable<HitResult> cir
 	) {
-		if (!CCG.config.contraption.selectContraptionBlock) return;
+		if (!CCGClient.config.contraption.selectContraptionBlock) return;
 		if (CCGKey.clickPenetrate.isDown()) return;
 		HitResult result = ContraptionSelection.pick(entity, blockInteractionRange, partialTick, cir.getReturnValue());
 		if (result != null) cir.setReturnValue(result);

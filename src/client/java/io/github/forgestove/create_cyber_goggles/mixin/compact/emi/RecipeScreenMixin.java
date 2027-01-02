@@ -3,7 +3,7 @@ import com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipe;
 import dev.emi.emi.jemi.JemiRecipe;
 import dev.emi.emi.screen.RecipeScreen;
 import dev.emi.emi.screen.WidgetGroup;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.foundation.util.SequencedAssemblyUtil;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import org.spongepowered.asm.mixin.Mixin;
@@ -20,7 +20,7 @@ public abstract class RecipeScreenMixin {
 	@Shadow private List<WidgetGroup> currentPage;
 	@Inject(method = "mouseScrolled", at = @At("HEAD"), cancellable = true)
 	private void mouseScrolled(double mouseX, double mouseY, double horizontal, double amount, CallbackInfoReturnable<Boolean> cir) {
-		if (!CCG.config.recipeViewer.showScrapContent || amount == 0) return;
+		if (!CCGClient.config.recipeViewer.showScrapContent || amount == 0) return;
 		for (WidgetGroup group : currentPage) {
 			if (!(group.recipe instanceof JemiRecipe<?> jemi)) continue;
 			if (!(jemi.recipe instanceof RecipeHolder<?> holder)) continue;

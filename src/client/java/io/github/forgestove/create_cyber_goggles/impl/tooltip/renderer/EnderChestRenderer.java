@@ -1,5 +1,5 @@
 package io.github.forgestove.create_cyber_goggles.impl.tooltip.renderer;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.api.AutoTooltipRenderer;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.EnderChestTooltipUtil;
 import net.minecraft.world.item.ItemStack;
@@ -11,7 +11,7 @@ import java.util.List;
 public class EnderChestRenderer extends AbstractItemGridRenderer {
 	@Override
 	public boolean supports(ItemStack stack) {
-		return CCG.config.tooltip.enderChest && stack.is(Items.ENDER_CHEST);
+		return CCGClient.config.tooltip.enderChest && stack.is(Items.ENDER_CHEST);
 	}
 	@Override
 	public @Nullable OverlayData buildItemGrid(ItemStack stack) {

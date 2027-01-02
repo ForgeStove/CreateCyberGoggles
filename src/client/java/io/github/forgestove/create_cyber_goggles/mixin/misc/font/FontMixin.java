@@ -1,5 +1,5 @@
 package io.github.forgestove.create_cyber_goggles.mixin.misc.font;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ItemCountFontUtil;
 import io.github.forgestove.create_cyber_goggles.foundation.util.Self;
 import net.minecraft.client.gui.Font;
@@ -31,7 +31,7 @@ public abstract class FontMixin implements Self<Font> {
 		int packedLightCoords,
 		CallbackInfoReturnable<Integer> cir
 	) {
-		if (!CCG.config.ui.enableCreateStyleStackCount) return;
+		if (!CCGClient.config.ui.enableCreateStyleStackCount) return;
 		ItemCountFontUtil.drawOutline(thiz(), text, x, y, color, dropShadow, matrix, buffer, packedLightCoords, cir);
 	}
 }

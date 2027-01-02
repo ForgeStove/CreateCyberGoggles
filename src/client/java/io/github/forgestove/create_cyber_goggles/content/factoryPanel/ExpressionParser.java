@@ -1,26 +1,25 @@
 package io.github.forgestove.create_cyber_goggles.content.factoryPanel;
-/** 四则算式求值：支持 + - * / x X × ÷ 与括号，非法输入返回 null。 */
 public class ExpressionParser {
 	public static boolean isAllowed(String text) {
-		return text.chars().allMatch(c -> isAllowedChar((char) c));
+		return text != null && text.chars().allMatch(c -> isAllowedChar((char) c));
 	}
 	public static boolean isAllowedChar(char c) {
-		return c >= '0' && c <= '9' || c == '.' || "+-*/xX×÷() ".indexOf(c) >= 0;
+		return c >= '0' && c <= '9' || c == '.' || "+-*/%^xX×÷() ".indexOf(c) >= 0;
 	}
 	public static Long evaluate(String text) {
 		Double value = evaluateDouble(text);
 		return value == null ? null : Math.round(value);
 	}
-	/** 保留小数，供倍数这类不要求整数的场景使用 */
 	public static Double evaluateDouble(String text) {
 		if (text == null || text.isBlank()) return null;
 		double value = new Parser(text).parse();
-		if (Double.isNaN(value) || Double.isInfinite(value)) return null;
-		return value;
+		return Double.isFinite(value) ? value : null;
 	}
 	private static final class Parser {
+		private static final int MAX_DEPTH = 64;
 		private final String text;
 		private int index;
+		private int depth;
 		private Parser(String text) {
 			this.text = text;
 		}
@@ -45,17 +44,39 @@ public class ExpressionParser {
 				double divisor = unary();
 				if (divisor == 0) return Double.NaN;
 				value /= divisor;
-			} else return value;
+			} else if (consume('%')) {
+				double divisor = unary();
+				if (divisor == 0) return Double.NaN;
+				value %= divisor;
+			} else if (nextIsOpenParen()) value *= unary();
+			else return value;
 		}
 		private double unary() {
-			if (consume('+')) return unary();
-			if (consume('-')) return -unary();
-			return primary();
+			var sign = 1;
+			while (true) if (consume('-')) sign = -sign;
+			else if (!consume('+')) return sign * power();
+		}
+		private double power() {
+			double value = primary();
+			if (consume('^')) {
+				if (++depth > MAX_DEPTH) return Double.NaN;
+				try {
+					return Math.pow(value, unary());
+				} finally {
+					depth--;
+				}
+			}
+			return value;
 		}
 		private double primary() {
 			if (consume('(')) {
-				double value = expression();
-				return consume(')') ? value : Double.NaN;
+				if (++depth > MAX_DEPTH) return Double.NaN;
+				try {
+					double value = expression();
+					return consume(')') ? value : Double.NaN;
+				} finally {
+					depth--;
+				}
 			}
 			int start = index;
 			while (index < text.length() && (isDigit(text.charAt(index)) || text.charAt(index) == '.')) index++;
@@ -71,6 +92,10 @@ public class ExpressionParser {
 			if (index >= text.length() || text.charAt(index) != c) return false;
 			index++;
 			return true;
+		}
+		private boolean nextIsOpenParen() {
+			skipSpaces();
+			return index < text.length() && text.charAt(index) == '(';
 		}
 		private void skipSpaces() {
 			while (index < text.length() && text.charAt(index) == ' ') index++;

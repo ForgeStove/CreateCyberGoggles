@@ -1,7 +1,7 @@
 package io.github.forgestove.create_cyber_goggles.content.forceOverlay;
 import dev.ryanhcode.sable.api.physics.force.ForceGroup;
 import dev.ryanhcode.sable.api.physics.force.ForceGroups;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.content.forceOverlay.ForceClusterer.Cluster;
 import io.github.forgestove.create_cyber_goggles.foundation.lang.CCGLang;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
@@ -36,7 +36,7 @@ public class ForceTooltipOverlay {
 		event.registerAbove(VanillaGuiLayers.HOTBAR, Mods.ccg.rl("force_tooltip"), ForceTooltipOverlay::render);
 	}
 	private static void render(GuiGraphics gui, DeltaTracker deltaTracker) {
-		if (!CCG.config.aeronautics.forceOverlay.hudPanelEnabled) return;
+		if (!CCGClient.config.aeronautics.forceOverlay.hudPanelEnabled) return;
 		if (ClientUtil.shouldSuppressInfo() || ClientUtil.isInGUI()) return;
 		if (ClientUtil.mc.options.hideGui) return;
 		if (!ForceOverlay.hasData()) return;
@@ -75,7 +75,7 @@ public class ForceTooltipOverlay {
 		return lines;
 	}
 	private static void drawHud(GuiGraphics gui, Font font, List<Component> lines) {
-		Point pos = CCG.config.aeronautics.forceOverlay.forceOverlayPos;
+		Point pos = CCGClient.config.aeronautics.forceOverlay.forceOverlayPos;
 		int offsetX = pos.x;
 		int offsetY = pos.y;
 		int lineHeight = 9 + 1;

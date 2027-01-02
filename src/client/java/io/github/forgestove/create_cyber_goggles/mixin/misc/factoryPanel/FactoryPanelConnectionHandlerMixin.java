@@ -8,7 +8,7 @@ import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlock.Pane
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelConnectionHandler;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelPosition;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelSupportBehaviour;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.content.factoryPanel.FactoryPanelUtil;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import net.createmod.catnip.outliner.Outliner;
@@ -41,7 +41,7 @@ public abstract class FactoryPanelConnectionHandlerMixin {
 		@Local(name = "blockState") BlockState blockState,
 		@Local(name = "offsetPos") Vec3 offsetPos
 	) {
-		if (!CCG.config.goggles.betterFactoryGauge) return;
+		if (!CCGClient.config.goggles.betterFactoryGauge) return;
 		BlockState targetState = FactoryPanelUtil.facingState(blockState, ClientUtil.mc.hitResult, new FactoryPanelPosition(pos, slot));
 		PanelSlot targetSlot = FactoryPanelBlock.getTargetedSlot(pos, targetState, offsetPos);
 		validRelocationTarget = new FactoryPanelPosition(pos, targetSlot);
@@ -54,14 +54,14 @@ public abstract class FactoryPanelConnectionHandlerMixin {
 		method = "checkForIssues(Lcom/simibubi/create/content/logistics/factoryBoard/FactoryPanelBehaviour;Lcom/simibubi/create/content/logistics/factoryBoard/FactoryPanelBehaviour;)Ljava/lang/String;"
 	)
 	private static String checkForIssues(FactoryPanelBehaviour from, FactoryPanelBehaviour to, Operation<String> original) {
-		if (!CCG.config.goggles.betterFactoryGauge) return original.call(from, to);
+		if (!CCGClient.config.goggles.betterFactoryGauge) return original.call(from, to);
 		return null;
 	}
 	@WrapMethod(
 		method = "checkForIssues(Lcom/simibubi/create/content/logistics/factoryBoard/FactoryPanelBehaviour;Lcom/simibubi/create/content/logistics/factoryBoard/FactoryPanelSupportBehaviour;)Ljava/lang/String;"
 	)
 	private static String checkForIssues(FactoryPanelBehaviour from, FactoryPanelSupportBehaviour to, Operation<String> original) {
-		if (!CCG.config.goggles.betterFactoryGauge) return original.call(from, to);
+		if (!CCGClient.config.goggles.betterFactoryGauge) return original.call(from, to);
 		return null;
 	}
 	@WrapMethod(method = "onRightClick")
@@ -70,7 +70,7 @@ public abstract class FactoryPanelConnectionHandlerMixin {
 		FactoryPanelPosition from = connectingFrom;
 		FactoryPanelPosition target = validRelocationTarget;
 		HitResult hitResult = ClientUtil.mc.hitResult;
-		boolean engaged = CCG.config.goggles.betterFactoryGauge
+		boolean engaged = CCGClient.config.goggles.betterFactoryGauge
 			&& wasRelocating && from != null && target != null && ClientUtil.mc.player != null && !ClientUtil.mc.player.isShiftKeyDown();
 		if (!engaged) return original.call();
 		if (FactoryPanelUtil.shouldDetour(from, target)) {

@@ -5,6 +5,7 @@ import com.simibubi.create.content.equipment.clipboard.ClipboardContent;
 import com.simibubi.create.content.equipment.clipboard.ClipboardEntry;
 import com.simibubi.create.content.logistics.tableCloth.TableClothBlockEntity;
 import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.api.FilterPreview;
 import io.github.forgestove.create_cyber_goggles.content.goggles.TableClothUtil;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
@@ -50,7 +51,7 @@ public class KeyInputEvents {
 	private static void clothStore(MouseScrollingEvent event) {
 		if (!CCGKey.toggleItemOverlay.isDown()) return;
 		if (ClientUtil.hasActivedValueBox()) return;
-		if (CCG.config.goggles.betterStoreInfo) {
+		if (CCGClient.config.goggles.betterStoreInfo) {
 			TableClothBlockEntity tcbe = ClientUtil.getBlockEntity(TableClothBlockEntity.class);
 			double delta = event.getScrollDeltaY();
 			if (tcbe != null && TableClothUtil.getItems(tcbe).size() > 1 && delta != 0) {
@@ -59,7 +60,7 @@ public class KeyInputEvents {
 				return;
 			}
 		}
-		if (!CCG.config.ui.renderItemOverlay || !CCG.config.goggles.gameMode.enableGoggles) return;
+		if (!CCGClient.config.ui.renderItemOverlay || !CCGClient.config.goggles.gameMode.enableGoggles) return;
 		if (ClientUtil.shouldSuppressInfo()) return;
 		Object target = ClientUtil.getBlockEntity();
 		if (target == null) target = ClientUtil.getEntity();

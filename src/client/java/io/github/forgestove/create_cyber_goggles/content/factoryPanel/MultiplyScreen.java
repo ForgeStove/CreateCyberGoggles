@@ -3,7 +3,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.foundation.gui.AllGuiTextures;
 import com.simibubi.create.foundation.gui.AllIcons;
 import com.simibubi.create.foundation.gui.widget.IconButton;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.foundation.lang.CCGLang;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import net.createmod.catnip.gui.AbstractSimiScreen;
@@ -58,7 +58,7 @@ public class MultiplyScreen extends AbstractSimiScreen {
 		cancelButton.withCallback(this::onClose);
 		cancelButton.setToolTip(Component.translatable("gui.cancel"));
 		factorInput = new EditBox(ClientUtil.mc.font, x + 44, y + 28, 129, 9, Component.empty());
-		factorInput.setFilter(CCG.config.requests.expressionInput
+		factorInput.setFilter(CCGClient.config.requests.expressionInput
 			? ExpressionParser::isAllowed
 			: value -> value.chars().allMatch(c -> Character.isDigit(c) || c == '.'));
 		factorInput.setBordered(false);

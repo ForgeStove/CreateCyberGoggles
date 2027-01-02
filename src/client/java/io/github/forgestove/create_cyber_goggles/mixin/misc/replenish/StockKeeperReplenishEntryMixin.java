@@ -10,7 +10,7 @@ import com.simibubi.create.content.logistics.stockTicker.StockTickerBlockEntity;
 import com.simibubi.create.foundation.gui.AllIcons;
 import com.simibubi.create.foundation.gui.menu.AbstractSimiContainerScreen;
 import com.simibubi.create.foundation.gui.widget.IconButton;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.content.replenish.ReplenishGroup;
 import io.github.forgestove.create_cyber_goggles.content.replenish.ReplenishPlanner;
 import io.github.forgestove.create_cyber_goggles.content.replenish.ReplenishScreen;
@@ -43,7 +43,7 @@ public abstract class StockKeeperReplenishEntryMixin extends AbstractSimiContain
 	}
 	@Inject(method = "init", at = @At("TAIL"))
 	private void addAutoReplenishButton(CallbackInfo ci) {
-		if (!CCG.config.requests.autoReplenishStock || !thiz().isSchematicListMode()) return;
+		if (!CCGClient.config.requests.autoReplenishStock || !thiz().isSchematicListMode()) return;
 		var btn = new IconButton(leftPos + imageWidth - 10, topPos + 20, AllIcons.I_ADD);
 		btn.withCallback(() -> {
 			List<ReplenishGroup> groups = ccg$buildGroups();

@@ -1,7 +1,7 @@
 package io.github.forgestove.create_cyber_goggles.mixin.compact.appliedEnergistics;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ItemCountFontUtil;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -19,7 +19,7 @@ public class MEStorageScreenMixin {
 	)
 	)
 	public void renderSlot(GuiGraphics gui, Font font, float x, float y, String text, boolean largeFonts, Operation<Void> original) {
-		if (!CCG.config.ui.enableCreateStyleStackCount) {
+		if (!CCGClient.config.ui.enableCreateStyleStackCount) {
 			original.call(gui, font, x, y, text, largeFonts);
 			return;
 		}

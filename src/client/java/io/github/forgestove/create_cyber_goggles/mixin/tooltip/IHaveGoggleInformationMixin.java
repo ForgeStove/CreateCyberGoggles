@@ -2,7 +2,7 @@ package io.github.forgestove.create_cyber_goggles.mixin.tooltip;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.compat.thirst.WaterPurityHelper;
 import io.github.forgestove.create_cyber_goggles.foundation.lang.CCGCreateLang;
 import io.github.forgestove.create_cyber_goggles.foundation.lang.CCGLang;
@@ -22,7 +22,7 @@ public interface IHaveGoggleInformationMixin {
 		IFluidHandler handler,
 		Operation<Boolean> original
 	) {
-		if (!CCG.config.tooltip.fluidContainer) return original.call(tooltip, isPlayerSneaking, handler);
+		if (!CCGClient.config.tooltip.fluidContainer) return original.call(tooltip, isPlayerSneaking, handler);
 		if (handler == null || handler.getTanks() == 0) return original.call(tooltip, isPlayerSneaking, handler);
 		CCGCreateLang.translate("gui.goggles.fluid_container").forGoggles(tooltip);
 		var isEmpty = true;

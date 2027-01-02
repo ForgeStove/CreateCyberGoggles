@@ -4,7 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.simibubi.create.AllRecipeTypes;
 import com.simibubi.create.content.logistics.BigItemStack;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelScreen;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.foundation.lang.CCGLang;
 import net.createmod.catnip.gui.AbstractSimiScreen;
 import net.minecraft.client.gui.GuiGraphics;
@@ -42,14 +42,14 @@ public abstract class FactoryPanelScreenMixin extends AbstractSimiScreen {
 		RecipeType<Recipe<RecipeInput>> type,
 		Operation<List<RecipeHolder<Recipe<RecipeInput>>>> original
 	) {
-		if (!CCG.config.requests.allowLargeCrafting) return original.call(instance, type);
+		if (!CCGClient.config.requests.allowLargeCrafting) return original.call(instance, type);
 		var recipes = new ArrayList<>(original.call(instance, type));
 		recipes.addAll(instance.getAllRecipesFor(AllRecipeTypes.MECHANICAL_CRAFTING.getType()));
 		return recipes;
 	}
 	@Inject(method = "renderInputItem", at = @At("HEAD"), cancellable = true)
 	private void renderLargeTotals(GuiGraphics gui, int slot, BigItemStack itemStack, int mouseX, int mouseY, CallbackInfo ci) {
-		if (!CCG.config.requests.allowLargeCrafting) return;
+		if (!CCGClient.config.requests.allowLargeCrafting) return;
 		if (!(craftingActive && availableCraftingRecipe instanceof ShapedRecipe shaped && shaped.getWidth() > 3)) return;
 		List<BigItemStack> totals = ccg$totals();
 		if (slot >= totals.size()) {

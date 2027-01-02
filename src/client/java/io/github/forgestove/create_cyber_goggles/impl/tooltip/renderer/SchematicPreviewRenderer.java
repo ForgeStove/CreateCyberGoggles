@@ -2,7 +2,7 @@ package io.github.forgestove.create_cyber_goggles.impl.tooltip.renderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.AllDataComponents;
 import com.simibubi.create.AllItems;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.CCGConfig.Schematic.Preview;
 import io.github.forgestove.create_cyber_goggles.api.AutoTooltipRenderer;
 import io.github.forgestove.create_cyber_goggles.api.TooltipRenderer;
@@ -26,19 +26,19 @@ public class SchematicPreviewRenderer implements TooltipRenderer {
 	}
 	@Override
 	public boolean supports(ItemStack stack) {
-		Preview preview = CCG.config.schematic.preview;
+		Preview preview = CCGClient.config.schematic.preview;
 		return preview.previewEnabled && preview.tooltipPreview && fileName(stack) != null;
 	}
 	@Override
 	public boolean canRender(ItemStack stack) {
-		return CCG.config.schematic.preview.alwaysTooltipPreview || Screen.hasAltDown();
+		return CCGClient.config.schematic.preview.alwaysTooltipPreview || Screen.hasAltDown();
 	}
 	@Override
 	public int width(ItemStack stack) {
 		return Mth.clamp(
 			ClientUtil.mc.getWindow().getGuiScaledWidth() - WINDOW_WIDTH_PADDING,
 			MIN_SIZE,
-			CCG.config.schematic.preview.sidePanelWidth
+			CCGClient.config.schematic.preview.sidePanelWidth
 		);
 	}
 	@Override
@@ -46,7 +46,7 @@ public class SchematicPreviewRenderer implements TooltipRenderer {
 		return Mth.clamp(
 			ClientUtil.mc.getWindow().getGuiScaledHeight() - WINDOW_HEIGHT_PADDING,
 			MIN_SIZE,
-			CCG.config.schematic.preview.maxHeight
+			CCGClient.config.schematic.preview.maxHeight
 		);
 	}
 	@Override

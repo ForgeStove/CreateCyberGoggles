@@ -8,7 +8,7 @@ import com.simibubi.create.foundation.gui.widget.IconButton;
 import com.simibubi.create.foundation.gui.widget.Label;
 import com.simibubi.create.foundation.gui.widget.ScrollInput;
 import com.simibubi.create.foundation.gui.widget.SelectionScrollInput;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.content.schematic.SchematicExportButton;
 import io.github.forgestove.create_cyber_goggles.content.schematic.SchematicExportController;
 import io.github.forgestove.create_cyber_goggles.content.schematic.SchematicFolderSelector;
@@ -55,7 +55,7 @@ public abstract class SchematicTableScreenMixin extends AbstractSimiContainerScr
 	}
 	@Inject(method = "init", at = @At("RETURN"))
 	private void initExtras(CallbackInfo ci) {
-		if (CCG.config.schematic.recursiveSchematicScan) {
+		if (CCGClient.config.schematic.recursiveSchematicScan) {
 			ccg$folderSelector = new SchematicFolderSelector(
 				leftPos,
 				topPos + 2,
@@ -79,7 +79,7 @@ public abstract class SchematicTableScreenMixin extends AbstractSimiContainerScr
 	}
 	@Unique
 	private void ccg$rebuildSchematicList() {
-		if (!CCG.config.schematic.recursiveSchematicScan) return;
+		if (!CCGClient.config.schematic.recursiveSchematicScan) return;
 		List<Component> displaySchematics = SchematicImageUtil.refreshSchematicNames();
 		if (schematicsArea != null) removeWidget(schematicsArea);
 		if (!displaySchematics.isEmpty()) {
@@ -146,7 +146,7 @@ public abstract class SchematicTableScreenMixin extends AbstractSimiContainerScr
 	}
 	@Inject(method = "renderBg", at = @At("HEAD"))
 	private void truncateSchematicName(GuiGraphics graphics, float partialTicks, int mouseX, int mouseY, CallbackInfo ci) {
-		if (!CCG.config.schematic.truncateSchematicName) return;
+		if (!CCGClient.config.schematic.truncateSchematicName) return;
 		if (schematicsArea == null || schematicsLabel == null || schematicsLabel.text == null) return;
 		String originalText = schematicsLabel.text.getString();
 		if (originalText.isEmpty()) return;

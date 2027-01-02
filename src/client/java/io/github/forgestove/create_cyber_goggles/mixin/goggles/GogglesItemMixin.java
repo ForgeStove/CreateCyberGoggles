@@ -1,6 +1,6 @@
 package io.github.forgestove.create_cyber_goggles.mixin.goggles;
 import com.simibubi.create.content.equipment.goggles.GogglesItem;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.CCGConfig.Goggles.GameMode;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import org.spongepowered.asm.mixin.Mixin;
@@ -12,7 +12,7 @@ public abstract class GogglesItemMixin {
 	@Inject(method = "isWearingGoggles", at = @At("HEAD"), cancellable = true)
 	private static void isWearingGoggles(CallbackInfoReturnable<Boolean> cir) {
 		if (ClientUtil.mc.gameMode == null) return;
-		GameMode mode = CCG.config.goggles.gameMode;
+		GameMode mode = CCGClient.config.goggles.gameMode;
 		if (mode.enableGoggles && switch (ClientUtil.mc.gameMode.getPlayerMode()) {
 			case SURVIVAL -> mode.enableInSurvival;
 			case CREATIVE -> mode.enableInCreative;

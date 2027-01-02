@@ -12,7 +12,7 @@ import com.simibubi.create.content.kinetics.belt.transport.TransportedItemStack;
 import com.simibubi.create.content.kinetics.fan.processing.FanProcessingType;
 import com.simibubi.create.content.logistics.depot.DepotBehaviour;
 import com.simibubi.create.content.logistics.depot.DepotBlockEntity;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.CCGConfig.Schematic.Preview;
 import io.github.forgestove.create_cyber_goggles.compat.simulated.NavigationDistanceHelper;
 import io.github.forgestove.create_cyber_goggles.content.goggles.FanProcessingTracker;
@@ -49,7 +49,7 @@ import java.util.ArrayList;
 import java.util.List;
 public class ItemTooltip {
 	public static void itemTooltip(@NonNull ItemTooltipEvent event) {
-		if (!CCG.config.tooltip.extraItemTooltip) return;
+		if (!CCGClient.config.tooltip.extraItemTooltip) return;
 		if (ClientUtil.shouldSuppressInfo()) return;
 		ItemStack stack = event.getItemStack();
 		List<Component> tooltip = event.getToolTip();
@@ -63,7 +63,7 @@ public class ItemTooltip {
 		schematicPreview(stack, tooltip);
 	}
 	private static void fanProcessing(@NonNull ItemStack stack, @NonNull List<Component> tooltip) {
-		if (!CCG.config.tooltip.fanProcessing) return;
+		if (!CCGClient.config.tooltip.fanProcessing) return;
 		Level level = ClientUtil.mc.level;
 		if (level == null) return;
 		FanProcessingType type = null;
@@ -95,13 +95,13 @@ public class ItemTooltip {
 		tooltip.addAll(Math.min(1, tooltip.size()), GoggleTooltipUtil.fanProcessingLines(type, info));
 	}
 	private static void goggles(@NonNull ItemStack stack, List<Component> tooltip) {
-		if (!CCG.config.tooltip.goggles) return;
+		if (!CCGClient.config.tooltip.goggles) return;
 		if (!(stack.getItem() instanceof GogglesItem)) return;
 		if (ClientUtil.mc.player == null) return;
 		CCGLang.of().enabled(GogglesItem.isWearingGoggles(ClientUtil.mc.player)).addTo(1, tooltip);
 	}
 	private static void backtank(@NonNull ItemStack stack, List<Component> tooltip) {
-		if (!CCG.config.tooltip.backtank) return;
+		if (!CCGClient.config.tooltip.backtank) return;
 		if (!(stack.getItem() instanceof BacktankItem)) return;
 		CCGLang.of()
 			.add(CCGCreateLang.translateDirect("gui.goggles.fluid_container.capacity").withStyle(ChatFormatting.GRAY))
@@ -109,21 +109,21 @@ public class ItemTooltip {
 			.addTo(1, tooltip);
 	}
 	private static void divingBoots(@NonNull ItemStack stack, List<Component> tooltip) {
-		if (!CCG.config.tooltip.divingBoots) return;
+		if (!CCGClient.config.tooltip.divingBoots) return;
 		if (!(stack.getItem() instanceof DivingBootsItem)) return;
-		CCGLang.of().enabled(CCG.config.misc.allowDivingBoot).addTo(1, tooltip);
+		CCGLang.of().enabled(CCGClient.config.misc.allowDivingBoot).addTo(1, tooltip);
 	}
 	private static void wrench(@NonNull ItemStack stack, List<Component> tooltip) {
-		if (!CCG.config.tooltip.wrench) return;
+		if (!CCGClient.config.tooltip.wrench) return;
 		if (!(stack.getItem() instanceof WrenchItem)) return;
 		CCGLang.of()
 			.translate("config.option.wrench.leftClickFastDismantle")
 			.space()
-			.enabled(CCG.config.wrench.leftClickFastDismantle)
+			.enabled(CCGClient.config.wrench.leftClickFastDismantle)
 			.addTo(1, tooltip);
 	}
 	private static void fluidContainer(@NonNull ItemStack stack, List<Component> tooltip) {
-		if (!CCG.config.tooltip.fluidContainer || ItemListUtil.matches(stack, CCG.config.tooltip.fluidContainerBlacklist)) return;
+		if (!CCGClient.config.tooltip.fluidContainer || ItemListUtil.matches(stack, CCGClient.config.tooltip.fluidContainerBlacklist)) return;
 		IFluidHandlerItem handler = FluidUtil.getFluidHandler(stack).orElse(null);
 		if (handler == null || handler.getTanks() == 0) return;
 		var entries = new ArrayList<FluidStack>();
@@ -145,11 +145,11 @@ public class ItemTooltip {
 		}
 	}
 	private static void navigationDistance(@NonNull ItemStack stack, List<Component> tooltip) {
-		if (!CCG.config.aeronautics.navigationDistance) return;
+		if (!CCGClient.config.aeronautics.navigationDistance) return;
 		Mods.simulated.runIfInstalled(() -> NavigationDistanceHelper.line(stack)).ifPresent(line -> tooltip.add(1, line));
 	}
 	private static void schematicPreview(@NonNull ItemStack stack, List<Component> tooltip) {
-		Preview preview = CCG.config.schematic.preview;
+		Preview preview = CCGClient.config.schematic.preview;
 		if (!preview.previewEnabled || !preview.tooltipPreview) return;
 		if (!AllItems.SCHEMATIC.isIn(stack) || !stack.has(AllDataComponents.SCHEMATIC_FILE)) return;
 		String fileName = stack.get(AllDataComponents.SCHEMATIC_FILE);
@@ -162,7 +162,7 @@ public class ItemTooltip {
 		TooltipComponentUtil.splitMarkers(event.getTooltipElements());
 	}
 	public static void renderTooltipPre(@NonNull Pre event) {
-		if (!CCG.config.tooltip.extraItemTooltip) return;
+		if (!CCGClient.config.tooltip.extraItemTooltip) return;
 		List<ClientTooltipComponent> components = event.getComponents();
 		if (components.isEmpty()) return;
 		try (Session session = TooltipRendererDispatcher.open(event.getItemStack())) {

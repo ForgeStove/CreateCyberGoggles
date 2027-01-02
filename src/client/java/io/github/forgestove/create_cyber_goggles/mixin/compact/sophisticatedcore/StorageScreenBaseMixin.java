@@ -1,5 +1,5 @@
 package io.github.forgestove.create_cyber_goggles.mixin.compact.sophisticatedcore;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ItemCountFontUtil;
 import net.minecraft.client.gui.GuiGraphics;
@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class StorageScreenBaseMixin {
 	@Inject(method = "renderStackCount", at = @At("HEAD"), cancellable = true)
 	public void renderStackCount(GuiGraphics gui, String count, int x, int y, CallbackInfo ci) {
-		if (!CCG.config.ui.enableCreateStyleStackCount) return;
+		if (!CCGClient.config.ui.enableCreateStyleStackCount) return;
 		ItemCountFontUtil.renderSizeLabel(gui, ClientUtil.mc.font, x, y, ItemCountFontUtil.getStyledAmount(count));
 		ci.cancel();
 	}

@@ -1,7 +1,7 @@
 package io.github.forgestove.create_cyber_goggles.mixin.goggles.provider;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.content.kinetics.crusher.CrushingWheelControllerBlockEntity;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.api.GoggleTooltip;
 import io.github.forgestove.create_cyber_goggles.api.ItemRenderable;
 import io.github.forgestove.create_cyber_goggles.content.goggles.GoggleTooltipUtil;
@@ -24,14 +24,14 @@ public abstract class CrushingWheelControllerBlockEntityMixin
 	}
 	@Override
 	public ItemStack ccg$getItemStack() {
-		if (!CCG.config.tooltip.crushingController) return null;
+		if (!CCGClient.config.tooltip.crushingController) return null;
 		CrushingWheelControllerBlockEntity thiz = thiz();
 		if (thiz.processingEntity instanceof ItemEntity ie) return ie.getItem();
 		return ccg$getSelectedItem();
 	}
 	@Override
 	public List<ItemStack> ccg$getScrollItems() {
-		if (!CCG.config.tooltip.crushingController || thiz().hasEntity()) return List.of();
+		if (!CCGClient.config.tooltip.crushingController || thiz().hasEntity()) return List.of();
 		return GoggleTooltipUtil.crushingContents(thiz());
 	}
 	@Override

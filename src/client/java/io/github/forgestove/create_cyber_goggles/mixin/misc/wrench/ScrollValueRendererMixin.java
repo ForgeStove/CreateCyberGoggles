@@ -3,7 +3,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueRenderer;
 import com.tterrag.registrate.util.entry.ItemEntry;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -14,6 +14,6 @@ public abstract class ScrollValueRendererMixin {
 		at = @At(value = "INVOKE", target = "Lcom/tterrag/registrate/util/entry/ItemEntry;isIn(Lnet/minecraft/world/item/ItemStack;)Z")
 	)
 	private static boolean tick(ItemEntry<?> instance, ItemStack stack, Operation<Boolean> original) {
-		return CCG.config.wrench.alwaysShowScrollValue || original.call(instance, stack);
+		return CCGClient.config.wrench.alwaysShowScrollValue || original.call(instance, stack);
 	}
 }

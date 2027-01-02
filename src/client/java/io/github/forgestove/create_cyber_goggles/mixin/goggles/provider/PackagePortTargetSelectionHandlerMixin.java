@@ -3,7 +3,7 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.simibubi.create.AllSpecialTextures;
 import com.simibubi.create.content.logistics.packagePort.PackagePortTargetSelectionHandler;
 import com.simibubi.create.infrastructure.config.AllConfigs;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import net.createmod.catnip.data.Couple;
 import net.createmod.catnip.theme.Color;
@@ -27,13 +27,13 @@ public abstract class PackagePortTargetSelectionHandlerMixin {
 	@Unique private static Couple<List<BlockPos>> ccg$cachedRangeHints = Couple.create(ArrayList::new);
 	@Inject(method = "animateConnection", at = @At("HEAD"), cancellable = true)
 	private static void animateConnection(Minecraft mc, Vec3 source, Vec3 target, Color color, CallbackInfo ci) {
-		if (!CCG.config.outliner.betterLine) return;
+		if (!CCGClient.config.outliner.betterLine) return;
 		ci.cancel();
 		ClientUtil.outliner.showLine("PackagePortConnectionAnimated", source, target).lineWidth(1 / 8F).colored(color);
 	}
 	@Inject(method = "tick", at = @At("TAIL"))
 	private static void ccg$renderPlacementRangeHints(CallbackInfo ci) {
-		if (!CCG.config.outliner.betterLine) return;
+		if (!CCGClient.config.outliner.betterLine) return;
 		if (ClientUtil.mc.level == null
 			|| PackagePortTargetSelectionHandler.activePackageTarget == null
 			|| PackagePortTargetSelectionHandler.exactPositionOfTarget == null) return;
@@ -88,6 +88,6 @@ public abstract class PackagePortTargetSelectionHandlerMixin {
 	)
 	)
 	private static boolean removeDownLimit(boolean original) {
-		return original || CCG.config.requests.removePackagePortDownLimit;
+		return original || CCGClient.config.requests.removePackagePortDownLimit;
 	}
 }

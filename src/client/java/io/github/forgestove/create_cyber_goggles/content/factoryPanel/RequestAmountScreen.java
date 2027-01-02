@@ -5,7 +5,7 @@ import com.simibubi.create.content.logistics.box.PackageStyles;
 import com.simibubi.create.foundation.gui.AllGuiTextures;
 import com.simibubi.create.foundation.gui.AllIcons;
 import com.simibubi.create.foundation.gui.widget.IconButton;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.foundation.lang.CCGLang;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import net.createmod.catnip.gui.AbstractSimiScreen;
@@ -57,7 +57,7 @@ public class RequestAmountScreen extends AbstractSimiScreen {
 		cancelButton.withCallback(this::onClose);
 		cancelButton.setToolTip(Component.translatable("gui.cancel"));
 		amountInput = new EditBox(ClientUtil.mc.font, x + 44, y + 28, 129, 9, stack.getHoverName());
-		amountInput.setFilter(CCG.config.requests.expressionInput
+		amountInput.setFilter(CCGClient.config.requests.expressionInput
 			? ExpressionParser::isAllowed
 			: value -> value.chars().allMatch(Character::isDigit));
 		amountInput.setResponder(text -> {
@@ -106,7 +106,7 @@ public class RequestAmountScreen extends AbstractSimiScreen {
 		pose.pushPose();
 		pose.translate(windowXOffset, windowYOffset, 0);
 		if (amountInput.getValue().isEmpty()) gui.drawString(ClientUtil.mc.font, String.valueOf(max), 44, 28, 0x808080, false);
-		if (CCG.config.requests.expressionInput) renderPreview(gui);
+		if (CCGClient.config.requests.expressionInput) renderPreview(gui);
 		GuiGameElement.of(stack).at(16, 24).render(gui);
 		MutableComponent title = CCGLang.of().itemName(stack).component();
 		gui.drawString(ClientUtil.mc.font, title, (210 - ClientUtil.mc.font.width(title)) / 2, 4, 0x303030, false);

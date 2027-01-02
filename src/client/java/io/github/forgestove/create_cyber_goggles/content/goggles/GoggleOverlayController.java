@@ -4,7 +4,7 @@ import com.simibubi.create.api.equipment.goggles.IHaveCustomOverlayIcon;
 import com.simibubi.create.api.equipment.goggles.IProxyHoveringInformation;
 import com.simibubi.create.content.equipment.goggles.GoggleOverlayRenderer;
 import com.simibubi.create.infrastructure.config.AllConfigs;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.OverlayLayout.RenderSnapshot;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.OverlayLayoutManager;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.TooltipComponentUtil;
@@ -39,7 +39,7 @@ public class GoggleOverlayController {
 		int goggleY = window.getGuiScaledHeight() / 2 + AllConfigs.client().overlayOffsetY.get();
 		int prevBottom = snapshot.bounds().bottom();
 		offset = prevBottom > 0 ? Math.max(0, prevBottom + 22 - goggleY) : 0;
-		return CCG.config.goggles.disableInScreenGoggles && !ClientUtil.isInGame();
+		return CCGClient.config.goggles.disableInScreenGoggles && !ClientUtil.isInGame();
 	}
 	public static int offset() {
 		return offset;
@@ -65,7 +65,7 @@ public class GoggleOverlayController {
 		TooltipOverlay.renderTooltip(gui, ItemStack.EMPTY, components, x, y, tooltipWidth, tooltipHeight, back, top, bot);
 	}
 	public static HitResult keepHitDuringFadeOut(HitResult original) {
-		if (!CCG.config.goggles.enableFadeOut) return original;
+		if (!CCGClient.config.goggles.enableFadeOut) return original;
 		if (!renderedLast) fadeTicks = 0;
 		if (hasInfo(original)) {
 			lastHitResult = original;
@@ -94,10 +94,10 @@ public class GoggleOverlayController {
 		return original && !isFadingOut();
 	}
 	private static boolean isFadingOut() {
-		return CCG.config.goggles.enableFadeOut && fading;
+		return CCGClient.config.goggles.enableFadeOut && fading;
 	}
 	public static float fadeClamp(float value, float min, float max) {
-		if (!CCG.config.goggles.enableFadeOut) return Mth.clamp(value, min, max);
+		if (!CCGClient.config.goggles.enableFadeOut) return Mth.clamp(value, min, max);
 		float deltaTicks = ClientUtil.getRealtimeDeltaTicks();
 		fadeTicks = fading ? Math.max(0, fadeTicks - deltaTicks * 9) : Math.min(FADE_TICKS, fadeTicks + deltaTicks * 3);
 		rendered = true;

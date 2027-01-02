@@ -2,7 +2,7 @@ package io.github.forgestove.create_cyber_goggles.impl.tooltip.renderer;
 import com.simibubi.create.AllDataComponents;
 import com.simibubi.create.AllTags.AllItemTags;
 import com.simibubi.create.content.equipment.toolbox.ToolboxInventory;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.api.AutoTooltipRenderer;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import net.minecraft.core.RegistryAccess;
@@ -27,7 +27,7 @@ public class ToolboxRenderer extends AbstractItemGridRenderer {
 	}
 	@Override
 	public boolean supports(ItemStack stack) {
-		return CCG.config.tooltip.toolbox && AllItemTags.TOOLBOXES.matches(stack);
+		return CCGClient.config.tooltip.toolbox && AllItemTags.TOOLBOXES.matches(stack);
 	}
 	@Override
 	public @Nullable OverlayData buildItemGrid(ItemStack stack) {

@@ -1,7 +1,7 @@
 package io.github.forgestove.create_cyber_goggles.mixin.goggles.provider;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.content.logistics.depot.DepotBlockEntity;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.api.GoggleTooltip;
 import io.github.forgestove.create_cyber_goggles.api.ItemRenderable;
 import io.github.forgestove.create_cyber_goggles.content.goggles.GoggleTooltipUtil;
@@ -26,7 +26,7 @@ public abstract class DepotBlockEntityMixin implements IHaveGoggleInformation, I
 	}
 	@Override
 	public List<ItemStack> ccg$getScrollItems() {
-		if (!CCG.config.tooltip.depot) return List.of();
+		if (!CCGClient.config.tooltip.depot) return List.of();
 		return GoggleTooltipUtil.depotContents(thiz());
 	}
 	@Override

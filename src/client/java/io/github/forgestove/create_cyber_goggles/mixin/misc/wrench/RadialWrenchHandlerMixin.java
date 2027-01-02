@@ -3,7 +3,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.content.contraptions.wrench.RadialWrenchHandler;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -22,18 +22,18 @@ public abstract class RadialWrenchHandlerMixin {
 	)
 	)
 	private static @Nullable GameType wrapPlayerMode(MultiPlayerGameMode instance, Operation<GameType> original) {
-		return CCG.config.wrench.alwaysAllowRotating ? null : original.call(instance);
+		return CCGClient.config.wrench.alwaysAllowRotating ? null : original.call(instance);
 	}
 	@WrapOperation(
 		method = "onKeyInput",
 		at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;getItem()Lnet/minecraft/world/item/Item;")
 	)
 	private static Item wrapMainHandItem(ItemStack instance, Operation<Item> original) {
-		return CCG.config.wrench.alwaysAllowRotating ? AllItems.WRENCH.get() : original.call(instance);
+		return CCGClient.config.wrench.alwaysAllowRotating ? AllItems.WRENCH.get() : original.call(instance);
 	}
 	@Inject(method = "onKeyInput", at = @At("HEAD"))
 	private static void clientTick(CallbackInfo ci) {
-		if (!CCG.config.wrench.removeCooldown) return;
+		if (!CCGClient.config.wrench.removeCooldown) return;
 		RadialWrenchHandler.COOLDOWN = 0;
 	}
 }

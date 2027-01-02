@@ -3,7 +3,7 @@ import com.simibubi.create.AllDataComponents;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.foundation.item.ItemHelper;
 import com.simibubi.create.foundation.mixin.accessor.ItemStackHandlerAccessor;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.api.AutoTooltipRenderer;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.item.ItemStack;
@@ -14,7 +14,7 @@ import org.jspecify.annotations.Nullable;
 public class ListFilterRenderer extends AbstractItemGridRenderer {
 	@Override
 	public boolean supports(ItemStack stack) {
-		return CCG.config.tooltip.listFilter && stack.is(AllItems.FILTER);
+		return CCGClient.config.tooltip.listFilter && stack.is(AllItems.FILTER);
 	}
 	@Override
 	public @Nullable OverlayData buildItemGrid(ItemStack stack) {

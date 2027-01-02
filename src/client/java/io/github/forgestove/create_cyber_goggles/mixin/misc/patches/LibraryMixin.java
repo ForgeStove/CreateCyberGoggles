@@ -3,7 +3,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.audio.Library;
 import com.mojang.logging.LogUtils;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.openal.ALC11;
 import org.slf4j.Logger;
@@ -23,7 +23,7 @@ public class LibraryMixin {
 	)
 	)
 	public long requestMoreSources(long device, IntBuffer attributes, Operation<Long> original) {
-		int want = CCG.config.misc.soundPoolLimit;
+		int want = CCGClient.config.misc.soundPoolLimit;
 		if (want == VANILLA_SOURCES) return original.call(device, attributes);
 		int size = attributes.remaining();
 		IntBuffer extended = BufferUtils.createIntBuffer(size + 2);
@@ -38,7 +38,7 @@ public class LibraryMixin {
 		method = "init", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;clamp(III)I", ordinal = 1), index = 2
 	)
 	public int raiseChannelLimit(int max) {
-		int want = CCG.config.misc.soundPoolLimit;
+		int want = CCGClient.config.misc.soundPoolLimit;
 		return want != VANILLA_SOURCES ? want : max;
 	}
 }

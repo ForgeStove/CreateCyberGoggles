@@ -6,7 +6,7 @@ import com.mojang.logging.LogUtils;
 import com.simibubi.create.content.equipment.goggles.GoggleOverlayRenderer;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 import com.simibubi.create.infrastructure.config.CClient;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.CCGConfig.UI;
 import io.github.forgestove.create_cyber_goggles.api.ItemRenderable;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.TooltipTheme.Theme;
@@ -51,16 +51,16 @@ public class TooltipOverlay {
 		event.registerAbove(VanillaGuiLayers.HOTBAR, Mods.ccg.rl("tooltip_overlay"), TooltipOverlay::renderOverlay);
 	}
 	public static void renderOverlay(GuiGraphics gui, DeltaTracker deltaTracker) {
-		if (!CCG.config.ui.renderItemOverlay || !CCG.config.goggles.gameMode.enableGoggles) return;
+		if (!CCGClient.config.ui.renderItemOverlay || !CCGClient.config.goggles.gameMode.enableGoggles) return;
 		if (ClientUtil.shouldSuppressInfo()) return;
 		if (ClientUtil.mc.isPaused() || ClientUtil.isInGUI() || ClientUtil.mc.options.hideGui) {
 			hoverTicks = 0;
 			return;
 		}
-		if (!CCG.config.goggles.canRenderOnValueBox && ClientUtil.hasActivedValueBox()) return;
+		if (!CCGClient.config.goggles.canRenderOnValueBox && ClientUtil.hasActivedValueBox()) return;
 		ItemStack itemStack = toRenderItemStack();
 		if (itemStack.isEmpty()) {
-			if (CCG.config.goggles.enableFadeOut && hoverTicks > 0) {
+			if (CCGClient.config.goggles.enableFadeOut && hoverTicks > 0) {
 				hoverTicks = Math.max(0, hoverTicks - ClientUtil.getRealtimeDeltaTicks() * 2);
 				renderItemStack(gui, lastItemStack);
 			} else hoverTicks = 0;
@@ -84,7 +84,7 @@ public class TooltipOverlay {
 		if (itemStack.isEmpty()) return;
 		PoseStack pose = gui.pose();
 		pose.pushPose();
-		UI ui = CCG.config.ui;
+		UI ui = CCGClient.config.ui;
 		CClient cfg = AllConfigs.client();
 		Theme theme = getTheme();
 		Color back = theme.backColor();
@@ -131,7 +131,7 @@ public class TooltipOverlay {
 		pose.popPose();
 	}
 	public static @NonNull Theme getTheme() {
-		UI ui = CCG.config.ui;
+		UI ui = CCGClient.config.ui;
 		boolean useCCGCustom = ui.useCustomColor;
 		if (!useCCGCustom) {
 			if (ui.tooltipTheme == null) ui.tooltipTheme = TooltipTheme.Default;

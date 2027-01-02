@@ -4,7 +4,7 @@ import com.simibubi.create.content.equipment.goggles.GogglesItem;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueBox;
 import com.simibubi.create.foundation.blockEntity.behaviour.filtering.FilteringBehaviour;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.api.ItemRenderable;
 import net.createmod.catnip.outliner.Outline;
 import net.createmod.catnip.outliner.Outliner;
@@ -161,14 +161,14 @@ public class ClientUtil {
 		return false;
 	}
 	public static boolean shouldSuppressInfo() {
-		return CCG.config.goggles.onlyOnWithGoggles && !(mc.player != null && GogglesItem.isWearingGoggles(mc.player));
+		return CCGClient.config.goggles.onlyOnWithGoggles && !(mc.player != null && GogglesItem.isWearingGoggles(mc.player));
 	}
 	/** 检测本地玩家是否穿着全套纸板盔甲并且不在飞行状态 */
 	public static boolean testForStealth() {
 		if (mc.player == null) return false;
 		boolean allMatch = Stream.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET)
 			.allMatch(slot -> mc.player.getItemBySlot(slot).getItem() instanceof CardboardArmorItem);
-		return CCG.config.chainConveyor.cardBoardedYourself && !mc.player.getAbilities().flying && allMatch;
+		return CCGClient.config.chainConveyor.cardBoardedYourself && !mc.player.getAbilities().flying && allMatch;
 	}
 	/** @return 如果玩家主手或副手中有物品则返回{@code true}，否则返回{@code false} */
 	public static boolean hasItemInHand() {

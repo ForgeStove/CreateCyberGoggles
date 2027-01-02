@@ -2,7 +2,7 @@ package io.github.forgestove.create_cyber_goggles.compat.jade;
 import com.simibubi.create.content.equipment.goggles.GoggleOverlayRenderer;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 import com.simibubi.create.infrastructure.config.CClient;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.CCGConfig.UI;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.OverlayLayoutManager;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.TooltipOverlay;
@@ -52,7 +52,7 @@ public class JadeTooltipRenderer {
 		var height = Math.round(Math.max(contentHeight, iconHeight));
 		var guiWidth = gui.guiWidth();
 		var guiHeight = gui.guiHeight();
-		UI ui = CCG.config.ui;
+		UI ui = CCGClient.config.ui;
 		CClient cfg = AllConfigs.client();
 		var contentX = Mth.clamp(guiWidth / 2 + cfg.overlayOffsetX.get() + ui.overlayPos.x + 12, 0, Math.max(0, guiWidth - width));
 		var contentY = guiHeight / 2 + cfg.overlayOffsetY.get() + ui.overlayPos.y - 12;

@@ -1,7 +1,7 @@
 package io.github.forgestove.create_cyber_goggles.mixin.goggles.provider;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlockEntity;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.api.GoggleTooltip;
 import io.github.forgestove.create_cyber_goggles.foundation.util.Self;
 import net.minecraft.network.chat.Component;
@@ -22,7 +22,7 @@ public abstract class BlazeBurnerBlockEntityMixin implements IHaveGoggleInformat
 	}
 	@Inject(method = "tick", at = @At("HEAD"))
 	public void tick(CallbackInfo ci) {
-		if (!CCG.config.goggles.enhancedInfo) return;
+		if (!CCGClient.config.goggles.enhancedInfo) return;
 		BlazeBurnerBlockEntity thiz = thiz();
 		Level level = thiz.getLevel();
 		if (level == null || !level.isClientSide) return;

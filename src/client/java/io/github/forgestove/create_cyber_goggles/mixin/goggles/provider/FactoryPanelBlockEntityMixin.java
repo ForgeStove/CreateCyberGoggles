@@ -7,7 +7,7 @@ import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlockEntit
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelConnection;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelConnectionHandler;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelPosition;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.api.OutlineRenderable;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import io.github.forgestove.create_cyber_goggles.foundation.util.Self;
@@ -49,12 +49,12 @@ public abstract class FactoryPanelBlockEntityMixin implements OutlineRenderable,
 			FactoryPanelPosition panelPosition = targetedBy.from;
 			BlockPos pos = panelPosition.pos();
 			AABB box = FactoryPanelConnectionHandler.getBB(level.getBlockState(pos), panelPosition);
-			hashMap.put(box, CCG.config.outliner.inColor);
+			hashMap.put(box, CCGClient.config.outliner.inColor);
 		}
 		for (FactoryPanelPosition panelPosition : behaviour.targeting) {
 			BlockPos pos = panelPosition.pos();
 			AABB box = FactoryPanelConnectionHandler.getBB(level.getBlockState(pos), panelPosition);
-			int newColor = CCG.config.outliner.outColor;
+			int newColor = CCGClient.config.outliner.outColor;
 			hashMap.compute(box, (k, old) -> old == null ? newColor : ARGB32.average(old, newColor));
 		}
 		hashMap.object2IntEntrySet().forEach(entry -> {

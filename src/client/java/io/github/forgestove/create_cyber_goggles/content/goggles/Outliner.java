@@ -1,6 +1,6 @@
 package io.github.forgestove.create_cyber_goggles.content.goggles;
 import com.mojang.logging.LogUtils;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.api.OutlineRenderable;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
@@ -22,7 +22,7 @@ public class Outliner {
 		long delta = now - lastTickMillis;
 		lastTickMillis = now;
 		if (delta > 0 && delta < 1000) tickMillis = delta;
-		if (!CCG.config.outliner.renderAnalogBox) return;
+		if (!CCGClient.config.outliner.renderAnalogBox) return;
 		if (ClientUtil.shouldSuppressInfo()) return;
 		if (ClientUtil.mc.isPaused() || ClientUtil.isInGUI()) return;
 		BlockEntity be = ClientUtil.getBlockEntity();
@@ -42,7 +42,7 @@ public class Outliner {
 		return nextDelay <= 0;
 	}
 	public static int getColor(boolean pushing) {
-		return pushing ? CCG.config.outliner.outColor : CCG.config.outliner.inColor;
+		return pushing ? CCGClient.config.outliner.outColor : CCGClient.config.outliner.inColor;
 	}
 	public static double getOffsetScale(long millis, int i, int numberOfFlowBoxes) {
 		double phase = getFlowPhase(millis, i, numberOfFlowBoxes);

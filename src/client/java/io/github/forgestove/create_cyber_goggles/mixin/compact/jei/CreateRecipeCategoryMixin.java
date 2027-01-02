@@ -3,7 +3,7 @@ import com.simibubi.create.compat.jei.category.CreateRecipeCategory;
 import com.simibubi.create.content.processing.recipe.ProcessingOutput;
 import com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipe;
 import com.simibubi.create.foundation.gui.AllGuiTextures;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.foundation.lang.CCGCreateLang;
 import io.github.forgestove.create_cyber_goggles.foundation.lang.CCGLang;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
@@ -52,7 +52,7 @@ public abstract class CreateRecipeCategoryMixin<T extends Recipe<?>> implements 
 	) {
 		T t = holder.value();
 		if (!(t instanceof SequencedAssemblyRecipe recipe)) return;
-		if (!CCG.config.recipeViewer.showScrapContent || recipe.getOutputChance() == 1 || !SequencedAssemblyUtil.isOverJunkSlot(
+		if (!CCGClient.config.recipeViewer.showScrapContent || recipe.getOutputChance() == 1 || !SequencedAssemblyUtil.isOverJunkSlot(
 			mouseX,
 			mouseY
 		)) return;
@@ -98,7 +98,7 @@ public abstract class CreateRecipeCategoryMixin<T extends Recipe<?>> implements 
 	) {
 		T t = holder.value();
 		if (!(t instanceof SequencedAssemblyRecipe recipe)) return;
-		if (!CCG.config.recipeViewer.showScrapContent || recipe.getOutputChance() == 1) return;
+		if (!CCGClient.config.recipeViewer.showScrapContent || recipe.getOutputChance() == 1) return;
 		int junkCount = SequencedAssemblyUtil.getJunkCount(recipe);
 		if (junkCount <= 0) return;
 		long[] state = SequencedAssemblyUtil.getState(recipe);
@@ -118,7 +118,7 @@ public abstract class CreateRecipeCategoryMixin<T extends Recipe<?>> implements 
 	@Override
 	public void createRecipeExtras(@NonNull IRecipeExtrasBuilder builder, @NonNull RecipeHolder<T> holder, @NonNull IFocusGroup focuses) {
 		IRecipeCategory.super.createRecipeExtras(builder, holder, focuses);
-		if (!CCG.config.recipeViewer.showScrapContent) return;
+		if (!CCGClient.config.recipeViewer.showScrapContent) return;
 		T t = holder.value();
 		if (!(t instanceof SequencedAssemblyRecipe recipe)) return;
 		if (!SequencedAssemblyUtil.shouldEnable(recipe)) return;

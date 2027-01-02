@@ -1,5 +1,5 @@
 package io.github.forgestove.create_cyber_goggles.mixin.compact.jade;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.content.contraption.ContraptionHitResult;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import net.minecraft.client.gui.screens.Screen;
@@ -29,7 +29,7 @@ public abstract class DistanceProviderMixin {
 		IPluginConfig config,
 		CallbackInfo ci
 	) {
-		if (!CCG.config.contraption.jadeContraptionCoordinates) return;
+		if (!CCGClient.config.contraption.jadeContraptionCoordinates) return;
 		if (!(accessor.getHitResult() instanceof ContraptionHitResult hit)) return;
 		float partialTick = ClientUtil.mc.getTimer().getGameTimeDeltaPartialTick(true);
 		BlockPos worldPos = BlockPos.containing(hit.getEntity().toGlobalVector(Vec3.atCenterOf(hit.getLocalPos()), partialTick));

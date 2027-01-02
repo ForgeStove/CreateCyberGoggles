@@ -3,7 +3,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.simibubi.create.compat.jei.StockKeeperTransferHandler;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import mezz.jei.api.gui.ingredient.IRecipeSlotView;
 import mezz.jei.api.helpers.IStackHelper;
 import mezz.jei.common.transfer.RecipeTransferOperationsResult;
@@ -29,7 +29,7 @@ import java.util.Set;
 public abstract class StockKeeperTransferHandlerMixin {
 	@ModifyConstant(method = "transferRecipeOnClient", constant = @Constant(intValue = 9))
 	private int transferRecipeOnClient(int constant) {
-		return CCG.config.requests.allowLargeCrafting ? 81 : constant;
+		return CCGClient.config.requests.allowLargeCrafting ? 81 : constant;
 	}
 	@WrapOperation(
 		method = "transferRecipeOnClient", at = @At(
@@ -45,7 +45,7 @@ public abstract class StockKeeperTransferHandlerMixin {
 		Operation<RecipeTransferOperationsResult> original,
 		@Local(argsOnly = true) RecipeHolder<Recipe<?>> recipeHolder
 	) {
-		if (!CCG.config.recipeViewer.optimizeRecipeProcessing) return original.call(helper, availableItemStacks, required, crafting);
+		if (!CCGClient.config.recipeViewer.optimizeRecipeProcessing) return original.call(helper, availableItemStacks, required, crafting);
 		Set<Item> items = ccg$recipeItems(recipeHolder.value());
 		if (items.isEmpty()) return original.call(helper, availableItemStacks, required, crafting);
 		Map<Slot, ItemStack> filtered = new HashMap<>();

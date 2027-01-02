@@ -2,7 +2,7 @@ package io.github.forgestove.create_cyber_goggles.mixin.misc.chainConveyor;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.simibubi.create.content.kinetics.chainConveyor.ChainConveyorConnectionHandler;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.phys.Vec3;
@@ -15,7 +15,7 @@ public abstract class ChainConveyorConnectionHandlerMixin {
 		at = @At(value = "INVOKE", target = "Lnet/minecraft/core/BlockPos;closerThan(Lnet/minecraft/core/Vec3i;D)Z", ordinal = 1)
 	)
 	private static boolean wrapCloserThan(BlockPos instance, Vec3i vec3i, double distance, Operation<Boolean> original) {
-		return !CCG.config.chainConveyor.enhancedConnection && original.call(instance, vec3i, distance);
+		return !CCGClient.config.chainConveyor.enhancedConnection && original.call(instance, vec3i, distance);
 	}
 	@WrapOperation(
 		method = "validateAndConnect", at = @At(
@@ -24,6 +24,6 @@ public abstract class ChainConveyorConnectionHandlerMixin {
 	)
 	)
 	private static Vec3 wrapDiff(Vec3i vec3i, Operation<Vec3> original) {
-		return CCG.config.chainConveyor.enhancedConnection ? new Vec3(2, 0, 2) : original.call(vec3i);
+		return CCGClient.config.chainConveyor.enhancedConnection ? new Vec3(2, 0, 2) : original.call(vec3i);
 	}
 }

@@ -5,7 +5,7 @@ import com.simibubi.create.content.logistics.redstoneRequester.RedstoneRequester
 import com.simibubi.create.content.logistics.redstoneRequester.RedstoneRequesterScreen;
 import com.simibubi.create.foundation.gui.menu.GhostItemSubmitPacket;
 import com.simibubi.create.foundation.gui.widget.IconButton;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.content.factoryPanel.RequestAmountScreen;
 import io.github.forgestove.create_cyber_goggles.foundation.gui.GhostItemInteractions;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
@@ -126,7 +126,7 @@ public class RedstoneRequesterInteractions extends GhostItemInteractions {
 			screen,
 			stack,
 			amounts.get(index),
-			CCG.config.requests.removeRequestLimit ? Integer.MAX_VALUE : 256,
+			CCGClient.config.requests.removeRequestLimit ? Integer.MAX_VALUE : 256,
 			count -> amounts.set(index, count)
 		));
 		return true;

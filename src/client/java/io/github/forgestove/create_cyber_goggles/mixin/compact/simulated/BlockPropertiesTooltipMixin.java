@@ -2,7 +2,7 @@ package io.github.forgestove.create_cyber_goggles.mixin.compact.simulated;
 import com.llamalad7.mixinextras.sugar.Local;
 import dev.ryanhcode.sable.mixinterface.block_properties.BlockStateExtension;
 import dev.simulated_team.simulated.client.BlockPropertiesTooltip;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.foundation.lang.CCGLang;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -25,7 +25,7 @@ public abstract class BlockPropertiesTooltipMixin {
 		CallbackInfoReturnable<Component> cir,
 		@Local(name = "mass") double mass
 	) {
-		if (!CCG.config.aeronautics.alwaysShowMass) return;
+		if (!CCGClient.config.aeronautics.alwaysShowMass) return;
 		MutableComponent comp = CCGLang.translateDirect("tooltip.mass.medium");
 		if (showNumbers) comp.append(formatValue("simulated.unit.mass", mass).withStyle(ChatFormatting.DARK_GRAY));
 		cir.setReturnValue(comp);
@@ -42,7 +42,7 @@ public abstract class BlockPropertiesTooltipMixin {
 		CallbackInfoReturnable<Component> cir,
 		@Local(name = "friction") double friction
 	) {
-		if (!CCG.config.aeronautics.alwaysShowFriction) return;
+		if (!CCGClient.config.aeronautics.alwaysShowFriction) return;
 		MutableComponent comp = CCGLang.translateDirect("tooltip.friction.medium");
 		if (showNumbers) comp.append(formatValue("simulated.unit.friction", friction).withStyle(ChatFormatting.DARK_GRAY));
 		cir.setReturnValue(comp);

@@ -1,5 +1,5 @@
 package io.github.forgestove.create_cyber_goggles.mixin.compact.jade;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.content.contraption.ContraptionSelection;
 import io.github.forgestove.create_cyber_goggles.foundation.events.CCGKey;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
@@ -16,7 +16,7 @@ import snownee.jade.overlay.RayTracing;
 public abstract class RayTracingMixin {
 	@Inject(method = "rayTrace", at = @At("RETURN"), cancellable = true)
 	private void pickContraption(Entity entity, double blockReach, double entityReach, CallbackInfoReturnable<HitResult> cir) {
-		if (!CCG.config.contraption.selectContraptionBlock) return;
+		if (!CCGClient.config.contraption.selectContraptionBlock) return;
 		if (CCGKey.clickPenetrate.isDown()) return;
 		float partialTick = ClientUtil.mc.getTimer().getGameTimeDeltaPartialTick(true);
 		HitResult result = ContraptionSelection.pick(entity, blockReach, partialTick, cir.getReturnValue());

@@ -9,7 +9,7 @@ import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.filtering.FilteringBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.filtering.FilteringRenderer;
 import com.simibubi.create.foundation.virtualWorld.VirtualRenderWorld;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import net.createmod.catnip.animation.AnimationTickHolder;
 import net.createmod.catnip.render.SuperByteBuffer;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -62,7 +62,7 @@ public class ContraptionSupplements {
 		ContraptionMatrices matrices,
 		MultiBufferSource buffers
 	) {
-		if (!CCG.config.contraption.fixContraptionRender) return;
+		if (!CCGClient.config.contraption.fixContraptionRender) return;
 		float partialTicks = AnimationTickHolder.getPartialTicks();
 		var ms = new PoseStack();
 		ms.last().pose().mul(matrices.getViewProjection().last().pose());

@@ -1,6 +1,6 @@
 package io.github.forgestove.create_cyber_goggles.content.schematic;
 import com.mojang.blaze3d.platform.Window;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -32,15 +32,15 @@ public class SchematicTablePreviewController {
 		return area;
 	}
 	public void updateArea(int guiLeft, int guiTop, int backgroundWidth, List<Rect2i> extraAreas) {
-		if (!CCG.config.schematic.preview.previewEnabled) {
+		if (!CCGClient.config.schematic.preview.previewEnabled) {
 			area = null;
 			return;
 		}
 		Window window = ClientUtil.mc.getWindow();
 		int screenWidth = window.getGuiScaledWidth();
 		int screenHeight = window.getGuiScaledHeight();
-		int panelWidth = Math.clamp(screenWidth - SCREEN_MARGIN * 2, 1, CCG.config.schematic.preview.sidePanelWidth);
-		int panelHeight = Math.clamp(screenHeight - SCREEN_MARGIN * 2, 1, CCG.config.schematic.preview.maxHeight);
+		int panelWidth = Math.clamp(screenWidth - SCREEN_MARGIN * 2, 1, CCGClient.config.schematic.preview.sidePanelWidth);
+		int panelHeight = Math.clamp(screenHeight - SCREEN_MARGIN * 2, 1, CCGClient.config.schematic.preview.maxHeight);
 		int minPanelHeight = Math.min(MIN_PANEL_SIZE, panelHeight);
 		int occupiedLeft = guiLeft;
 		int occupiedTop = guiTop;

@@ -21,6 +21,7 @@ import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.FastColor.ARGB32;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -110,10 +111,10 @@ public class SchematicImageRenderer {
 		}
 	}
 	private static float[] unpackArgb(int argb) {
-		float a = (argb >> 24 & 0xFF) / 255F;
-		float r = (argb >> 16 & 0xFF) / 255F;
-		float g = (argb >> 8 & 0xFF) / 255F;
-		float b = (argb & 0xFF) / 255F;
+		float a = ARGB32.alpha(argb) / 255F;
+		float r = ARGB32.red(argb) / 255F;
+		float g = ARGB32.green(argb) / 255F;
+		float b = ARGB32.blue(argb) / 255F;
 		return new float[]{r, g, b, a};
 	}
 	public @NonNull NativeImage render(SchematicRenderSettings settings) {

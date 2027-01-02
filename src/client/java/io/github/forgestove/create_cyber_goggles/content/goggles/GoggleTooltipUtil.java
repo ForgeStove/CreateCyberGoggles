@@ -47,7 +47,7 @@ import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.fluid.SmartFluidTankBehaviour;
 import com.simibubi.create.foundation.item.TooltipHelper;
 import com.simibubi.create.infrastructure.config.AllConfigs;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.compat.jei.JeiTitles;
 import io.github.forgestove.create_cyber_goggles.compat.simulated.ExtraKineticsHelper;
 import io.github.forgestove.create_cyber_goggles.content.goggles.FanProcessingTracker.ProcessingInfo;
@@ -105,7 +105,7 @@ public class GoggleTooltipUtil {
 		KineticBlockEntity shown = extra == null ? be : extra;
 		float speed = shown.getTheoreticalSpeed();
 		if (extra == null && face != null && isShaftFace(be, face)) speed *= RotationPropagatorAccessor.callGetAxisModifier(be, face);
-		if (CCG.config.goggles.hideStaticKineticInfo && speed == 0) return false;
+		if (CCGClient.config.goggles.hideStaticKineticInfo && speed == 0) return false;
 		if (extra instanceof GeneratingKineticBlockEntity generating) generatingKinetic(tooltip, generating);
 		var accessor = (KineticBlockEntityAccessor) shown;
 		float stress = accessor.getStress();
@@ -186,7 +186,7 @@ public class GoggleTooltipUtil {
 		return airCurrent(tooltip, data.ccg$getPushing(), data.ccg$getRange() / 2F);
 	}
 	private static boolean airCurrent(List<Component> tooltip, boolean pushing, float range) {
-		if (!CCG.config.goggles.enhancedInfo || range == 0) return false;
+		if (!CCGClient.config.goggles.enhancedInfo || range == 0) return false;
 		CCGLang.of().translate("tooltip.windState").forGoggles(tooltip);
 		CCGLang.of()
 			.number(range)
@@ -197,7 +197,7 @@ public class GoggleTooltipUtil {
 		return true;
 	}
 	public static boolean burner(List<Component> tooltip, BlazeBurnerBlockEntity be) {
-		if (!CCG.config.goggles.enhancedInfo) return false;
+		if (!CCGClient.config.goggles.enhancedInfo) return false;
 		int remainingBurnTime = be.getRemainingBurnTime();
 		boolean isCreative = be.isCreative();
 		FuelType activeFuel = be.getActiveFuel();
@@ -217,7 +217,7 @@ public class GoggleTooltipUtil {
 		return true;
 	}
 	public static boolean cannon(List<Component> tooltip, @NonNull SchematicannonBlockEntity be) {
-		if (!CCG.config.goggles.enhancedInfo) return false;
+		if (!CCGClient.config.goggles.enhancedInfo) return false;
 		CCGLang.of().translate("tooltip.cannonState").forGoggles(tooltip);
 		CCGCreateLang.translate("schematicannon.status." + be.statusMsg).style(ChatFormatting.GOLD).forGoggles(tooltip);
 		if (be.missingItem != null) CCGLang.of().itemEntry(be.missingItem).forGoggles(tooltip);
@@ -256,7 +256,7 @@ public class GoggleTooltipUtil {
 		return true;
 	}
 	public static boolean backtank(List<Component> tooltip, BacktankBlockEntity be) {
-		if (!CCG.config.goggles.enhancedInfo) return false;
+		if (!CCGClient.config.goggles.enhancedInfo) return false;
 		var data = (BacktankTooltipData) be;
 		int capacityEnchantLevel = data.ccg$getCapacityEnchantLevel();
 		int leftTick = data.ccg$getLeftTick();
@@ -275,7 +275,7 @@ public class GoggleTooltipUtil {
 		return true;
 	}
 	public static boolean belt(List<Component> tooltip, BeltBlockEntity be) {
-		if (!CCG.config.goggles.enhancedInfo) return false;
+		if (!CCGClient.config.goggles.enhancedInfo) return false;
 		CCGLang.of().translate("tooltip.isController", ChatFormatting.GRAY).is(be.isController()).forGoggles(tooltip);
 		BeltBlockEntity controllerBE = be.getControllerBE();
 		if (controllerBE == null) return true;
@@ -328,7 +328,7 @@ public class GoggleTooltipUtil {
 		}
 	}
 	public static boolean pulse(List<Component> tooltip, BrassDiodeBlockEntity be) {
-		if (!CCG.config.goggles.enhancedInfo) return false;
+		if (!CCGClient.config.goggles.enhancedInfo) return false;
 		var data = (PulseTooltipData) be;
 		int state = data.ccg$getState();
 		int maxState = data.ccg$getMaxState();
@@ -351,7 +351,7 @@ public class GoggleTooltipUtil {
 		return stacks;
 	}
 	public static boolean depot(List<Component> tooltip, DepotBlockEntity be) {
-		if (!CCG.config.tooltip.depot) return false;
+		if (!CCGClient.config.tooltip.depot) return false;
 		List<ItemStack> stacks = depotContents(be);
 		if (stacks.size() <= 1) return false;
 		CCGLang.of().translate("tooltip.content").forGoggles(tooltip);
@@ -359,7 +359,7 @@ public class GoggleTooltipUtil {
 		return true;
 	}
 	public static boolean redstoneRequester(List<Component> tooltip, RedstoneRequesterBlockEntity be) {
-		if (!CCG.config.tooltip.redstoneRequester) return false;
+		if (!CCGClient.config.tooltip.redstoneRequester) return false;
 		List<BigItemStack> bigStacks = be.encodedRequest.stacks();
 		if (bigStacks.isEmpty()) return false;
 		var stacks = new ArrayList<ItemStack>();
@@ -369,7 +369,7 @@ public class GoggleTooltipUtil {
 		return true;
 	}
 	public static boolean packager(List<Component> tooltip, PackagerBlockEntity be) {
-		if (!CCG.config.tooltip.packager) return false;
+		if (!CCGClient.config.tooltip.packager) return false;
 		if (be instanceof RepackagerBlockEntity) return false;
 		if (be.getBlockState().getOptionalValue(PackagerBlock.LINKED).orElse(false)) return false;
 		String address = scanSignAddress(be);
@@ -563,7 +563,7 @@ public class GoggleTooltipUtil {
 		return true;
 	}
 	public static boolean crushingController(List<Component> tooltip, CrushingWheelControllerBlockEntity be, boolean isPlayerSneaking) {
-		if (!CCG.config.tooltip.crushingController) return false;
+		if (!CCGClient.config.tooltip.crushingController) return false;
 		if (!be.hasEntity() && be.inventory.getStackInSlot(0).isEmpty()) {
 			List<ItemStack> outputs = collectOutputs(be.inventory);
 			if (outputs.size() <= 1) return false;
@@ -619,7 +619,7 @@ public class GoggleTooltipUtil {
 		return true;
 	}
 	public static boolean millstone(List<Component> tooltip, MillstoneBlockEntity be, boolean isPlayerSneaking) {
-		if (!CCG.config.tooltip.millstone) return false;
+		if (!CCGClient.config.tooltip.millstone) return false;
 		if (be.inputInv.getStackInSlot(0).isEmpty()) {
 			List<ItemStack> outputs = collectItems(be.outputInv);
 			if (outputs.size() <= 1) return false;
@@ -671,7 +671,7 @@ public class GoggleTooltipUtil {
 		return true;
 	}
 	public static boolean fluidTransport(List<Component> tooltip, SmartBlockEntity be) {
-		if (!CCG.config.goggles.fluidTransport) return false;
+		if (!CCGClient.config.goggles.fluidTransport) return false;
 		FluidTransportBehaviour behaviour = be.getBehaviour(FluidTransportBehaviour.TYPE);
 		if (behaviour == null) return false;
 		BlockState state = be.getBlockState();
@@ -702,7 +702,7 @@ public class GoggleTooltipUtil {
 		return added;
 	}
 	public static boolean fluidTank(List<Component> tooltip, FluidTankBlockEntity be) {
-		if (!CCG.config.goggles.fluidTankThroughput) return false;
+		if (!CCGClient.config.goggles.fluidTankThroughput) return false;
 		FluidTankBlockEntity controller = be.getControllerBE();
 		if (controller == null) return false;
 		int[] rate = FluidFlowSimulator.tankThroughput(Objects.requireNonNull(controller.getLevel()), controller);

@@ -11,7 +11,7 @@ import com.simibubi.create.content.logistics.stockTicker.StockKeeperRequestMenu;
 import com.simibubi.create.content.logistics.stockTicker.StockKeeperRequestScreen;
 import com.simibubi.create.content.logistics.stockTicker.StockTickerBlockEntity;
 import com.simibubi.create.foundation.gui.menu.AbstractSimiContainerScreen;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.content.factoryPanel.MultiplyScreen;
 import io.github.forgestove.create_cyber_goggles.content.factoryPanel.RequestAmountScreen;
 import io.github.forgestove.create_cyber_goggles.foundation.events.CCGKey;
@@ -63,7 +63,7 @@ public abstract class StockKeeperRequestScreenMixin extends AbstractSimiContaine
 		int transfer,
 		Operation<Void> original
 	) {
-		if (!CCG.config.requests.quickRequestActions) {
+		if (!CCGClient.config.requests.quickRequestActions) {
 			original.call(thiz, cbis, transfer);
 			return;
 		}
@@ -72,7 +72,7 @@ public abstract class StockKeeperRequestScreenMixin extends AbstractSimiContaine
 	}
 	@Inject(method = "init", at = @At("TAIL"))
 	private void addMultiplier(CallbackInfo ci) {
-		if (!CCG.config.requests.multiplyAllValues) return;
+		if (!CCGClient.config.requests.multiplyAllValues) return;
 		addRenderableWidget(MultiplyScreen.createButton(getGuiLeft() + 179, getGuiTop() + windowHeight - 21, this::ccg$multiplyAll));
 	}
 	@Unique
@@ -96,17 +96,17 @@ public abstract class StockKeeperRequestScreenMixin extends AbstractSimiContaine
 		at = @At(value = "INVOKE", target = "Lcom/simibubi/create/content/logistics/stockTicker/StockKeeperRequestScreen;hasShiftDown()Z")
 	)
 	private boolean modifyMaxScroll(Operation<Boolean> original) {
-		if (!CCG.config.requests.quickRequestActions) return original.call();
+		if (!CCGClient.config.requests.quickRequestActions) return original.call();
 		return hasControlDown() || original.call() || hasAltDown();
 	}
 	@ModifyVariable(method = "mouseScrolled", at = @At("STORE"), name = "transfer")
 	private int modifyScrollAmount(int transfer, @Local(name = "scrollY") double scrollY) {
-		if (!CCG.config.requests.quickRequestActions) return transfer;
+		if (!CCGClient.config.requests.quickRequestActions) return transfer;
 		return Mth.ceil(Math.abs(scrollY)) * ClientUtil.getModifiedScrollAmount();
 	}
 	@WrapOperation(method = "mouseScrolled", at = @At(value = "INVOKE", target = "Ljava/lang/Math;min(II)I"))
 	private int adjustFromOne(int transfer, int stockAvailable, Operation<Integer> original, @Local(name = "current") int current) {
-		if (!CCG.config.requests.quickRequestActions) return original.call(transfer, stockAvailable);
+		if (!CCGClient.config.requests.quickRequestActions) return original.call(transfer, stockAvailable);
 		if (current == 1 && transfer > 1) transfer--;
 		return original.call(transfer, stockAvailable);
 	}

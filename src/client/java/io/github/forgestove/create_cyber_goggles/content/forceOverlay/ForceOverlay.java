@@ -7,7 +7,7 @@ import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.sublevel.ClientSubLevel;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import dev.simulated_team.simulated.network.packets.contraption_diagram.RequestDiagramDataPacket;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.CCGConfig.Aeronautics;
 import io.github.forgestove.create_cyber_goggles.content.forceOverlay.ForceClusterer.Cluster;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
@@ -40,7 +40,7 @@ public class ForceOverlay {
 		localTick++;
 		LocalPlayer player = ClientUtil.mc.player;
 		ClientLevel level = ClientUtil.mc.level;
-		Aeronautics.ForceOverlay forceOverlay = CCG.config.aeronautics.forceOverlay;
+		Aeronautics.ForceOverlay forceOverlay = CCGClient.config.aeronautics.forceOverlay;
 		if (player == null || level == null || !forceOverlay.enableForceOverlay || ClientUtil.shouldSuppressInfo()) {
 			clear();
 			return;
@@ -89,7 +89,7 @@ public class ForceOverlay {
 	}
 	@Nullable
 	private static UUID raycastTargetSubLevel(LocalPlayer player) {
-		int chunks = CCG.config.aeronautics.forceOverlay.targetingChunks;
+		int chunks = CCGClient.config.aeronautics.forceOverlay.targetingChunks;
 		double maxDist = chunks * 16.0;
 		HitResult hit = player.pick(maxDist, 1.0F, false);
 		if (hit.getType() != Type.BLOCK) return null;
@@ -100,8 +100,8 @@ public class ForceOverlay {
 	private static Map<ResourceLocation, List<Cluster>> clusterAll(
 		Map<ForceGroup, List<PointForce>> rawForces
 	) {
-		double angleThreshold = CCG.config.aeronautics.forceOverlay.clusterAngleRadians;
-		int maxClusters = CCG.config.aeronautics.forceOverlay.maxClustersPerGroup;
+		double angleThreshold = CCGClient.config.aeronautics.forceOverlay.clusterAngleRadians;
+		int maxClusters = CCGClient.config.aeronautics.forceOverlay.maxClustersPerGroup;
 		Map<ResourceLocation, List<Cluster>> next = new Object2ObjectOpenHashMap<>();
 		for (Entry<ForceGroup, List<PointForce>> e : rawForces.entrySet()) {
 			ResourceLocation key = ForceGroups.REGISTRY.getKey(e.getKey());
@@ -144,7 +144,7 @@ public class ForceOverlay {
 		lastInterpolationNanos = now;
 		if (dt <= 0) return;
 		if (dt > 0.1) dt = 0.1;
-		double factor = Math.clamp(CCG.config.aeronautics.forceOverlay.smoothingFactor, 0.0, 1.0);
+		double factor = Math.clamp(CCGClient.config.aeronautics.forceOverlay.smoothingFactor, 0.0, 1.0);
 		if (factor <= 0) return;
 		double alpha = factor >= 1 ? 1 : 1 - Math.pow(1 - factor, dt * 20.0);
 		smoothedClusters = blendAll(smoothedClusters, targetClusters, alpha);

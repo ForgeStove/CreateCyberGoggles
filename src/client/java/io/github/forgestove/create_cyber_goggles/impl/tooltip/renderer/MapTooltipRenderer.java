@@ -1,7 +1,7 @@
 package io.github.forgestove.create_cyber_goggles.impl.tooltip.renderer;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.PoseStack;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.api.AutoTooltipRenderer;
 import io.github.forgestove.create_cyber_goggles.api.TooltipRenderer;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
@@ -35,7 +35,7 @@ public class MapTooltipRenderer implements TooltipRenderer {
 	private DynamicTexture previewTexture;
 	@Override
 	public boolean supports(ItemStack stack) {
-		return CCG.config.tooltip.map && stack.is(Items.FILLED_MAP);
+		return CCGClient.config.tooltip.map && stack.is(Items.FILLED_MAP);
 	}
 	@Override
 	public boolean canRender(ItemStack stack) {

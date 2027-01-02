@@ -2,7 +2,7 @@ package io.github.forgestove.create_cyber_goggles.mixin.goggles.provider;
 import com.simibubi.create.content.logistics.depot.DepotBehaviour;
 import com.simibubi.create.content.logistics.depot.EjectorBlockEntity;
 import com.simibubi.create.content.logistics.depot.EntityLauncher;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.api.ItemRenderable;
 import io.github.forgestove.create_cyber_goggles.api.OutlineRenderable;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
@@ -30,7 +30,7 @@ public abstract class EjectorBlockEntityMixin implements ItemRenderable, Outline
 		BlockPos targetPos = ebe.getTargetPosition();
 		BlockPos blockPos = ebe.getBlockPos();
 		ClientUtil.outliner.showAABB("EjectorTargetBox" + this, ClientUtil.getBounds(targetPos)).lineWidth(1 / 16F)
-			.colored(CCG.config.outliner.outColor);
+			.colored(CCGClient.config.outliner.outColor);
 		int color = cannotLaunch() ? 0xFFFF7171 : 0xFF9EDE73;
 		ClientUtil.outliner.showAABB("EjectorFromBox" + this, new AABB(0, 0, 0, 1, 0, 1).move(blockPos)).lineWidth(1 / 16F).colored(color);
 		int xDiff = targetPos.getX() - blockPos.getX();

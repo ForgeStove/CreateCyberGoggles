@@ -1,5 +1,5 @@
 package io.github.forgestove.create_cyber_goggles.compat.enchantmentIndustry;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.api.GoggleTooltip;
 import io.github.forgestove.create_cyber_goggles.foundation.lang.CCGLang;
 import io.github.forgestove.create_cyber_goggles.foundation.util.Mods;
@@ -33,7 +33,7 @@ public class CEIGoggleEntries {
 		return leftTime(tooltip, ((ProcessingTimeTooltipData) be).ccg$getProcessingTime());
 	}
 	private static boolean leftTime(List<Component> tooltip, int processingTime) {
-		if (!CCG.config.goggles.enhancedInfo || processingTime <= 0) return false;
+		if (!CCGClient.config.goggles.enhancedInfo || processingTime <= 0) return false;
 		CCGLang.of()
 			.translate("tooltip.leftTime", ChatFormatting.GRAY)
 			.number(processingTime / 20, ChatFormatting.GOLD)

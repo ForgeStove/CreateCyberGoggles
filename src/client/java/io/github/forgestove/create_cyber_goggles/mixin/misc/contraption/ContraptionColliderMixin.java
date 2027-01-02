@@ -1,7 +1,7 @@
 package io.github.forgestove.create_cyber_goggles.mixin.misc.contraption;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.simibubi.create.content.contraptions.ContraptionCollider;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import net.createmod.catnip.platform.services.NetworkHelper;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import org.spongepowered.asm.mixin.Mixin;
@@ -15,6 +15,6 @@ public abstract class ContraptionColliderMixin {
 	)
 	)
 	private static boolean handleDamageFromTrain(NetworkHelper instance, CustomPacketPayload customPacketPayload) {
-		return !CCG.config.misc.removeTrainDamage;
+		return !CCGClient.config.misc.removeTrainDamage;
 	}
 }

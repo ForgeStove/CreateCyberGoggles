@@ -4,7 +4,7 @@ import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import dev.simulated_team.simulated.content.blocks.spring.SpringBlock;
 import dev.simulated_team.simulated.content.blocks.spring.SpringBlockEntity;
 import dev.simulated_team.simulated.content.items.spring.SpringItemHandler;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.foundation.lang.CCGLang;
 import io.github.forgestove.create_cyber_goggles.foundation.util.Self;
 import net.minecraft.ChatFormatting;
@@ -25,7 +25,7 @@ public abstract class SpringBlockEntityMixin extends SmartBlockEntity implements
 	}
 	@Override
 	public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
-		if (!CCG.config.goggles.enhancedInfo) return false;
+		if (!CCGClient.config.goggles.enhancedInfo) return false;
 		CCGLang.of().translate("tooltip.spring").forGoggles(tooltip);
 		MutableComponent size = switch (getBlockState().getValue(SpringBlock.SIZE).getSerializedName()) {
 			case "small" -> CCGLang.translateDirect("tooltip.size.small");

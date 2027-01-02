@@ -1,7 +1,7 @@
 package io.github.forgestove.create_cyber_goggles.mixin.goggles.provider;
 import com.simibubi.create.AllPartialModels;
 import com.simibubi.create.content.kinetics.deployer.DeployerBlockEntity;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.api.ItemRenderable;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.data.DeployerTooltipData;
 import io.github.forgestove.create_cyber_goggles.foundation.util.Self;
@@ -13,7 +13,7 @@ public abstract class DeployerBlockEntityMixin implements ItemRenderable, Deploy
 	@Shadow protected ItemStack heldItem;
 	@Override
 	public ItemStack ccg$getItemStack() {
-		if (!CCG.config.tooltip.deployer) return null;
+		if (!CCGClient.config.tooltip.deployer) return null;
 		return heldItem;
 	}
 	@Override

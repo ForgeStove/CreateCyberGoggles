@@ -6,7 +6,7 @@ import com.simibubi.create.content.kinetics.belt.transport.BeltInventory;
 import com.simibubi.create.content.kinetics.belt.transport.TransportedItemStack;
 import io.github.forgestove.create_cyber_goggles.api.GoggleTooltip;
 import io.github.forgestove.create_cyber_goggles.api.ItemRenderable;
-import io.github.forgestove.create_cyber_goggles.content.factoryPanel.BeltThroughput;
+import io.github.forgestove.create_cyber_goggles.content.goggles.BeltThroughput;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.data.BeltTooltipData;
 import io.github.forgestove.create_cyber_goggles.foundation.util.Self;
 import net.minecraft.core.BlockPos;

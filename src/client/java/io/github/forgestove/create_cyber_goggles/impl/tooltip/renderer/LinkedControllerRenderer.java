@@ -1,7 +1,7 @@
 package io.github.forgestove.create_cyber_goggles.impl.tooltip.renderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.content.redstone.link.controller.LinkedControllerItem;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.api.AutoTooltipRenderer;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import io.github.forgestove.create_cyber_goggles.foundation.util.Mods;
@@ -35,7 +35,7 @@ public class LinkedControllerRenderer extends AbstractItemGridRenderer {
 	};
 	@Override
 	public boolean supports(ItemStack stack) {
-		return CCG.config.tooltip.linkedController && stack.getItem() instanceof LinkedControllerItem;
+		return CCGClient.config.tooltip.linkedController && stack.getItem() instanceof LinkedControllerItem;
 	}
 	@Override
 	public int width(ItemStack stack) {

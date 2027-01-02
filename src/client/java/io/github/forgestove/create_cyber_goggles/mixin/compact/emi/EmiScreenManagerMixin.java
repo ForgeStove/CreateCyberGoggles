@@ -7,7 +7,7 @@ import dev.emi.emi.api.recipe.handler.EmiCraftContext.Type;
 import dev.emi.emi.api.stack.EmiStackInteraction;
 import dev.emi.emi.registry.EmiRecipeFiller;
 import dev.emi.emi.screen.EmiScreenManager;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import org.spongepowered.asm.mixin.Mixin;
@@ -20,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class EmiScreenManagerMixin {
 	@Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
 	private static void ccg$altFillRedstoneRequester(double mouseX, double mouseY, int button, CallbackInfoReturnable<Boolean> cir) {
-		if (!CCG.config.recipeViewer.redstoneRequesterJEIRequest || button != 0 || !Screen.hasAltDown()) return;
+		if (!CCGClient.config.recipeViewer.redstoneRequesterJEIRequest || button != 0 || !Screen.hasAltDown()) return;
 		AbstractContainerScreen<?> base = EmiApi.getHandledScreen();
 		if (!(base instanceof RedstoneRequesterScreen screen)) return;
 		EmiStackInteraction hovered = EmiScreenManager.getHoveredStack((int) mouseX, (int) mouseY, false);

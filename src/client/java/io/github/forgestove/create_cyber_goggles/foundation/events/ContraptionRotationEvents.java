@@ -1,5 +1,5 @@
 package io.github.forgestove.create_cyber_goggles.foundation.events;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ContraptionRotationTracker;
 import net.minecraft.util.Mth;
@@ -9,7 +9,7 @@ public class ContraptionRotationEvents {
 		var player = ClientUtil.mc.player;
 		if (player == null) return;
 		ContraptionRotationTracker.refreshPose(player);
-		if (!CCG.config.contraption.followContraptionRotation) {
+		if (!CCGClient.config.contraption.followContraptionRotation) {
 			ContraptionRotationTracker.reset();
 			return;
 		}

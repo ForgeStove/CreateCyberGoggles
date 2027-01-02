@@ -1,5 +1,5 @@
 package io.github.forgestove.create_cyber_goggles.content.schematic;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import net.createmod.catnip.theme.Color;
 public class SchematicRenderSettings {
 	public static final Color DEFAULT_BG_COLOR = Color.TRANSPARENT_BLACK;
@@ -48,9 +48,9 @@ public class SchematicRenderSettings {
 		private Orientation orientation;
 		private int antialiasingFactor;
 		public Builder() {
-			imageWidth = CCG.config.schematic.image.defaultWidth;
+			imageWidth = CCGClient.config.schematic.image.defaultWidth;
 			orientation = Orientation.ISOMETRIC_RIGHT;
-			antialiasingFactor = CCG.config.schematic.image.defaultAntialiasing;
+			antialiasingFactor = CCGClient.config.schematic.image.defaultAntialiasing;
 			backgroundColor = DEFAULT_BG_COLOR;
 		}
 		public Builder imageWidth(int width) {

@@ -10,7 +10,7 @@ import dev.ryanhcode.sable.companion.math.BoundingBox3dc;
 import dev.ryanhcode.sable.companion.math.Pose3dc;
 import dev.ryanhcode.sable.sublevel.ClientSubLevel;
 import dev.ryanhcode.sable.sublevel.SubLevel;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.CCGConfig.Aeronautics;
 import io.github.forgestove.create_cyber_goggles.content.forceOverlay.ForceClusterer.Cluster;
 import io.github.forgestove.create_cyber_goggles.foundation.gui.CCGRenderTypes;
@@ -28,6 +28,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FastColor.ARGB32;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage;
@@ -71,7 +72,7 @@ public class ForceOverlayRenderer {
 	private static List<Label> labelCache = List.of();
 	public static void render(RenderLevelStageEvent event) {
 		if (event.getStage() != Stage.AFTER_LEVEL) return;
-		if (!CCG.config.aeronautics.forceOverlay.enableForceOverlay) return;
+		if (!CCGClient.config.aeronautics.forceOverlay.enableForceOverlay) return;
 		if (ClientUtil.shouldSuppressInfo() || ClientUtil.isInGUI()) return;
 		LocalPlayer player = ClientUtil.mc.player;
 		ClientLevel level = ClientUtil.mc.level;
@@ -100,20 +101,11 @@ public class ForceOverlayRenderer {
 			poseStack.mulPose(new Quaternionf(renderPose.orientation()));
 			double scale = overlayPixelScale(renderPos, camPos);
 			boolean hasData = ForceOverlay.hasData();
-			if (CCG.config.aeronautics.forceOverlay.showCenterOfMass) {
+			if (CCGClient.config.aeronautics.forceOverlay.showCenterOfMass) {
 				RenderType fillType = CCGRenderTypes.OVERLAY_FILL;
 				VertexConsumer consumer = bufferSource.getBuffer(fillType);
-				float r, g, b;
-				if (hasData) {
-					r = 0.75F;
-					g = 0.75F;
-					b = 0.75F;
-				} else {
-					r = 1.0F;
-					g = 1.0F;
-					b = 1.0F;
-				}
-				quadCube(poseStack, consumer, COM_HALF * scale, r, g, b);
+				int color = hasData ? ARGB32.colorFromFloat(1F, 0.75F, 0.75F, 0.75F) : 0xFFFFFFFF;
+				quadCube(poseStack, consumer, COM_HALF * scale, color);
 				bufferSource.endBatch(fillType);
 			}
 			if (hasData) {
@@ -126,7 +118,7 @@ public class ForceOverlayRenderer {
 		}
 	}
 	private static double overlayPixelScale(Vector3dc renderPos, Vec3 camPos) {
-		double minPx = CCG.config.aeronautics.forceOverlay.minOverlayPixelSize;
+		double minPx = CCGClient.config.aeronautics.forceOverlay.minOverlayPixelSize;
 		if (minPx <= 0) return 1.0;
 		int viewportHeight = ClientUtil.mc.getWindow().getHeight();
 		if (viewportHeight <= 0) return 1.0;
@@ -141,16 +133,16 @@ public class ForceOverlayRenderer {
 		var nominalEdge = 0.16;
 		return Math.max(1.0, minWorldEdge / nominalEdge);
 	}
-	private static void quadCube(PoseStack poseStack, VertexConsumer consumer, double half, float r, float g, float b) {
+	private static void quadCube(PoseStack poseStack, VertexConsumer consumer, double half, int color) {
 		Pose pose = poseStack.last();
 		var n = (float) -half;
 		var p = (float) half;
-		quad(pose, consumer, n, n, n, n, p, n, p, p, n, p, n, n, r, g, b);
-		quad(pose, consumer, p, n, p, p, p, p, p, p, n, p, n, n, r, g, b);
-		quad(pose, consumer, n, n, p, p, n, p, p, n, n, n, n, n, r, g, b);
-		quad(pose, consumer, n, p, n, p, p, n, p, p, p, n, p, p, r, g, b);
-		quad(pose, consumer, p, n, n, p, p, n, n, p, n, n, n, n, r, g, b);
-		quad(pose, consumer, n, n, p, n, p, p, p, p, p, p, n, p, r, g, b);
+		quad(pose, consumer, n, n, n, n, p, n, p, p, n, p, n, n, color);
+		quad(pose, consumer, p, n, p, p, p, p, p, p, n, p, n, n, color);
+		quad(pose, consumer, n, n, p, p, n, p, p, n, n, n, n, n, color);
+		quad(pose, consumer, n, p, n, p, p, n, p, p, p, n, p, p, color);
+		quad(pose, consumer, p, n, n, p, p, n, n, p, n, n, n, n, color);
+		quad(pose, consumer, n, n, p, n, p, p, p, p, p, p, n, p, color);
 	}
 	private static void renderForces(
 		PoseStack poseStack,
@@ -159,7 +151,7 @@ public class ForceOverlayRenderer {
 		ClientSubLevel clientSubLevel,
 		double scale
 	) {
-		Aeronautics.ForceOverlay config = CCG.config.aeronautics.forceOverlay;
+		Aeronautics.ForceOverlay config = CCGClient.config.aeronautics.forceOverlay;
 		double gravityFraction = config.gravityArrowFraction;
 		double saturation = config.arrowSaturation;
 		double minLen = config.minArrowLength;
@@ -183,10 +175,7 @@ public class ForceOverlayRenderer {
 			if (!shouldShowForceGroup(key)) return;
 			ForceGroup group = ForceGroups.REGISTRY.get(key);
 			if (group == null) return;
-			int color = group.color();
-			float r = (float) (color >> 16 & 0xFF) / 255.0F;
-			float g = (float) (color >> 8 & 0xFF) / 255.0F;
-			float b = (float) (color & 0xFF) / 255.0F;
+			int color = ARGB32.opaque(group.color());
 			for (Cluster cluster : value) {
 				ArrowDraw arrow = buildArrow(
 					cluster.pos(),
@@ -196,9 +185,7 @@ public class ForceOverlayRenderer {
 					gravityArrowLen,
 					saturation,
 					minLen,
-					r,
-					g,
-					b
+					color
 				);
 				if (arrow != null) arrows.add(arrow);
 			}
@@ -212,12 +199,10 @@ public class ForceOverlayRenderer {
 			double coneLen = Math.max(0.09, shapeLen * CONE_LEN_PER_LENGTH);
 			double coneRadius = Math.min(maxConeRadius, coneLen * CONE_RADIUS_PER_LEN);
 			double shaftRadius = Math.min(maxShaftRadius, coneRadius * SHAFT_RADIUS_PER_CONE);
-			double shaftEndX = a.tx - a.dirX * coneLen;
-			double shaftEndY = a.ty - a.dirY * coneLen;
-			double shaftEndZ = a.tz - a.dirZ * coneLen;
-			cylinder(pose, triConsumer, a.bx, a.by, a.bz, shaftEndX, shaftEndY, shaftEndZ, a.perp1, a.perp2, shaftRadius, a.r, a.g, a.b);
-			cone(poseStack, triConsumer, a.tx, a.ty, a.tz, a.dirX, a.dirY, a.dirZ, a.perp1, a.perp2, coneLen, coneRadius, a.r, a.g, a.b);
-			sphere(pose, triConsumer, a.bx, a.by, a.bz, tailSphereRadius, a.r, a.g, a.b);
+			Vector3d shaftEnd = new Vector3d(a.tip).fma(-coneLen, a.dir);
+			cylinder(pose, triConsumer, a.base, shaftEnd, a.perp1, a.perp2, shaftRadius, a.color);
+			cone(poseStack, triConsumer, a.tip, a.dir, a.perp1, a.perp2, coneLen, coneRadius, a.color);
+			sphere(pose, triConsumer, a.base, tailSphereRadius, a.color);
 		}
 		bufferSource.endBatch(triType);
 	}
@@ -229,7 +214,7 @@ public class ForceOverlayRenderer {
 		double scale,
 		Camera camera
 	) {
-		Aeronautics.ForceOverlay config = CCG.config.aeronautics.forceOverlay;
+		Aeronautics.ForceOverlay config = CCGClient.config.aeronautics.forceOverlay;
 		if (!config.useWorldLabels) return;
 		Map<ResourceLocation, List<Cluster>> clusters = ForceOverlay.smoothedClusters();
 		if (clusters == null || clusters.isEmpty()) return;
@@ -370,27 +355,25 @@ public class ForceOverlayRenderer {
 		float x4,
 		float y4,
 		float z4,
-		float r,
-		float g,
-		float b
+		int color
 	) {
-		consumer.addVertex(pose, x1, y1, z1).setColor(r, g, b, 1F);
-		consumer.addVertex(pose, x2, y2, z2).setColor(r, g, b, 1F);
-		consumer.addVertex(pose, x3, y3, z3).setColor(r, g, b, 1F);
-		consumer.addVertex(pose, x4, y4, z4).setColor(r, g, b, 1F);
+		consumer.addVertex(pose, x1, y1, z1).setColor(color);
+		consumer.addVertex(pose, x2, y2, z2).setColor(color);
+		consumer.addVertex(pose, x3, y3, z3).setColor(color);
+		consumer.addVertex(pose, x4, y4, z4).setColor(color);
 	}
 	private static boolean shouldShowForceGroup(ResourceLocation key) {
 		String namespace = key.getNamespace();
 		String path = key.getPath();
 		if (!"sable".equals(namespace)) return true;
 		return switch (path) {
-			case "gravity" -> CCG.config.aeronautics.forceOverlay.showGravity;
-			case "drag" -> CCG.config.aeronautics.forceOverlay.showDrag;
-			case "levitation" -> CCG.config.aeronautics.forceOverlay.showLevitation;
-			case "balloon_lift" -> CCG.config.aeronautics.forceOverlay.showBalloonLift;
-			case "propulsion" -> CCG.config.aeronautics.forceOverlay.showPropulsion;
-			case "lift" -> CCG.config.aeronautics.forceOverlay.showLift;
-			case "magnetic_force" -> CCG.config.aeronautics.forceOverlay.showMagneticForce;
+			case "gravity" -> CCGClient.config.aeronautics.forceOverlay.showGravity;
+			case "drag" -> CCGClient.config.aeronautics.forceOverlay.showDrag;
+			case "levitation" -> CCGClient.config.aeronautics.forceOverlay.showLevitation;
+			case "balloon_lift" -> CCGClient.config.aeronautics.forceOverlay.showBalloonLift;
+			case "propulsion" -> CCGClient.config.aeronautics.forceOverlay.showPropulsion;
+			case "lift" -> CCGClient.config.aeronautics.forceOverlay.showLift;
+			case "magnetic_force" -> CCGClient.config.aeronautics.forceOverlay.showMagneticForce;
 			default -> true;
 		};
 	}
@@ -402,9 +385,7 @@ public class ForceOverlayRenderer {
 		double gravityArrowLen,
 		double saturation,
 		double minLen,
-		float r,
-		float g,
-		float b
+		int color
 	) {
 		double magnitude = forceVec.length();
 		if (magnitude < 1e-6) return null;
@@ -412,33 +393,27 @@ public class ForceOverlayRenderer {
 		double visualRatio = ratio <= 1.0 ? ratio : saturation * ratio / (saturation + ratio - 1.0);
 		double length = Math.max(minLen, visualRatio * gravityArrowLen);
 		Vector3d dir = new Vector3d(forceVec).div(magnitude);
-		double bx = forcePoint.x() - rotationPoint.x();
-		double by = forcePoint.y() - rotationPoint.y();
-		double bz = forcePoint.z() - rotationPoint.z();
-		double tx = bx + dir.x * length;
-		double ty = by + dir.y * length;
-		double tz = bz + dir.z * length;
+		Vector3d base = new Vector3d(forcePoint).sub(rotationPoint);
+		Vector3d tip = new Vector3d(base).fma(length, dir);
 		Vector3d ref = Math.abs(dir.y) < 0.9 ? new Vector3d(0, 1, 0) : new Vector3d(1, 0, 0);
 		Vector3d perp1 = new Vector3d(dir).cross(ref).normalize();
 		Vector3d perp2 = new Vector3d(dir).cross(perp1).normalize();
-		return new ArrowDraw(bx, by, bz, tx, ty, tz, dir.x, dir.y, dir.z, perp1, perp2, length, r, g, b);
+		return new ArrowDraw(base, tip, dir, perp1, perp2, length, color);
 	}
 	private static void cylinder(
 		Pose pose,
 		VertexConsumer consumer,
-		double x0,
-		double y0,
-		double z0,
-		double x1,
-		double y1,
-		double z1,
-		Vector3d perp1,
-		Vector3d perp2,
+		Vector3dc start,
+		Vector3dc end,
+		Vector3dc perp1,
+		Vector3dc perp2,
 		double radius,
-		float r,
-		float g,
-		float b
+		int color
 	) {
+		double x0 = start.x(), y0 = start.y(), z0 = start.z();
+		double x1 = end.x(), y1 = end.y(), z1 = end.z();
+		double p1x = perp1.x(), p1y = perp1.y(), p1z = perp1.z();
+		double p2x = perp2.x(), p2y = perp2.y(), p2z = perp2.z();
 		for (var i = 0; i < 6; i++) {
 			double a0 = Math.PI * 2.0 * i / 6;
 			double a1 = Math.PI * 2.0 * (i + 1) / 6;
@@ -446,36 +421,34 @@ public class ForceOverlayRenderer {
 			double s0 = Math.sin(a0) * radius;
 			double c1 = Math.cos(a1) * radius;
 			double s1 = Math.sin(a1) * radius;
-			double ox0 = perp1.x * c0 + perp2.x * s0;
-			double oy0 = perp1.y * c0 + perp2.y * s0;
-			double oz0 = perp1.z * c0 + perp2.z * s0;
-			double ox1 = perp1.x * c1 + perp2.x * s1;
-			double oy1 = perp1.y * c1 + perp2.y * s1;
-			double oz1 = perp1.z * c1 + perp2.z * s1;
-			triangle(pose, consumer, x0 + ox0, y0 + oy0, z0 + oz0, x1 + ox0, y1 + oy0, z1 + oz0, x1 + ox1, y1 + oy1, z1 + oz1, r, g, b);
-			triangle(pose, consumer, x0 + ox0, y0 + oy0, z0 + oz0, x1 + ox1, y1 + oy1, z1 + oz1, x0 + ox1, y0 + oy1, z0 + oz1, r, g, b);
+			double ox0 = p1x * c0 + p2x * s0;
+			double oy0 = p1y * c0 + p2y * s0;
+			double oz0 = p1z * c0 + p2z * s0;
+			double ox1 = p1x * c1 + p2x * s1;
+			double oy1 = p1y * c1 + p2y * s1;
+			double oz1 = p1z * c1 + p2z * s1;
+			triangle(pose, consumer, x0 + ox0, y0 + oy0, z0 + oz0, x1 + ox0, y1 + oy0, z1 + oz0, x1 + ox1, y1 + oy1, z1 + oz1, color);
+			triangle(pose, consumer, x0 + ox0, y0 + oy0, z0 + oz0, x1 + ox1, y1 + oy1, z1 + oz1, x0 + ox1, y0 + oy1, z0 + oz1, color);
 		}
 	}
 	private static void cone(
 		PoseStack poseStack,
 		VertexConsumer consumer,
-		double tipX,
-		double tipY,
-		double tipZ,
-		double dx,
-		double dy,
-		double dz,
-		Vector3d perp1,
-		Vector3d perp2,
+		Vector3dc tip,
+		Vector3dc dir,
+		Vector3dc perp1,
+		Vector3dc perp2,
 		double length,
 		double radius,
-		float r,
-		float g,
-		float b
+		int color
 	) {
+		double tipX = tip.x(), tipY = tip.y(), tipZ = tip.z();
+		double dx = dir.x(), dy = dir.y(), dz = dir.z();
 		double baseX = tipX - dx * length;
 		double baseY = tipY - dy * length;
 		double baseZ = tipZ - dz * length;
+		double p1x = perp1.x(), p1y = perp1.y(), p1z = perp1.z();
+		double p2x = perp2.x(), p2y = perp2.y(), p2z = perp2.z();
 		double[] cx = CONE_CX;
 		double[] cy = CONE_CY;
 		double[] cz = CONE_CZ;
@@ -483,27 +456,18 @@ public class ForceOverlayRenderer {
 			double angle = Math.PI * 2.0 * i / CONE_SEGMENTS;
 			double c = Math.cos(angle);
 			double s = Math.sin(angle);
-			cx[i] = baseX + (perp1.x * c + perp2.x * s) * radius;
-			cy[i] = baseY + (perp1.y * c + perp2.y * s) * radius;
-			cz[i] = baseZ + (perp1.z * c + perp2.z * s) * radius;
+			cx[i] = baseX + (p1x * c + p2x * s) * radius;
+			cy[i] = baseY + (p1y * c + p2y * s) * radius;
+			cz[i] = baseZ + (p1z * c + p2z * s) * radius;
 		}
 		Pose pose = poseStack.last();
 		for (var i = 0; i < CONE_SEGMENTS; i++) {
-			triangle(pose, consumer, tipX, tipY, tipZ, cx[i], cy[i], cz[i], cx[i + 1], cy[i + 1], cz[i + 1], r, g, b);
-			triangle(pose, consumer, baseX, baseY, baseZ, cx[i + 1], cy[i + 1], cz[i + 1], cx[i], cy[i], cz[i], r, g, b);
+			triangle(pose, consumer, tipX, tipY, tipZ, cx[i], cy[i], cz[i], cx[i + 1], cy[i + 1], cz[i + 1], color);
+			triangle(pose, consumer, baseX, baseY, baseZ, cx[i + 1], cy[i + 1], cz[i + 1], cx[i], cy[i], cz[i], color);
 		}
 	}
-	private static void sphere(
-		Pose pose,
-		VertexConsumer consumer,
-		double cx,
-		double cy,
-		double cz,
-		double radius,
-		float r,
-		float g,
-		float b
-	) {
+	private static void sphere(Pose pose, VertexConsumer consumer, Vector3dc center, double radius, int color) {
+		double cx = center.x(), cy = center.y(), cz = center.z();
 		double[] sinPhi = SPHERE_SIN_PHI;
 		double[] cosPhi = SPHERE_COS_PHI;
 		for (var j = 0; j <= SPHERE_PHI; j++) {
@@ -532,8 +496,8 @@ public class ForceOverlayRenderer {
 				double z10 = sinTheta[i] * r1;
 				double x11 = cosTheta[i + 1] * r1;
 				double z11 = sinTheta[i + 1] * r1;
-				triangle(pose, consumer, cx + x00, cy + y0, cz + z00, cx + x10, cy + y1, cz + z10, cx + x11, cy + y1, cz + z11, r, g, b);
-				triangle(pose, consumer, cx + x00, cy + y0, cz + z00, cx + x11, cy + y1, cz + z11, cx + x01, cy + y0, cz + z01, r, g, b);
+				triangle(pose, consumer, cx + x00, cy + y0, cz + z00, cx + x10, cy + y1, cz + z10, cx + x11, cy + y1, cz + z11, color);
+				triangle(pose, consumer, cx + x00, cy + y0, cz + z00, cx + x11, cy + y1, cz + z11, cx + x01, cy + y0, cz + z01, color);
 			}
 		}
 	}
@@ -593,17 +557,16 @@ public class ForceOverlayRenderer {
 		float width = 2 * halfW;
 		var y = 1F;
 		var height = 9F;
-		int fillRgb = 0x101010, fillA = 0xB0;
-		int bdrRgb = 0x505050, bdrA = 0xE0;
-		coloredQuad(m, consumer, x - 3, y - 4, x + width + 3, y - 3, fillRgb, fillA);
-		coloredQuad(m, consumer, x - 3, y + height + 3, x + width + 3, y + height + 4, fillRgb, fillA);
-		coloredQuad(m, consumer, x - 3, y - 3, x + width + 3, y + height + 3, fillRgb, fillA);
-		coloredQuad(m, consumer, x - 4, y - 3, x - 3, y + height + 3, fillRgb, fillA);
-		coloredQuad(m, consumer, x + width + 3, y - 3, x + width + 4, y + height + 3, fillRgb, fillA);
-		coloredQuad(m, consumer, x - 3, y - 2, x - 2, y + height + 2, bdrRgb, bdrA);
-		coloredQuad(m, consumer, x + width + 2, y - 2, x + width + 3, y + height + 2, bdrRgb, bdrA);
-		coloredQuad(m, consumer, x - 3, y - 3, x + width + 3, y - 2, bdrRgb, bdrA);
-		coloredQuad(m, consumer, x - 3, y + height + 2, x + width + 3, y + height + 3, bdrRgb, bdrA);
+		int fillColor = 0xB0101010, borderColor = 0xE0505050;
+		coloredQuad(m, consumer, x - 3, y - 4, x + width + 3, y - 3, fillColor);
+		coloredQuad(m, consumer, x - 3, y + height + 3, x + width + 3, y + height + 4, fillColor);
+		coloredQuad(m, consumer, x - 3, y - 3, x + width + 3, y + height + 3, fillColor);
+		coloredQuad(m, consumer, x - 4, y - 3, x - 3, y + height + 3, fillColor);
+		coloredQuad(m, consumer, x + width + 3, y - 3, x + width + 4, y + height + 3, fillColor);
+		coloredQuad(m, consumer, x - 3, y - 2, x - 2, y + height + 2, borderColor);
+		coloredQuad(m, consumer, x + width + 2, y - 2, x + width + 3, y + height + 2, borderColor);
+		coloredQuad(m, consumer, x - 3, y - 3, x + width + 3, y - 2, borderColor);
+		coloredQuad(m, consumer, x - 3, y + height + 2, x + width + 3, y + height + 3, borderColor);
 	}
 	private static void triangle(
 		Pose pose,
@@ -617,40 +580,23 @@ public class ForceOverlayRenderer {
 		double x3,
 		double y3,
 		double z3,
-		float r,
-		float g,
-		float b
+		int color
 	) {
-		consumer.addVertex(pose, (float) x1, (float) y1, (float) z1).setColor(r, g, b, 1.0F);
-		consumer.addVertex(pose, (float) x2, (float) y2, (float) z2).setColor(r, g, b, 1.0F);
-		consumer.addVertex(pose, (float) x3, (float) y3, (float) z3).setColor(r, g, b, 1.0F);
+		consumer.addVertex(pose, (float) x1, (float) y1, (float) z1).setColor(color);
+		consumer.addVertex(pose, (float) x2, (float) y2, (float) z2).setColor(color);
+		consumer.addVertex(pose, (float) x3, (float) y3, (float) z3).setColor(color);
 	}
-	private static void coloredQuad(Matrix4f m, VertexConsumer consumer, float x1, float y1, float x2, float y2, int rgb, int alpha) {
-		float r = (rgb >> 16 & 0xFF) / 255F, g = (rgb >> 8 & 0xFF) / 255F, b = (rgb & 0xFF) / 255F, a = alpha / 255F;
-		consumer.addVertex(m, x1, y1, 0).setColor(r, g, b, a);
-		consumer.addVertex(m, x2, y1, 0).setColor(r, g, b, a);
-		consumer.addVertex(m, x2, y2, 0).setColor(r, g, b, a);
-		consumer.addVertex(m, x1, y2, 0).setColor(r, g, b, a);
+	private static void coloredQuad(Matrix4f m, VertexConsumer consumer, float x1, float y1, float x2, float y2, int color) {
+		consumer.addVertex(m, x1, y1, 0).setColor(color);
+		consumer.addVertex(m, x2, y1, 0).setColor(color);
+		consumer.addVertex(m, x2, y2, 0).setColor(color);
+		consumer.addVertex(m, x1, y2, 0).setColor(color);
 	}
 	private static long labelKey(ResourceLocation group, int index) {
 		return (long) group.hashCode() << 32 ^ index & 0xFFFFFFFFL;
 	}
 	private record Label(Component text, int width, Vector3d pos, Vector3d forceDir, long key) {}
 	private record ArrowDraw(
-		double bx,
-		double by,
-		double bz,
-		double tx,
-		double ty,
-		double tz,
-		double dirX,
-		double dirY,
-		double dirZ,
-		Vector3d perp1,
-		Vector3d perp2,
-		double length,
-		float r,
-		float g,
-		float b
+		Vector3d base, Vector3d tip, Vector3d dir, Vector3d perp1, Vector3d perp2, double length, int color
 	) {}
 }

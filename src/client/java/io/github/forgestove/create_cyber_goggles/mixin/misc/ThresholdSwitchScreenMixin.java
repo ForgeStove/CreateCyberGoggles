@@ -7,7 +7,7 @@ import com.simibubi.create.content.redstone.thresholdSwitch.ThresholdSwitchBlock
 import com.simibubi.create.content.redstone.thresholdSwitch.ThresholdSwitchScreen;
 import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour.StepContext;
 import com.simibubi.create.foundation.gui.widget.ScrollInput;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.content.factoryPanel.MultiplyScreen;
 import io.github.forgestove.create_cyber_goggles.content.factoryPanel.RequestAmountScreen;
 import io.github.forgestove.create_cyber_goggles.foundation.events.CCGKey;
@@ -36,7 +36,7 @@ public abstract class ThresholdSwitchScreenMixin extends AbstractSimiScreen {
 	}
 	@Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
 	public void openPopup(double mouseX, double mouseY, int button, CallbackInfoReturnable<Boolean> cir) {
-		if (button != InputConstants.MOUSE_BUTTON_MIDDLE || !CCG.config.requests.quickRequestActions || !CCGKey.stockRequestSetter.isDown())
+		if (button != InputConstants.MOUSE_BUTTON_MIDDLE || !CCGClient.config.requests.quickRequestActions || !CCGKey.stockRequestSetter.isDown())
 			return;
 		if (ccg$openPopupForHoveredInput(mouseX, mouseY)) cir.setReturnValue(true);
 	}
@@ -84,7 +84,7 @@ public abstract class ThresholdSwitchScreenMixin extends AbstractSimiScreen {
 	)
 	)
 	public ScrollInput modifyScrollStep(ScrollInput instance, Function<StepContext, Integer> step, Operation<ScrollInput> original) {
-		if (!CCG.config.requests.quickRequestActions) return original.call(instance, step);
+		if (!CCGClient.config.requests.quickRequestActions) return original.call(instance, step);
 		Function<StepContext, Integer> modified = sc -> {
 			int amount = ClientUtil.getModifiedScrollAmount();
 			int valueStep = getValueStep();
@@ -95,12 +95,12 @@ public abstract class ThresholdSwitchScreenMixin extends AbstractSimiScreen {
 	}
 	@Inject(method = "init", at = @At("TAIL"))
 	public void addMultiplier(CallbackInfo ci) {
-		if (!CCG.config.requests.multiplyAllValues) return;
+		if (!CCGClient.config.requests.multiplyAllValues) return;
 		addRenderableWidget(MultiplyScreen.createButton(guiLeft + 35, guiTop + 79, this::ccg$multiplyAll));
 	}
 	@Inject(method = "updateInputBoxes", at = @At("TAIL"))
 	public void alignShiftStep(CallbackInfo ci) {
-		if (!CCG.config.requests.quickRequestActions) return;
+		if (!CCGClient.config.requests.quickRequestActions) return;
 		int valueStep = getValueStep();
 		onAbove.withShiftStep(valueStep);
 		offBelow.withShiftStep(valueStep);

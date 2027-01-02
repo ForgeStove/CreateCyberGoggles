@@ -1,5 +1,5 @@
 package io.github.forgestove.create_cyber_goggles.compat.jei;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.foundation.util.Mods;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
@@ -15,7 +15,7 @@ public class CCGJeiPlugin implements IModPlugin {
 	}
 	@Override
 	public void registerRecipeTransferHandlers(@NonNull IRecipeTransferRegistration registration) {
-		if (CCG.config.recipeViewer.redstoneRequesterJEIRequest)
+		if (CCGClient.config.recipeViewer.redstoneRequesterJEIRequest)
 			registration.addUniversalRecipeTransferHandler(new RedstoneRequesterTransferHandler());
 	}
 }

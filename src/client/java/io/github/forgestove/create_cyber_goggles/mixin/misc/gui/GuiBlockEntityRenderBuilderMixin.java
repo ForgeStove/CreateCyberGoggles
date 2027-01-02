@@ -5,7 +5,7 @@ import com.mojang.blaze3d.vertex.PoseStack.Pose;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.simibubi.create.content.kinetics.simpleRelays.AbstractSimpleShaftBlock;
 import dev.engine_room.flywheel.lib.model.baked.SinglePosVirtualBlockGetter;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.content.schematic.PoseAppliedVertexConsumer;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import net.createmod.catnip.gui.element.GuiGameElement.GuiBlockEntityRenderBuilder;
@@ -98,7 +98,7 @@ public abstract class GuiBlockEntityRenderBuilderMixin {
 	}
 	@Inject(method = "renderModel", at = @At("HEAD"), cancellable = true)
 	private void renderKinetic(BlockRenderDispatcher blockRenderer, BufferSource buffer, PoseStack ms, CallbackInfo ci) {
-		if (!CCG.config.misc.fixGuiBlockPreview) return;
+		if (!CCGClient.config.misc.fixGuiBlockPreview) return;
 		var self = (GuiBlockModelRenderBuilderAccessor) this;
 		BlockEntity blockEntity = self.getBlockEntity();
 		BlockState state = self.getBlockState();
@@ -118,7 +118,7 @@ public abstract class GuiBlockEntityRenderBuilderMixin {
 	}
 	@Inject(method = "renderModel", at = @At("TAIL"))
 	private void renderFluid(BlockRenderDispatcher blockRenderer, BufferSource buffer, PoseStack ms, CallbackInfo ci) {
-		if (!CCG.config.misc.fixGuiBlockPreview) return;
+		if (!CCGClient.config.misc.fixGuiBlockPreview) return;
 		ccg$renderFluidState(buffer, ms, ((GuiBlockModelRenderBuilderAccessor) this).getBlockState());
 	}
 }

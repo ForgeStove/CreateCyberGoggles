@@ -5,7 +5,7 @@ import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.kinetics.base.RotationIndicatorParticleData;
 import com.simibubi.create.content.kinetics.belt.BeltBlock;
 import com.simibubi.create.content.kinetics.simpleRelays.encased.EncasedCogwheelBlock;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import io.github.forgestove.create_cyber_goggles.mixin.accessor.RotationPropagatorAccessor;
 import net.createmod.catnip.math.VecHelper;
@@ -18,7 +18,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent.Post;
 import org.jspecify.annotations.NonNull;
 public class KineticParticle {
 	public static void tick(Post ignoredEvent) {
-		if (!CCG.config.goggles.enableKineticEffect || ClientUtil.isInGUI()) return;
+		if (!CCGClient.config.goggles.enableKineticEffect || ClientUtil.isInGUI()) return;
 		KineticBlockEntity kbe = ClientUtil.getBlockEntity(KineticBlockEntity.class);
 		if (kbe == null) return;
 		float kbeSpeed = kbe.getSpeed();

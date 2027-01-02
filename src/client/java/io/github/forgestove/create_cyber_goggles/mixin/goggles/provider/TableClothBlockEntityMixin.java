@@ -1,6 +1,6 @@
 package io.github.forgestove.create_cyber_goggles.mixin.goggles.provider;
 import com.simibubi.create.content.logistics.tableCloth.TableClothBlockEntity;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.api.ItemRenderable;
 import io.github.forgestove.create_cyber_goggles.content.goggles.TableClothUtil;
 import io.github.forgestove.create_cyber_goggles.foundation.util.Index;
@@ -15,7 +15,7 @@ public abstract class TableClothBlockEntityMixin implements ItemRenderable, Inde
 	@Unique public int ccg$index;
 	@Override
 	public ItemStack ccg$getItemStack() {
-		if (!CCG.config.goggles.betterStoreInfo) return null;
+		if (!CCGClient.config.goggles.betterStoreInfo) return null;
 		List<ItemStack> items = TableClothUtil.getItems(thiz());
 		if (items.isEmpty()) return null;
 		if (ccg$index >= items.size()) ccg$index = 0;

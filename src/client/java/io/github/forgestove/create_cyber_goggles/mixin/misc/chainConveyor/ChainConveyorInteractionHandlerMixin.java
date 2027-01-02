@@ -8,7 +8,7 @@ import com.simibubi.create.content.kinetics.chainConveyor.ChainConveyorBlock;
 import com.simibubi.create.content.kinetics.chainConveyor.ChainConveyorConnectionPacket;
 import com.simibubi.create.content.kinetics.chainConveyor.ChainConveyorInteractionHandler;
 import com.simibubi.create.content.kinetics.chainConveyor.ChainConveyorRidingHandler;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -20,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class ChainConveyorInteractionHandlerMixin {
 	@Inject(method = "isActive", at = @At("HEAD"), cancellable = true)
 	private static void isActive(CallbackInfoReturnable<Boolean> cir) {
-		if (!CCG.config.chainConveyor.alwaysAllowRidingChain) return;
+		if (!CCGClient.config.chainConveyor.alwaysAllowRidingChain) return;
 		if (ClientUtil.mc.player == null) {
 			cir.setReturnValue(false);
 			return;
@@ -34,11 +34,11 @@ public abstract class ChainConveyorInteractionHandlerMixin {
 		at = @At(value = "INVOKE", target = "Lcom/simibubi/create/AllTags$AllItemTags;matches(Lnet/minecraft/world/item/ItemStack;)Z")
 	)
 	private static boolean onUse(AllItemTags instance, ItemStack stack, Operation<Boolean> original) {
-		return !CCG.config.chainConveyor.alwaysAllowRidingChain && original.call(instance, stack);
+		return !CCGClient.config.chainConveyor.alwaysAllowRidingChain && original.call(instance, stack);
 	}
 	@Inject(method = "onUse", at = @At("TAIL"))
 	private static void injectTail(CallbackInfoReturnable<Boolean> cir) {
-		if (!CCG.config.chainConveyor.alwaysAllowRidingChain) return;
+		if (!CCGClient.config.chainConveyor.alwaysAllowRidingChain) return;
 		if (ClientUtil.mc.player == null) return;
 		if (!ClientUtil.mc.player.isShiftKeyDown()) {
 			ChainConveyorRidingHandler.embark(

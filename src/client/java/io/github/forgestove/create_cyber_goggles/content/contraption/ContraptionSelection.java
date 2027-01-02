@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
 import com.simibubi.create.content.contraptions.Contraption;
 import com.simibubi.create.content.contraptions.ContraptionHandler;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.mixin.accessor.LevelRendererAccessor;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
@@ -79,7 +79,7 @@ public class ContraptionSelection {
 		return Direction.getNearest(worldNormal.x, worldNormal.y, worldNormal.z);
 	}
 	public static void renderHighlight(Block event) {
-		if (!CCG.config.contraption.selectContraptionBlock) return;
+		if (!CCGClient.config.contraption.selectContraptionBlock) return;
 		if (!(event.getTarget() instanceof ContraptionHitResult hit)) return;
 		BlockState state = hit.getLocalState();
 		if (state == null) return;

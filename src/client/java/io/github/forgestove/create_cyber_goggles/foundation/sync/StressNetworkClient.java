@@ -1,6 +1,6 @@
 package io.github.forgestove.create_cyber_goggles.foundation.sync;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.foundation.events.CCGKey;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import io.github.forgestove.create_cyber_goggles.mixin.accessor.KineticBlockEntityAccessor;
@@ -43,7 +43,7 @@ public class StressNetworkClient {
 		CatnipServices.NETWORK.sendToServer(new StressNetworkRequestPacket(lastPos, face));
 	}
 	private static boolean isShowing() {
-		return CCG.config.goggles.enhancedInfo
+		return CCGClient.config.goggles.enhancedInfo
 			&& CCGKey.showStress.isDown()
 			&& !ClientUtil.shouldSuppressInfo()
 			&& ClientUtil.isInGame()

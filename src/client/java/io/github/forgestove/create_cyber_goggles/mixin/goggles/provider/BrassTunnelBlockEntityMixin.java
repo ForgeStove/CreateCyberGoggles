@@ -1,7 +1,7 @@
 package io.github.forgestove.create_cyber_goggles.mixin.goggles.provider;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.content.logistics.tunnel.BrassTunnelBlockEntity;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.api.GoggleTooltip;
 import io.github.forgestove.create_cyber_goggles.api.ItemRenderable;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ScrollableIndex;
@@ -24,7 +24,7 @@ public abstract class BrassTunnelBlockEntityMixin implements IHaveGoggleInformat
 	}
 	@Override
 	public List<ItemStack> ccg$getScrollItems() {
-		if (!CCG.config.tooltip.brassTunnel) return List.of();
+		if (!CCGClient.config.tooltip.brassTunnel) return List.of();
 		List<ItemStack> stacks = thiz().grabAllStacksOfGroup(true);
 		return stacks == null ? List.of() : stacks;
 	}
@@ -38,7 +38,7 @@ public abstract class BrassTunnelBlockEntityMixin implements IHaveGoggleInformat
 	}
 	@Inject(method = "addToGoggleTooltip", at = @At("HEAD"), cancellable = true)
 	public void addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking, CallbackInfoReturnable<Boolean> cir) {
-		if (!CCG.config.tooltip.brassTunnel) return;
+		if (!CCGClient.config.tooltip.brassTunnel) return;
 		cir.setReturnValue(GoggleTooltip.dispatch(tooltip, thiz(), isPlayerSneaking, null));
 	}
 }

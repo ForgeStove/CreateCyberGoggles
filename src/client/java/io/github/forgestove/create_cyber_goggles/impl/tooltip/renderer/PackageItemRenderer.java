@@ -1,7 +1,7 @@
 package io.github.forgestove.create_cyber_goggles.impl.tooltip.renderer;
 import com.simibubi.create.AllDataComponents;
 import com.simibubi.create.content.logistics.box.PackageItem;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.api.AutoTooltipRenderer;
 import io.github.forgestove.create_cyber_goggles.compat.fluidlogistics.PackageTankHelper;
 import net.minecraft.world.item.ItemStack;
@@ -14,7 +14,7 @@ import java.util.List;
 public class PackageItemRenderer extends BoxGridRenderer {
 	@Override
 	public boolean supports(ItemStack stack) {
-		return CCG.config.tooltip.packageItem && stack.getItem() instanceof PackageItem && stack.has(AllDataComponents.PACKAGE_CONTENTS);
+		return CCGClient.config.tooltip.packageItem && stack.getItem() instanceof PackageItem && stack.has(AllDataComponents.PACKAGE_CONTENTS);
 	}
 	@Override
 	public @Nullable OverlayData buildItemGrid(ItemStack stack) {

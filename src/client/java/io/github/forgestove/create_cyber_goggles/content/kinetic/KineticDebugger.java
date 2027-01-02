@@ -1,7 +1,7 @@
 package io.github.forgestove.create_cyber_goggles.content.kinetic;
 import com.simibubi.create.content.kinetics.base.IRotate;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import net.createmod.catnip.math.VecHelper;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -24,7 +24,7 @@ public class KineticDebugger {
 	public static BlockPos lastSource;
 	public static List<BlockPos> cachedKBEPath;
 	public static void tick(Post ignoredEvent) {
-		if (!CCG.config.outliner.rainbowDebug) return;
+		if (!CCGClient.config.outliner.rainbowDebug) return;
 		if (ClientUtil.shouldSuppressInfo()) return;
 		if (ClientUtil.mc.isPaused() || ClientUtil.isInGUI() || ClientUtil.mc.level == null) return;
 		KineticBlockEntity kbe = ClientUtil.getBlockEntity(KineticBlockEntity.class);

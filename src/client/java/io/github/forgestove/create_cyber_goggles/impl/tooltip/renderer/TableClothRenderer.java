@@ -3,7 +3,7 @@ import com.simibubi.create.AllDataComponents;
 import com.simibubi.create.content.logistics.BigItemStack;
 import com.simibubi.create.content.logistics.redstoneRequester.AutoRequestData;
 import com.simibubi.create.content.logistics.tableCloth.TableClothBlockItem;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.api.AutoTooltipRenderer;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
@@ -14,7 +14,7 @@ import java.util.List;
 public class TableClothRenderer extends AbstractItemGridRenderer {
 	@Override
 	public boolean supports(ItemStack stack) {
-		return CCG.config.tooltip.tableCloth && stack.getItem() instanceof TableClothBlockItem;
+		return CCGClient.config.tooltip.tableCloth && stack.getItem() instanceof TableClothBlockItem;
 	}
 	@Override
 	public @Nullable OverlayData buildItemGrid(ItemStack stack) {

@@ -1,7 +1,7 @@
 package io.github.forgestove.create_cyber_goggles.mixin.tooltip;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item.TooltipContext;
@@ -28,7 +28,7 @@ public abstract class ShulkerBoxBlockMixin extends BaseEntityBlock {
 		TooltipFlag tooltipFlag,
 		Operation<Void> original
 	) {
-		if (!CCG.config.tooltip.container) {
+		if (!CCGClient.config.tooltip.container) {
 			original.call(stack, context, tooltipComponents, tooltipFlag);
 			return;
 		}

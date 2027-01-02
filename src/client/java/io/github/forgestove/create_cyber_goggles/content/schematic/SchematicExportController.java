@@ -1,6 +1,6 @@
 package io.github.forgestove.create_cyber_goggles.content.schematic;
 import com.simibubi.create.foundation.gui.AllIcons;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.CCGConfig.Schematic.Image;
 import io.github.forgestove.create_cyber_goggles.content.schematic.SchematicRenderSettings.Builder;
 import io.github.forgestove.create_cyber_goggles.content.schematic.SchematicRenderSettings.Orientation;
@@ -35,7 +35,7 @@ public class SchematicExportController {
 		return button;
 	}
 	public void refreshTooltip() {
-		Image image = CCG.config.schematic.image;
+		Image image = CCGClient.config.schematic.image;
 		boolean shift = shiftToggled();
 		boolean ctrl = ctrlToggled();
 		var lines = new ArrayList<Component>();
@@ -50,7 +50,7 @@ public class SchematicExportController {
 			image.alternateWidth
 		).style(ChatFormatting.DARK_GRAY));
 		lines.add(resolution.component());
-		if (!image.usePreviewRotation || !CCG.config.schematic.preview.previewEnabled) {
+		if (!image.usePreviewRotation || !CCGClient.config.schematic.preview.previewEnabled) {
 			CCGLangBuilder direction = CCGLang.of().translate("gui.schematicTable.exportButton.direction").style(ChatFormatting.GRAY);
 			direction.add(ctrl
 				? CCGLang.of().translate("gui.schematicTable.exportButton.direction.left").color(SchematicLang.LIGHT_BLUE)
@@ -70,7 +70,7 @@ public class SchematicExportController {
 			LocalPlayer player = mc.player;
 			if (player == null) return;
 			Builder settings = SchematicRenderSettings.builder()
-				.imageWidth(shiftToggled() ? CCG.config.schematic.image.alternateWidth : CCG.config.schematic.image.defaultWidth)
+				.imageWidth(shiftToggled() ? CCGClient.config.schematic.image.alternateWidth : CCGClient.config.schematic.image.defaultWidth)
 				.orientation(orientation());
 			mc.setScreen(null);
 			new SchematicImageHandler(fileName, player.createCommandSourceStack(), settings).export();
@@ -83,7 +83,7 @@ public class SchematicExportController {
 		return Screen.hasControlDown() && !ctrlWasDownOnInit;
 	}
 	private Orientation orientation() {
-		if (CCG.config.schematic.image.usePreviewRotation && previewPanel != null)
+		if (CCGClient.config.schematic.image.usePreviewRotation && previewPanel != null)
 			return new Orientation(previewPanel.yaw(), previewPanel.pitch());
 		return ctrlToggled() ? Orientation.ISOMETRIC_LEFT : Orientation.ISOMETRIC_RIGHT;
 	}

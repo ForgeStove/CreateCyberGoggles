@@ -2,7 +2,7 @@ package io.github.forgestove.create_cyber_goggles.mixin.goggles;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.simibubi.create.content.equipment.blueprint.BlueprintOverlayRenderer;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.content.goggles.TableClothUtil;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.GuiGraphics;
@@ -26,7 +26,7 @@ public abstract class BlueprintOverlayRendererMixin {
 		@Local(name = "x") int x,
 		@Local(name = "y") int y
 	) {
-		if (!CCG.config.goggles.betterStoreInfo) return;
+		if (!CCGClient.config.goggles.betterStoreInfo) return;
 		ci.cancel();
 		TableClothUtil.clothStoreOverlay(gui, x, y, results);
 		RenderSystem.disableBlend();
@@ -39,7 +39,7 @@ public abstract class BlueprintOverlayRendererMixin {
 	)
 	)
 	private static void resetTCBE(GuiGraphics gui, DeltaTracker deltaTracker, CallbackInfo ci) {
-		if (!CCG.config.goggles.betterStoreInfo) return;
+		if (!CCGClient.config.goggles.betterStoreInfo) return;
 		TableClothUtil.tableOverlay(gui);
 	}
 }

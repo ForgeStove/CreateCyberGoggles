@@ -3,7 +3,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import com.simibubi.create.content.logistics.BigItemStack;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelScreen;
 import com.simibubi.create.foundation.gui.widget.IconButton;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.content.factoryPanel.MultiplyScreen;
 import io.github.forgestove.create_cyber_goggles.content.factoryPanel.RequestAmountScreen;
 import io.github.forgestove.create_cyber_goggles.foundation.events.CCGKey;
@@ -31,7 +31,7 @@ public abstract class FactoryPanelScreenMixin extends AbstractSimiScreen impleme
 	@Shadow private BigItemStack outputConfig;
 	@ModifyConstant(method = "mouseScrolled", constant = @Constant(intValue = 64))
 	public int modifyMaxScrollAmount(int original) {
-		return CCG.config.requests.removeRequestLimit ? Integer.MAX_VALUE : original;
+		return CCGClient.config.requests.removeRequestLimit ? Integer.MAX_VALUE : original;
 	}
 	@ModifyArg(method = "mouseScrolled", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;clamp(III)I"), index = 0)
 	public int modifyScrollAmount(
@@ -39,24 +39,24 @@ public abstract class FactoryPanelScreenMixin extends AbstractSimiScreen impleme
 		@Local(name = "itemStack") BigItemStack itemStack,
 		@Local(name = "scrollY") double scrollY
 	) {
-		if (!CCG.config.requests.removeRequestLimit) return original;
+		if (!CCGClient.config.requests.removeRequestLimit) return original;
 		int amount = ClientUtil.getModifiedScrollAmount();
 		if (itemStack.count == 1 && amount > 1) amount--;
 		return (int) (itemStack.count + Math.signum(scrollY) * amount);
 	}
 	@Inject(method = "init", at = @At("TAIL"))
 	public void addRelocateButton(CallbackInfo ci) {
-		if (!CCG.config.goggles.betterFactoryGauge) return;
+		if (!CCGClient.config.goggles.betterFactoryGauge) return;
 		if (!restocker) return;
 		relocateButton.setPosition(relocateButton.getX() - 23, relocateButton.getY() - 54);
 		addRenderableWidget(relocateButton);
 	}
 	@Inject(method = "init", at = @At("TAIL"))
 	public void addMultiplyButton(CallbackInfo ci) {
-		if (!CCG.config.requests.multiplyAllValues || restocker) return;
+		if (!CCGClient.config.requests.multiplyAllValues || restocker) return;
 		addRenderableWidget(MultiplyScreen.createButton(
 			guiLeft + 31, guiTop + 87, factor -> {
-				int max = CCG.config.requests.removeRequestLimit ? Integer.MAX_VALUE : 64;
+				int max = CCGClient.config.requests.removeRequestLimit ? Integer.MAX_VALUE : 64;
 				if (!outputConfig.stack.isEmpty()) outputConfig.count = MultiplyScreen.scale(outputConfig.count, factor, 1, max);
 				for (BigItemStack stack : inputConfig)
 					if (!stack.stack.isEmpty()) stack.count = MultiplyScreen.scale(stack.count, factor, 1, max);
@@ -74,7 +74,7 @@ public abstract class FactoryPanelScreenMixin extends AbstractSimiScreen impleme
 	}
 	@Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
 	public void openPopup(double mouseX, double mouseY, int button, CallbackInfoReturnable<Boolean> cir) {
-		if (CCG.config.requests.quickRequestActions && CCGKey.stockRequestSetter.isDown()) {
+		if (CCGClient.config.requests.quickRequestActions && CCGKey.stockRequestSetter.isDown()) {
 			var result = false;
 			var finished = false;
 			if (!craftingActive) {
@@ -82,7 +82,7 @@ public abstract class FactoryPanelScreenMixin extends AbstractSimiScreen impleme
 					int outputX = guiLeft + 160;
 					int outputY = guiTop + 48;
 					if (mouseX >= outputX && mouseX < outputX + 16 && mouseY >= outputY && mouseY < outputY + 16) {
-						int max = CCG.config.requests.removeRequestLimit ? Integer.MAX_VALUE : 64;
+						int max = CCGClient.config.requests.removeRequestLimit ? Integer.MAX_VALUE : 64;
 						ClientUtil.mc.setScreen(new RequestAmountScreen(
 							thiz(),
 							outputConfig.stack,
@@ -100,7 +100,7 @@ public abstract class FactoryPanelScreenMixin extends AbstractSimiScreen impleme
 					if (mouseX < inputX || mouseX >= inputX + 16 || mouseY < inputY || mouseY >= inputY + 16) continue;
 					BigItemStack itemStack = inputConfig.get(i);
 					if (itemStack.stack.isEmpty()) break;
-					int max = CCG.config.requests.removeRequestLimit ? Integer.MAX_VALUE : 64;
+					int max = CCGClient.config.requests.removeRequestLimit ? Integer.MAX_VALUE : 64;
 					ClientUtil.mc.setScreen(new RequestAmountScreen(
 						thiz(),
 						itemStack.stack,

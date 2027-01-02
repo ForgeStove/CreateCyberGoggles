@@ -2,7 +2,7 @@ package io.github.forgestove.create_cyber_goggles.mixin.misc.font;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ItemCountFontUtil;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -29,7 +29,7 @@ public abstract class ItemCountFontMixin {
 		Operation<Integer> original,
 		@Local(ordinal = 0, argsOnly = true) int itemX
 	) {
-		if (!CCG.config.ui.enableCreateStyleStackCount)
+		if (!CCGClient.config.ui.enableCreateStyleStackCount)
 			return original.call(gui, font, text, strX, strY, color, dropShadow);
 		Component styled = ItemCountFontUtil.getStyledAmount(text);
 		int x = itemX + 16 - font.width(styled);

@@ -2,7 +2,7 @@ package io.github.forgestove.create_cyber_goggles.mixin.tooltip;
 import com.simibubi.create.AllDataComponents;
 import com.simibubi.create.content.logistics.filter.ListFilterItem;
 import com.simibubi.create.foundation.mixin.accessor.ItemStackHandlerAccessor;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.foundation.lang.CCGCreateLang;
 import io.github.forgestove.create_cyber_goggles.foundation.util.Self;
 import net.minecraft.ChatFormatting;
@@ -22,7 +22,7 @@ import java.util.List;
 public abstract class ListFilterItemMixin implements Self<ListFilterItem> {
 	@Inject(method = "makeSummary", at = @At("HEAD"), cancellable = true)
 	private void makeSummary(ItemStack filter, CallbackInfoReturnable<List<Component>> cir) {
-		if (!CCG.config.tooltip.listFilter) return;
+		if (!CCGClient.config.tooltip.listFilter) return;
 		ItemStackHandler filterItems = thiz().getFilterItemHandler(filter);
 		var accessor = (ItemStackHandlerAccessor) filterItems;
 		NonNullList<ItemStack> stacks = accessor.create$getStacks();

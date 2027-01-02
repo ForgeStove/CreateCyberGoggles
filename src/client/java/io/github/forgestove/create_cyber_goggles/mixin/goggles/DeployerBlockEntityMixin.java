@@ -2,7 +2,7 @@ package io.github.forgestove.create_cyber_goggles.mixin.goggles;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.kinetics.deployer.DeployerBlockEntity;
 import com.simibubi.create.foundation.item.TooltipHelper;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.api.GoggleTooltip;
 import io.github.forgestove.create_cyber_goggles.foundation.lang.CCGLang;
 import io.github.forgestove.create_cyber_goggles.foundation.util.Self;
@@ -27,7 +27,7 @@ public abstract class DeployerBlockEntityMixin extends KineticBlockEntity implem
 	}
 	@Inject(method = "addToTooltip", at = @At("HEAD"), cancellable = true)
 	public void addToTooltip(List<Component> tooltip, boolean isPlayerSneaking, CallbackInfoReturnable<Boolean> cir) {
-		if (!CCG.config.tooltip.deployer) return;
+		if (!CCGClient.config.tooltip.deployer) return;
 		if (overflowItems.isEmpty()) {
 			cir.setReturnValue(false);
 			return;
@@ -40,7 +40,7 @@ public abstract class DeployerBlockEntityMixin extends KineticBlockEntity implem
 	}
 	@Inject(method = "addToGoggleTooltip", at = @At("HEAD"), cancellable = true)
 	public void addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking, CallbackInfoReturnable<Boolean> cir) {
-		if (!CCG.config.goggles.enhancedInfo) return;
+		if (!CCGClient.config.goggles.enhancedInfo) return;
 		cir.setReturnValue(GoggleTooltip.dispatch(tooltip, thiz(), isPlayerSneaking, () -> super.addToGoggleTooltip(tooltip, isPlayerSneaking)));
 	}
 }

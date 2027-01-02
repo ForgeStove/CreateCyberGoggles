@@ -1,5 +1,5 @@
 package io.github.forgestove.create_cyber_goggles.impl.tooltip.renderer;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import io.github.forgestove.create_cyber_goggles.api.AutoTooltipRenderer;
 import io.github.forgestove.create_cyber_goggles.foundation.util.ItemListUtil;
 import net.minecraft.core.component.DataComponents;
@@ -27,7 +27,7 @@ public class ContainerRenderer extends AbstractItemGridRenderer {
 	}
 	@Override
 	public boolean supports(ItemStack stack) {
-		if (!CCG.config.tooltip.container || ItemListUtil.matches(stack, CCG.config.tooltip.containerBlacklist)) return false;
+		if (!CCGClient.config.tooltip.container || ItemListUtil.matches(stack, CCGClient.config.tooltip.containerBlacklist)) return false;
 		ItemContainerContents container = stack.getComponents().get(DataComponents.CONTAINER);
 		if (container == null) return false;
 		for (var i = 0; i < container.getSlots(); i++)

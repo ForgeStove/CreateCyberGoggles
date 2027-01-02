@@ -1,6 +1,7 @@
 package io.github.forgestove.create_cyber_goggles;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.TooltipFlagType;
 import io.github.forgestove.create_cyber_goggles.content.goggles.tooltip.TooltipTheme;
+import io.github.forgestove.create_cyber_goggles.foundation.util.ClientUtil;
 import io.github.forgestove.flexconfig.api.ConfigType;
 import io.github.forgestove.flexconfig.api.annotation.Category;
 import io.github.forgestove.flexconfig.api.annotation.ColorValue;
@@ -242,11 +243,10 @@ public class CCGConfig {
 		@Range(value = "[255,8191]", slider = true, step = 128)
 		public int soundPoolLimit = 255;
 	}
-	public static Runnable soundReload = () -> {};
 	public static class SoundReloadHandler implements ConfigChangeHandler {
 		@Override
 		public void onChange(Object oldValue, Object newValue) {
-			soundReload.run();
+			ClientUtil.mc.getSoundManager().reload();
 		}
 	}
 }

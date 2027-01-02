@@ -1,6 +1,6 @@
 package io.github.forgestove.create_cyber_goggles.mixin.compact.createMobilePackages;
 import de.theidler.create_mobile_packages.compat.jei.DroneControllerTransferHandler;
-import io.github.forgestove.create_cyber_goggles.CCG;
+import io.github.forgestove.create_cyber_goggles.CCGClient;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.Constant;
@@ -10,14 +10,14 @@ import org.spongepowered.asm.mixin.injection.ModifyConstant;
 public abstract class DroneControllerTransferHandlerMixin {
 	@ModifyConstant(method = "transferRecipeOnClient", constant = @Constant(intValue = 9))
 	private int allowLargeCrafting(int constant) {
-		return CCG.config.requests.allowLargeCrafting ? 81 : constant;
+		return CCGClient.config.requests.allowLargeCrafting ? 81 : constant;
 	}
 	@ModifyConstant(method = "transferRecipeOnClient", constant = @Constant(longValue = 9L))
 	private long allowLargeCraftingLong(long constant) {
-		return CCG.config.requests.allowLargeCrafting ? 81L : constant;
+		return CCGClient.config.requests.allowLargeCrafting ? 81L : constant;
 	}
 	@ModifyConstant(method = "canFitNewTypes", constant = @Constant(intValue = 9))
 	private int largeTypeLimit(int constant) {
-		return CCG.config.requests.allowLargeCrafting ? 81 : constant;
+		return CCGClient.config.requests.allowLargeCrafting ? 81 : constant;
 	}
 }

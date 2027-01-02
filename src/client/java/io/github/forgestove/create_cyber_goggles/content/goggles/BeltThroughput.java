@@ -1,4 +1,4 @@
-package io.github.forgestove.create_cyber_goggles.content.factoryPanel;
+package io.github.forgestove.create_cyber_goggles.content.goggles;
 import java.util.ArrayDeque;
 import java.util.Deque;
 public class BeltThroughput {

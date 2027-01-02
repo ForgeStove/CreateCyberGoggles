@@ -90,7 +90,7 @@ public class CCGConfig {
 	public static class UI {
 		public boolean renderItemOverlay = true;
 		public Point overlayPos = new Point();
-		public TooltipFlagType tooltipFlagType = TooltipFlagType.Default;
+		public TooltipFlagType tooltipFlagType = TooltipFlagType.Auto;
 		public TooltipTheme tooltipTheme = TooltipTheme.Default;
 		public boolean useCustomColor = false;
 		@ColorValue(true) public int backgroundColor = 0x00000000;

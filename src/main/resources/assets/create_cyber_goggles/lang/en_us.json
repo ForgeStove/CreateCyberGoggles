@@ -19,7 +19,7 @@
 	"create_cyber_goggles.config.category.ui": "Interface",
 	"create_cyber_goggles.config.category.wrench": "Wrench",
 	"create_cyber_goggles.config.enum.TooltipFlagType.Advanced": "Advanced",
-	"create_cyber_goggles.config.enum.TooltipFlagType.Default": "Default",
+	"create_cyber_goggles.config.enum.TooltipFlagType.Auto": "Auto",
 	"create_cyber_goggles.config.enum.TooltipFlagType.Normal": "Normal",
 	"create_cyber_goggles.config.enum.TooltipTheme.Create": "Create",
 	"create_cyber_goggles.config.enum.TooltipTheme.Cyber": "Cyber",

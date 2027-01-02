@@ -11,7 +11,7 @@
 	"create_cyber_goggles.config.category.ui": "Nakładka",
 	"create_cyber_goggles.config.category.wrench": "Klucz",
 	"create_cyber_goggles.config.enum.TooltipFlagType.Advanced": "Zaawansowany",
-	"create_cyber_goggles.config.enum.TooltipFlagType.Default": "Domyślny",
+	"create_cyber_goggles.config.enum.TooltipFlagType.Auto": "Automatyczny",
 	"create_cyber_goggles.config.enum.TooltipFlagType.Normal": "Normalny",
 	"create_cyber_goggles.config.enum.TooltipTheme.Create": "Create",
 	"create_cyber_goggles.config.enum.TooltipTheme.Cyber": "Cyber",

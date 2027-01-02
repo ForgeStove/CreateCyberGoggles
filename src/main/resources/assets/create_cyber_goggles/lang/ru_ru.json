@@ -19,7 +19,7 @@
 	"create_cyber_goggles.config.category.ui": "Оверлей",
 	"create_cyber_goggles.config.category.wrench": "Гаечный ключ",
 	"create_cyber_goggles.config.enum.TooltipFlagType.Advanced": "Расширенный",
-	"create_cyber_goggles.config.enum.TooltipFlagType.Default": "По умолчанию",
+	"create_cyber_goggles.config.enum.TooltipFlagType.Auto": "Авто",
 	"create_cyber_goggles.config.enum.TooltipFlagType.Normal": "Обычный",
 	"create_cyber_goggles.config.enum.TooltipTheme.Create": "Create",
 	"create_cyber_goggles.config.enum.TooltipTheme.Cyber": "Кибер",

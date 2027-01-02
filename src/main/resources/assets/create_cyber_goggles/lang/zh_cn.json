@@ -19,7 +19,7 @@
 	"create_cyber_goggles.config.category.ui": "界面",
 	"create_cyber_goggles.config.category.wrench": "扳手",
 	"create_cyber_goggles.config.enum.TooltipFlagType.Advanced": "高级",
-	"create_cyber_goggles.config.enum.TooltipFlagType.Default": "默认",
+	"create_cyber_goggles.config.enum.TooltipFlagType.Auto": "自动",
 	"create_cyber_goggles.config.enum.TooltipFlagType.Normal": "普通",
 	"create_cyber_goggles.config.enum.TooltipTheme.Create": "机械动力",
 	"create_cyber_goggles.config.enum.TooltipTheme.Cyber": "赛博",

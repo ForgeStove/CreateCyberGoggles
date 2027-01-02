@@ -12,7 +12,7 @@
 	"create_cyber_goggles.config.category.ui": "Sobreposição",
 	"create_cyber_goggles.config.category.wrench": "Chave-inglesa",
 	"create_cyber_goggles.config.enum.TooltipFlagType.Advanced": "Avançado",
-	"create_cyber_goggles.config.enum.TooltipFlagType.Default": "Default",
+	"create_cyber_goggles.config.enum.TooltipFlagType.Auto": "Automático",
 	"create_cyber_goggles.config.enum.TooltipFlagType.Normal": "Normal",
 	"create_cyber_goggles.config.enum.TooltipTheme.Create": "Create",
 	"create_cyber_goggles.config.enum.TooltipTheme.Cyber": "Cyber",

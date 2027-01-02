@@ -22,6 +22,7 @@ sourceSets.main.get().resources.srcDir(generateMetadata)
 val client = sourceSets.create("client")
 client.compileClasspath += sourceSets.main.get().output
 client.runtimeClasspath += sourceSets.main.get().output
+sourceSets.main.get().runtimeClasspath += client.output
 configurations.named(client.implementationConfigurationName) { extendsFrom(configurations.implementation.get()) }
 configurations.named(client.compileOnlyConfigurationName) { extendsFrom(configurations.compileOnly.get()) }
 configurations.named(client.runtimeOnlyConfigurationName) { extendsFrom(configurations.runtimeOnly.get()) }
@@ -54,10 +55,7 @@ neoForge {
 		}
 	}
 	addModdingDependenciesTo(client)
-	mods.create(p("modId")).apply {
-		sourceSet(sourceSets.main.get())
-		sourceSet(client)
-	}
+	mods.create(p("modId")).modSourceSets.addAll(sourceSets.main.get(), client)
 }
 repositories {
 	mavenLocal()
